@@ -123,6 +123,10 @@ textarea{width:100%;resize:vertical}
 .mark.pf svg path{fill:none}
 .chip select.pref{flex:none;font:600 .75rem var(--font-body);padding:3px 0;border-radius:6px;max-width:66px;color:var(--muted)}
 .chip select.pref.on{color:var(--accent);border-color:var(--accent)}
+/* Six boutons par élève : un peu plus serrés pour laisser la place au prénom. */
+.chip .icon-btn{width:21px}
+.chip .tagb{width:auto;min-width:21px;padding:0 4px}
+.chip select.pref{max-width:70px}
 /* Portes et fenêtres : des traits le long des murs, juste à l'extérieur de la grille, au-delà des chaises. */
 .wall{position:relative;z-index:3;pointer-events:none;border-radius:3px;--wt:8px;--wo:calc(var(--ch,8px) + var(--wt) + 5px);min-width:0;min-height:0}
 .grid.layout .wall{pointer-events:auto;cursor:grab}
@@ -161,6 +165,9 @@ textarea{width:100%;resize:vertical}
 .save-actions{display:flex;gap:8px;flex-wrap:wrap}
 .help-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .lhb[aria-pressed="true"],.lhb[aria-pressed="true"]:hover{background:var(--accent);color:var(--on-accent)}
+/* Table seule : l'élève n'a aucun voisin. */
+.alb[aria-pressed="true"],.alb[aria-pressed="true"]:hover{background:var(--accent);color:var(--on-accent)}
+.seat .mark.alm{top:auto;left:auto;bottom:3px;right:3px;color:var(--desk-accent)}
 .seat .mark.lhm{top:auto;right:auto;bottom:3px;left:3px;color:var(--desk-accent)}
 .seat .lhs{position:absolute;top:2px;left:50%;transform:translateX(-50%);line-height:0;color:#7A4FB0;opacity:.85}
 .lhs-ico{line-height:0;color:#7A4FB0}
@@ -503,7 +510,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <div class="chips" id="seated"></div>
       </div>
       <div>
-        <div class="list-title"><span class="lt">Qui à côté de qui<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipRules" aria-label="Aide : consignes du mélange">i</button><span class="tip" id="tipRules" role="tooltip">Lors d'un mélange : le menu à côté du nom place l'élève devant (premières rangées), au fond (derniers rangs), près d'une fenêtre ou près du bureau du prof, le cadenas le garde à sa place, « pas à côté de » éloigne les deux élèves : ils sont voisins dès qu’aucun élève n’est assis entre eux, côte à côte, devant, derrière ou en diagonale (une place vide ou une allée ne les sépare pas), « pas à la même table » les met à des tables ou îlots différents et « à côté de » les assoit côte à côte (sur la même table, sur des tables qui se touchent, ou de part et d’autre d’un angle, par exemple entre un côté et le fond d’un U). Avec l’alternance cochée, le mélange assoit côte à côte un « oui » et un « non », autant que la salle le permet ; les règles « qui à côté de qui » restent prioritaires. <b>Places vides :</b> toutes les places libres montrent un fantôme. Pour imposer une place vide à côté d’un élève (ou loin de lui), choisissez « Fantôme (place vide) » comme second élève : un fantôme est créé pour cette règle ; avec « à côté de », l’élève n’a alors aucun camarade juste à côté de lui, et retiré si vous supprimez la règle. <b>Gauchers :</b> la main à côté du nom indique un gaucher ; au mélange il va d’abord sur une place pour gaucher (onglet Salle), et jamais juste à droite d’un droitier si c’est évitable. <b>Par salle :</b> ces règles et les places souhaitées sont propres à la salle ouverte ; la même classe peut en avoir d’autres dans une autre salle.</span></span></span><span id="countAp"></span></div>
+        <div class="list-title"><span class="lt">Qui à côté de qui<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipRules" aria-label="Aide : consignes du mélange">i</button><span class="tip" id="tipRules" role="tooltip">Lors d'un mélange : le menu à côté du nom place l'élève devant (premières rangées), au fond (derniers rangs), près d'une fenêtre ou près du bureau du prof, le cadenas le garde à sa place, « pas à côté de » éloigne les deux élèves : ils sont voisins dès qu’aucun élève n’est assis entre eux, côte à côte, devant, derrière ou en diagonale (une place vide ou une allée ne les sépare pas), « pas à la même table » les met à des tables ou îlots différents et « à côté de » les assoit côte à côte (sur la même table, sur des tables qui se touchent, ou de part et d’autre d’un angle, par exemple entre un côté et le fond d’un U). Avec l’alternance cochée, le mélange assoit côte à côte un « oui » et un « non », autant que la salle le permet ; les règles « qui à côté de qui » restent prioritaires. <b>Table seule :</b> le petit bureau à côté du nom assoit l’élève sans aucun voisin : personne d’autre sur sa table, ni juste à côté de lui sur une table qui touche la sienne. <b>Bloquer une place :</b> cliquez sur une place libre du plan (sans élève sélectionné) : un fantôme avec cadenas la garde vide à chaque mélange ; recliquez dessus pour la débloquer. <b>Places vides :</b> toutes les places libres montrent un fantôme. Pour imposer une place vide à côté d’un élève (ou loin de lui), choisissez « Fantôme (place vide) » comme second élève : un fantôme est créé pour cette règle ; avec « à côté de », l’élève n’a alors aucun camarade juste à côté de lui, et retiré si vous supprimez la règle. <b>Gauchers :</b> la main à côté du nom indique un gaucher ; au mélange il va d’abord sur une place pour gaucher (onglet Salle), et jamais juste à droite d’un droitier si c’est évitable. <b>Par salle :</b> ces règles et les places souhaitées sont propres à la salle ouverte ; la même classe peut en avoir d’autres dans une autre salle.</span></span></span><span id="countAp"></span></div>
         <div class="apart-form">
           <label class="sr" for="ruleA">Premier élève</label>
           <select id="ruleA"></select>
@@ -776,6 +783,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <h3>Fantômes et critère oui / non</h3>
         <ul>
           <li><b>Fantômes</b> : toute place libre montre un petit fantôme. Pour imposer une place vide à côté d’un élève (ou loin de lui), créez une règle « Qui à côté de qui » avec <b>Fantôme (place vide)</b> comme second élève : un fantôme est créé pour cette règle. Il se place et se fixe avec le cadenas comme un élève. Supprimer la règle le retire.</li>
+          <li><b>Bloquer une place</b> : sans élève sélectionné, cliquez sur une place libre du plan. Un fantôme avec un cadenas s’y installe et la garde vide à chaque mélange (place cassée, trop près du radiateur…). Recliquez dessus pour la débloquer, ou retirez son cadenas dans la liste à gauche. Une place bloquée est propre à la salle.</li>
+          <li><b>Table seule</b> : le bouton en forme de petit bureau, à côté du nom d’un élève, lui donne une table pour lui seul au mélange : aucun autre élève sur sa table, ni juste à côté de lui sur une table qui touche la sienne. La règle apparaît dans « Qui à côté de qui », avec un avertissement si la salle ne permet pas de la respecter (il faut assez de tables, ou des tables à deux avec une place libre). Elle se combine avec Devant, Fond, Fenêtre ou Bureau.</li>
           <li>Toutes les places libres montrent aussi un fantôme, exactement le même : sur le plan, en grand ou imprimé, les élèves ne peuvent pas savoir quelles places vides ont été imposées. Vous, vous les retrouvez dans la liste à gauche (seuls les fantômes imposés y figurent) et dans l’infobulle de la place.</li>
           <li>Exemple : « Léo à côté de Fantôme » garde toujours une place vide à côté de Léo, sur sa table, et aucun élève juste à côté de lui : Léo se retrouve seul (de l’autre côté, s’il y en a un, il n’y a qu’une place libre). Un fantôme imposé ne compte pas dans le nombre d’élèves, mais il occupe une place.</li>
           <li><b>Critère oui / non</b> : donnez-lui un nom (Bavard, Fille…), puis cliquez sur la lettre à côté du nom de chaque élève concerné. La lettre apparaît aussi sur sa place.</li>
@@ -935,6 +944,9 @@ var PREFS=['','front','back','window','desk'];
 /* Gauchers : une main gauche (élève gaucher) ; place pour gaucher : petite tablette à gauche. */
 var HAND_PATH='<path d="M15 21H10a5 5 0 0 1-5-5v-4.5a1.5 1.5 0 0 1 3 0V13V5.5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0v7V5a1.5 1.5 0 0 1 3 0v8.5c.9-1.3 2-2.3 3.3-2 .8.2 1 1 .6 1.7L17.6 18A6 6 0 0 1 15 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" transform="translate(24 0) scale(-1 1)"/>';
 var ICON_HAND='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'+HAND_PATH+'</svg>';
+var ALONE_PATH='<rect x="6" y="8" width="12" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 13v6M16 13v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="4.2" r="2" fill="currentColor"/>';
+var ICON_ALONE='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">'+ALONE_PATH+'</svg>';
+var MARK_ALONE='<span class="mark alm" title="Table seule"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">'+ALONE_PATH+'</svg></span>';
 var MARK_LEFT='<span class="mark lhm" title="Gaucher"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">'+HAND_PATH+'</svg></span>';
 var LH_SEAT='<span class="lhs" title="Place pour gaucher"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="8" height="12" rx="2" fill="currentColor"/><rect x="13" y="12" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>';
 /* Portes et fenêtres : des traits le long des murs, stockés à part des tables. */
@@ -1085,7 +1097,7 @@ function makePlan(name,cols,rows,type,names,roomId){
     students:names.map(function(n){return newStudent(n)}),seats:{},apart:[],together:[],apartTable:[],
     crit:{label:'Bavard',mix:false},walls:[],rot:{on:false,depth:1},history:[],tnames:{},byRoom:{}};
 }
-function newStudent(n){return {id:uid(),name:n,front:false,pref:'',lock:false,tag:false,left:false,absent:false}}
+function newStudent(n){return {id:uid(),name:n,front:false,pref:'',lock:false,tag:false,left:false,absent:false,alone:false}}
 /* Élève absent à cette séance : il reste dans la classe, mais son nom n'apparaît plus sur le plan et le mélange ne le place pas. */
 function isAbsent(p,id){var s=byId(p,id);return !!(s&&s.absent)}
 /* Nouveau plan (une classe) dans une salle enregistrée. */
@@ -1116,7 +1128,7 @@ function normalize(p,keepId){
     .map(function(s){
       /* L'ancienne étoile « devant » devient la place souhaitée « Devant ». Un fantôme n'a ni critère ni place souhaitée. */
       var g=!!s.ghost,pf=g?'':(PREFS.indexOf(s.pref)>0?s.pref:(s.front?'front':''));
-      return {id:s.id,name:g?'Fantôme':s.name.slice(0,60),front:pf==='front',pref:pf,lock:!!s.lock,tag:!g&&!!s.tag,left:!g&&!!s.left,absent:!g&&!!s.absent,ghost:g};
+      return {id:s.id,name:g?'Fantôme':s.name.slice(0,60),front:pf==='front',pref:pf,lock:!!s.lock,tag:!g&&!!s.tag,left:!g&&!!s.left,absent:!g&&!!s.absent,alone:!g&&!!s.alone,ghost:g};
     });
   var crit={label:p.crit&&typeof p.crit.label==='string'?p.crit.label.slice(0,20):'Bavard',mix:!!(p.crit&&p.crit.mix)};
   var ids={};students.forEach(function(s){ids[s.id]=1});
@@ -1164,6 +1176,7 @@ function normalize(p,keepId){
       var k=a.slice().sort().join('|');if(sn[k])return;sn[k]=1;out.push([a[0],a[1]])});return out};
     var ap=[];(Array.isArray(b.apart)?b.apart:[]).forEach(function(g){if(!Array.isArray(g))return;var x=[];g.forEach(function(id){if(ok[id]&&x.indexOf(id)<0)x.push(id)});if(x.length>1)ap.push(x)});
     var e={apart:ap,together:pr(b.together),apartTable:pr(b.apartTable),prefs:{},ghosts:[]};
+    var bl=(Array.isArray(b.blocks)?b.blocks:[]).filter(function(k,i,a){return typeof k==='string'&&a.indexOf(k)===i});if(bl.length)e.blocks=bl;
     if(b.prefs&&typeof b.prefs==='object')Object.keys(b.prefs).forEach(function(id){if(realIds[id]&&PREFS.indexOf(b.prefs[id])>0)e.prefs[id]=b.prefs[id]});
     if(b.crit&&typeof b.crit==='object'){
       e.crit={label:typeof b.crit.label==='string'?b.crit.label.slice(0,20):'Bavard',mix:!!b.crit.mix};
@@ -1223,11 +1236,11 @@ function applyLayout(p,r,reseatAll){
    sont reprises si elles existent, sinon la classe garde une copie des règles actuelles, modifiable ensuite pour cette salle seulement.
    Renvoie true si des règles propres à la salle d'arrivée ont été reprises. */
 function moveClassTo(p,r,reseatAll){
-  var had=false;
+  var had=false,blocks=null;
   if(p.roomId&&p.roomId!==r.id){
     var pm={};p.students.forEach(function(s){if(!s.ghost&&s.pref)pm[s.id]=s.pref});
     p.byRoom=p.byRoom||{};
-    p.byRoom[p.roomId]=JSON.parse(JSON.stringify({apart:p.apart,together:p.together,apartTable:p.apartTable,prefs:pm,ghosts:ghosts(p).map(function(g){return g.id}),
+    p.byRoom[p.roomId]=JSON.parse(JSON.stringify({apart:p.apart,together:p.together,apartTable:p.apartTable,prefs:pm,ghosts:ghosts(p).map(function(g){return g.id}),blocks:ghosts(p).filter(function(g){return isBlock(p,g)}).map(function(g){return seatOf(p,g.id)}).filter(Boolean),
       crit:p.crit,tags:p.students.filter(function(s){return !s.ghost&&s.tag}).map(function(s){return s.id}),rot:p.rot,tnames:p.tnames||{}}));
     var b=p.byRoom[r.id];
     if(b){
@@ -1240,11 +1253,15 @@ function moveClassTo(p,r,reseatAll){
       if(b.crit){p.crit=b.crit;var tg={};(b.tags||[]).forEach(function(id){tg[id]=1});p.students.forEach(function(s){if(!s.ghost)s.tag=!!tg[s.id]})}
       if(b.rot)p.rot=b.rot;
       p.tnames=b.tnames||{};
+      var blocks=Array.isArray(b.blocks)?b.blocks:[];
       delete p.byRoom[r.id];
     }else p.tnames={};
   }
   p.roomId=r.id;
   applyLayout(p,r,reseatAll);
+  /* Places bloquées de cette salle : reprises si la place existe et est libre. */
+  if(blocks){var ok={};seatSlots(p).forEach(function(s){ok[s.key]=1});
+    blocks.forEach(function(k){if(ok[k]&&!p.seats[k]){var g=newGhost();g.lock=true;p.students.push(g);p.seats[k]=g.id}})}
   return had;
 }
 /* Chaque plan a une salle enregistrée ; les anciens plans reçoivent la leur. Les salles font foi pour les tables. */
@@ -1411,8 +1428,8 @@ function togetherOk(x,pos,isG,hasPupil,nb){
 function ruleIssues(p,seats){
   seats=seats||p.seats;
   var here=function(x){return !isAbsent(p,x[0])&&!isAbsent(p,x[1])};
-  var ap=apartPairs(p).filter(here),tg=(p.together||[]).filter(here),tb=(p.apartTable||[]).filter(here);
-  if(!ap.length&&!tg.length&&!tb.length)return {apart:[],together:[],table:[],n:0};
+  var ap=apartPairs(p).filter(here),tg=(p.together||[]).filter(here),tb=(p.apartTable||[]).filter(here),al=aloneIds(p);
+  if(!ap.length&&!tg.length&&!tb.length&&!al.length)return {apart:[],together:[],table:[],alone:[],n:0};
   var pos={},sl=seatSlots(p),between=betweenOf(sl);
   sl.forEach(function(s){var sid=seats[s.key];if(sid)pos[sid]=s});
   var hasPupil=function(k){var st=seats[k]&&byId(p,seats[k]);return !!st&&!st.ghost&&!st.absent};
@@ -1420,8 +1437,23 @@ function ruleIssues(p,seats){
   var nb=sideMap(sl),isG=function(id){var st=byId(p,id);return st&&st.ghost};
   var t=tg.filter(function(x){return !togetherOk(x,pos,isG,hasPupil,nb)});
   var b=tb.filter(function(x){return sameTable(pos[x[0]],pos[x[1]])});
-  return {apart:a,together:t,table:b,n:a.length+t.length+b.length};
+  var near=nearMap(sl),c=al.filter(function(id){return pos[id]&&!aloneOk(pos[id],near,hasPupil)});
+  return {apart:a,together:t,table:b,alone:c,n:a.length+t.length+b.length+c.length};
 }
+/* Table seule : élèves qui ne doivent avoir aucun voisin. */
+function aloneIds(p){return p.students.filter(function(s){return s.alone&&!s.ghost&&!s.absent}).map(function(s){return s.id})}
+/* Places « voisines » d'une place pour la table seule : les autres places de sa table et les places côte à côte (tables qui se touchent). */
+function nearMap(slots){
+  var m={},nb=sideMap(slots);
+  slots.forEach(function(s){
+    var o={};slots.forEach(function(x){if(x!==s&&x.tid===s.tid)o[x.key]=1});
+    (nb[s.key]||[]).forEach(function(k){o[k]=1});
+    m[s.key]=Object.keys(o);
+  });
+  return m;
+}
+/* Table seule respectée : aucun vrai élève sur sa table ni juste à côté de lui (fantômes et places libres conviennent). */
+function aloneOk(slot,near,hasPupil){return (near[slot.key]||[]).every(function(k){return !hasPupil(k)})}
 /* Mélange ou ordre alphabétique. Les élèves avec un cadenas gardent leur place.
    Renvoie le nombre de paires à séparer qui restent voisines. */
 function autoSeat(p,mode){
@@ -1466,7 +1498,7 @@ function autoSeat(p,mode){
   var RV=[[1,0],[0,1],[-1,0],[0,-1]];
   var elbowClash=function(kd,kg){var d=bykey[kd],g=bykey[kg],rv=RV[d.fd];return (g.c-d.c)*rv[0]+(g.r-d.r)*rv[1]>0};
   p.students.forEach(function(s){tagOf[s.id]=s.ghost?null:!!s.tag;if(s.ghost)isGhost[s.id]=1});
-  var isG0=function(id){return !!isGhost[id]},nbAll=sideMap(slots);
+  var isG0=function(id){return !!isGhost[id]},nbAll=sideMap(slots),nearAll=nearMap(slots),alone=aloneIds(p);
   /* Changer de voisins : paires déjà assises côte à côte dans les derniers plans (poids 60, 30, 15). */
   var prevW=rotationWeights(p),hasRot=Object.keys(prevW).length>0;
   /* Paires de places côte à côte (même rangée, table posée en long, angle). */
@@ -1556,6 +1588,7 @@ function autoSeat(p,mode){
       pairs.forEach(function(a){if(nbClose(between,pos[a[0]],pos[a[1]],hp))n++});
       tog.forEach(function(a){if(!togetherOk(a,pos,isG0,hp,nbAll))n++});
       tabs.forEach(function(a){if(sameTable(pos[a[0]],pos[a[1]]))n++});
+      alone.forEach(function(id){if(pos[id]&&!aloneOk(pos[id],nearAll,hp))n++});
       var sb=softBad(seats),soft=0;sb.forEach(function(b){soft+=b.w});
       return n*W+soft;
     };
@@ -1576,8 +1609,21 @@ function autoSeat(p,mode){
         var posS={};for(var k in seats)posS[seats[k]]=bykey[k];
         tog.forEach(function(a){if(!togetherOk(a,posS,isG0,hp2,nbAll))bad.push({a:a,t:1})});
         tabs.forEach(function(a){if(sameTable(bykey[pos[a[0]]],bykey[pos[a[1]]]))bad.push({a:a,t:2})});
+        alone.forEach(function(id){if(pos[id]&&!aloneOk(bykey[pos[id]],nearAll,hp2))bad.push({a:[id],t:3})});
         if(bad.length){
-          var b0=pick(bad),cand=b0.a.filter(function(id){return pos[id]&&!fixed[pos[id]]});
+          var b0=pick(bad);
+          /* Table seule : on éloigne un voisin, ou on envoie l'élève vers une table où aucun élève n'est assis. */
+          if(b0.t===3){
+            var ak=pos[b0.a[0]],intr=(nearAll[ak]||[]).filter(function(k){return useKey[k]&&hp2(k)&&!fixed[k]});
+            var mv=!fixed[ak]&&(!intr.length||Math.random()<.5);
+            if(mv){
+              k1=ak;
+              var freeT=useKeys.filter(function(k){return !hp2(k)&&(nearAll[k]||[]).every(function(x){return x===ak||!hp2(x)})});
+              k2=freeT.length&&Math.random()<.85?pick(freeT):pick(useKeys);
+            }else if(intr.length){k1=pick(intr);k2=pick(useKeys)}
+            else continue;
+          }else{
+          var cand=b0.a.filter(function(id){return pos[id]&&!fixed[pos[id]]});
           if(!cand.length)continue;
           var sid=pick(cand);k1=pos[sid];
           if(b0.t===1){
@@ -1591,6 +1637,7 @@ function autoSeat(p,mode){
               if(intr.length){k1=pick(intr);k2=pick(useKeys)}
             }
           }else k2=pick(useKeys);
+          }
         }else{
           var sb=softBad(seats);if(!sb.length)break;
           /* On vise surtout les défauts les plus lourds (tirage au sort pondéré par leur poids). */
@@ -1829,6 +1876,14 @@ function startStudentRename(id){
   inp.addEventListener('dblclick',function(e){e.stopPropagation()});
   inp.focus();inp.select();
 }
+/* Table seule : l'élève n'a, au mélange, aucun élève sur sa table ni juste à côté de lui. */
+function toggleAlone(id){
+  var on=false;mutate(function(p){var s=byId(p,id);if(s&&!s.ghost){s.alone=!s.alone;on=s.alone}});
+  if(on)flash('Table seule enregistrée : cliquez sur Mélanger pour l’appliquer.');
+}
+/* Bloquer une place : un fantôme fixé (cadenas) la garde vide à chaque mélange. Recliquer dessus la débloque. */
+function isBlock(p,s){return !!(s&&s.ghost&&s.lock&&!hasAnyRule(p,s.id))}
+function blockSeat(key){mutate(function(p){if(p.seats[key])return;var g=newGhost();g.lock=true;p.students.push(g);p.seats[key]=g.id})}
 /* Place pour gaucher : marquée sur la table, donc dans la salle (pour toutes les classes qui y ont cours). */
 function toggleLhSeat(key){
   var m=key.split(':'),tid=m[0],i=+m[1];
@@ -2069,6 +2124,7 @@ function chipHTML(s,placed){
     '<span class="nm">'+(s.ghost?'<span class="ghi">'+GHOST_SM+'</span> ':'')+esc(s.name)+'</span>'+
     (placed?'<button class="icon-btn lock" type="button" data-act="lock" aria-pressed="'+!!s.lock+'" title="Garder à cette place lors d’un mélange" aria-label="Garder '+esc(s.name)+' à sa place">'+LOCK_SVG+'</button>':'')+
     (s.ghost?'':'<button class="icon-btn lhb" type="button" data-act="left" aria-pressed="'+!!s.left+'" title="'+(s.left?'Gaucher':'Droitier')+' (cliquer pour changer)" aria-label="'+esc(s.name)+' est gaucher">'+ICON_HAND+'</button>')+
+    (s.ghost?'':'<button class="icon-btn alb" type="button" data-act="alone" aria-pressed="'+!!s.alone+'" title="'+(s.alone?'Table seule : aucun voisin au mélange':'Table seule ? (cliquer pour que l’élève n’ait aucun voisin)')+'" aria-label="'+esc(s.name)+' à une table seule">'+ICON_ALONE+'</button>')+
     (s.ghost?'':'<button class="icon-btn tagb" type="button" data-act="tag" aria-pressed="'+!!s.tag+'" title="'+L+' : '+(s.tag?'oui':'non')+'" aria-label="'+esc(s.name)+' : '+L+'">'+esc(critAbbr(p))+'</button>'+
     prefSelect(s))+
     '<button class="icon-btn" type="button" data-act="remove" title="Retirer de la liste" aria-label="Retirer '+esc(s.name)+' de la liste">'+ICON_X+'</button>'+
@@ -2119,12 +2175,18 @@ function renderApart(p){
   });
   $('ruleKind').value=ui.ruleKind;
   $('btnRule').disabled=p.students.length<2;
-  var iss=ruleIssues(p),badA={},badT={},badB={};
+  var iss=ruleIssues(p),badA={},badT={},badB={},badS={};
+  iss.alone.forEach(function(id){badS[id]=1});
   iss.apart.forEach(function(a){badA[pairKey(a[0],a[1])]=1});
   iss.together.forEach(function(a){badT[pairKey(a[0],a[1])]=1});
   iss.table.forEach(function(a){badB[pairKey(a[0],a[1])]=1});
   var nm=function(id){return esc(byId(p,id).name)};
   var items=[];
+  aloneIds(p).forEach(function(id){
+    var bad=badS[id];
+    items.push('<li'+(bad?' class="bad"':'')+'><span>'+nm(id)+' <span class="rk ap">à une table seule</span>'+(bad?' <span class="warn">(pas respecté)</span>':'')+'</span>'+
+      '<button class="icon-btn" type="button" data-alone="'+id+'" aria-label="Retirer la table seule de '+nm(id)+'">'+ICON_X+'</button></li>');
+  });
   p.apartTable.forEach(function(a,i){
     var bad=badB[pairKey(a[0],a[1])];
     items.push('<li'+(bad?' class="bad"':'')+'><span>'+nm(a[0])+' <span class="rk ap">pas à la même table que</span> '+nm(a[1])+(bad?' <span class="warn">(pas respecté)</span>':'')+'</span>'+
@@ -2191,10 +2253,10 @@ function tablesHTML(p,layout,present){
          Seule l'infobulle (vue de travail du prof) les différencie ; il n'y en a pas en affichage en grand. */
       var ghostIcon=function(title){return '<span class="gh"'+(present||state.hideSide?'':' title="'+title+'"')+'>'+GHOST+'</span>'};
       h+='<div class="seat'+(s?(s.ghost?' ghost':' filled'):' free')+(interactive&&s&&ui.sel===sid?' sel':'')+'" data-key="'+key+'" style="grid-area:'+(sp.ly+1)+'/'+(sp.lx+1)+'"'+
-        (interactive?' role="button" tabindex="0" aria-label="'+(s?(s.ghost?'Place gardée vide (fantôme)':esc(s.name)):'Place libre')+'"'+(s?' draggable="true" data-id="'+sid+'"':''):'')+'>'+
-        (s?(s.ghost?ghostIcon('Fantôme imposé : place gardée vide')+(present?'':(s.lock?MARK_LOCK:'')):
-            '<span class="nm">'+esc(s.name)+'</span>'+(present?'':prefMark(s.pref)+(s.lock?MARK_LOCK:'')+(s.tag?'<span class="mark tg" title="'+esc(critLabel(p))+'">'+esc(critAbbr(p))+'</span>':'')+(s.left?MARK_LEFT:''))):
-          (layout?'':ghostIcon(absName?'Place de '+esc(absName)+' (absent)':'Place libre')))+(t.lh&&t.lh.indexOf(i)>=0?LH_SEAT:'')+'</div>';
+        (interactive?' role="button" tabindex="0" aria-label="'+(s?(s.ghost?(isBlock(p,s)?'Place bloquée (fantôme), cliquer pour débloquer':'Place gardée vide (fantôme)'):esc(s.name)):'Place libre, cliquer pour la bloquer')+'"'+(s?' draggable="true" data-id="'+sid+'"':''):'')+'>'+
+        (s?(s.ghost?ghostIcon(isBlock(p,s)?'Place bloquée (fantôme) : cliquez pour la débloquer':'Fantôme imposé : place gardée vide')+(present?'':(s.lock?MARK_LOCK:'')):
+            '<span class="nm">'+esc(s.name)+'</span>'+(present?'':prefMark(s.pref)+(s.lock?MARK_LOCK:'')+(s.tag?'<span class="mark tg" title="'+esc(critLabel(p))+'">'+esc(critAbbr(p))+'</span>':'')+(s.left?MARK_LEFT:'')+(s.alone?MARK_ALONE:''))):
+          (layout?'':ghostIcon(absName?'Place de '+esc(absName)+' (absent)':'Place libre : cliquez pour la bloquer avec un fantôme')))+(t.lh&&t.lh.indexOf(i)>=0?LH_SEAT:'')+'</div>';
     }
     /* Nom de la table : posé sur le coin de la boîte de la table (hors de .vbox pour une table tournée), donc toujours en haut à gauche. */
     var tn=tname(p,t),numTag='';
@@ -2342,7 +2404,7 @@ function renderStatus(){
       parts.push(esc(s.name)+' est sélectionné : cliquez sur une place.'+(seatOf(p,s.id)?' <button class="link" id="btnUnseat" type="button">Remettre dans la liste</button>':'')+
         (s.ghost?'':' <button class="link" id="btnRenameSt" type="button">Renommer</button>'));
     }else{
-      parts.push('Choisissez un élève, puis une place. Le glisser-déposer fonctionne aussi.');
+      parts.push('Choisissez un élève, puis une place. Le glisser-déposer fonctionne aussi. Un clic sur une place libre la bloque avec un fantôme.');
     }
     html=parts.join(' · ');
   }
@@ -2522,6 +2584,8 @@ $('side').addEventListener('change',function(e){
 });
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
+  var al=e.target.closest('[data-alone]');
+  if(al){toggleAlone(al.dataset.alone);return}
   var ru=e.target.closest('[data-rule]');
   if(ru){var m=ru.dataset.rule.split(':');removeRule(m[0],+m[1]);return}
   if(e.target.tagName==='SELECT'||e.target.tagName==='OPTION')return;
@@ -2532,6 +2596,7 @@ $('side').addEventListener('click',function(e){
     else if(act.dataset.act==='tag')toggleTag(id);
     else if(act.dataset.act==='left')toggleLeft(id);
     else if(act.dataset.act==='absent')toggleAbsent(id);
+    else if(act.dataset.act==='alone')toggleAlone(id);
     else if(act.dataset.act==='remove')removeStudent(id);
     return;
   }
@@ -2650,7 +2715,10 @@ function activateSeat(k){
     if(ui.sel===occ){ui.sel=null;render();return}
     moveStudent(ui.sel,k);
   }else if(occ){
+    if(isBlock(p,byId(p,occ))){removeStudent(occ);flash('Place débloquée.');return}
     ui.sel=occ;render();
+  }else{
+    blockSeat(k);flash('Place bloquée par un fantôme : personne n’y sera placé. Recliquez dessus pour la débloquer.');
   }
 }
 grid.addEventListener('click',function(e){
