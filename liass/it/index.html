@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIASS · I legami della classe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même présentation que PLASS (Salle 16) : fond bleu clair, cartes blanches, accent bleu, Bricolage Grotesque + Hanken Grotesk, plaque « Salle 16 ». */
+:root{color-scheme:light dark;
+--bg:light-dark(#E4ECF6,#0E1726);--paper:light-dark(#EEF3FA,#1C2A45);--card:light-dark(#FFFFFF,#16223A);
+--ink:light-dark(#1A2433,#E6ECF5);--mute:light-dark(#4F5D70,#9AA8BD);--line:light-dark(#C9D5E4,#2A3A55);--rule:light-dark(#DCE5F0,#22314D);
+--accent:light-dark(#2D55C8,#8FA8FF);--accent-soft:light-dark(#DCE5FA,#24335A);--on-accent:light-dark(#FFFFFF,#0D1530);
+--red:light-dark(#C0392B,#F08A7E);--ok:light-dark(#18794a,#62d69e);--warn:light-dark(#A04716,#E59A64);
+--A:light-dark(#0b8486,#2cc3c5);--B:light-dark(#B97C00,#E8B53A);--C:light-dark(#7d46c6,#b48cf0);--sel:light-dark(#fff3c4,#4a3f10);
+--muted:var(--mute);--surface:var(--card);
+--font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--font-body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);overflow-x:clip}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:.4em 0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:14px}
+/* en-tête, comme PLASS */
+header.nb{padding:20px max(4vw,16px) 6px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:1.65rem;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+/* Titre et marque « Salle 16 », dessinée comme une plaque de porte de salle */
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{letter-spacing:.06em}
+.tagline{font-family:var(--font-body);font-weight:600;font-size:1.05rem;color:var(--muted);letter-spacing:0}
+.plate{position:relative;display:inline-flex;align-items:baseline;gap:.3em;padding:5px 17px 6px;
+  background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:7px;
+  box-shadow:0 2px 0 var(--line);font-family:var(--font-display);line-height:1;transform:rotate(-2deg)}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--muted)}
+.plate::before{left:5px}.plate::after{right:5px}
+/* Police de la plaque (Inter très gras, réduite aux lettres S A L E 1 6), intégrée pour fonctionner sans Internet. */
+@font-face{font-family:'PLASS Plaque';font-weight:800;src:url(data:font/woff2;base64,d09GMgABAAAAAAQkABAAAAAAB6QAAAPIAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqBmA/U1RBVFoAXBEICoQIg0ABNgIkAxwLEAAEIAWEOgcgDAcbNAZAHoVx41NCRKFdfJW2ZY71FvHw3360+2bmy5q1XSCRTE7HkzexpFqKWCPSRBN0snv0RN3/f/3p34kKaCq+pLITn5dJjS9oBzA1Vp9rVeH//F9T7+PhvQNtO9esZQBWU6TRJjyMwv8GNGy+0QAPyGZzbVmvIGg5sDuxaLsCgX5AEkIRAr0mWUMr41NzQVWBLiDQazYXDMVq2geriARMdcD6UplnjE21uHwErjJWekyZTvarMpAUXwX/wqbNaTnwBE9O82RaH6D9nPYBAWUHWwnMoimEVsY4JuZgHJHJ21AgOLOnkSAEsY9UiVAkMNRGWUNIEUQbIYhlGQNZkiIKAAES3mYwjGVtZlDr58dC/qLESZXTJeJH9+qXTz7sHnT3BQQ1RNcQaMAgWlwB/gFQvgwICGmQpcnxae1HNNq1WjXLJ2fzNcbf5ZYWM/WSRrsBQ5uhM/m8pjpKxVtWJ/O1JlCqsXVqCvUql8n8yUnmTa3N4sREnuaKqb5lfBx6vobyJvBl6Blfbm/VVFOvZNaIt0xOzqLeuakpdVTjbUjoZrGtlEqOQ88DmbIxUs5gtvLspy28M6USrxcZHi9zJF6nX2/xC9V2HoST2C968XVfubk89hIO/NLdd6QY7hjcM5AeXmNczWElxFa1cLOS+M6BCVz3FL5nlt5xhyfuc68vbdn/mUVfvv6PbP2CRnM4mYoiQXyFAxXp5lVe4xql3WMlNL6UTsShO4u2b3vHEQJvlRLYL3adVF+36Z+yBvcMWhfSr12rNX9/t8Dh3McN4fZj31p2vtPsKNFJECenlbYKQ18Mq81cLqvY75099KGNTG05uvsbGrimG9sYHiaKiw0VsUvH8nIdIqLs8n1iQkT8CAAIFMsfbfw3qdAJ/d9mVYAfp4d3lU2P/5f9x4ZXVH8CWQLBX+1NnMyjf37Pg4A1VSRK5LigygpShuBklQiJeQS2VimQDaGxhbot2AI6s8CAa7yvqAEXQSPDDLvIZNAdMlviwXRRkZVlfhG1GeFUhxD0R2wl/elHJhnINKrJIKrRRkaCZvTdVhSoxw5YQUqmFY2vQSMC88bF4w/L1agOlkSCqEPDMtGkBOrUILAoCkQjKZoc5qIRQcjIBaNQGvA1+ytU81JDSoxCkxOTo/D9Z133ghOnBUGrEk1KpFa2Og0URKrQfHnhnvbdENlypMkRUhZ5eoB8Ye/lfFISeEgnzXjyf7m+AtTgqh7FFSlQ7m9Q/pwMMgRfjSoiWA6+NnV4fHN4EiJozOzb+VgVCSYw/ZoSKh+izj3WOQAAAA==) format('woff2')}
+.pl-word,.pl-num{font:800 1.2rem 'PLASS Plaque','Inter','Segoe UI',system-ui,sans-serif;color:var(--ink);letter-spacing:.01em;text-transform:uppercase}
+.print-brand{display:none}
+.donate{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent);
+  font:600 .85rem var(--font-body);text-decoration:none;white-space:nowrap}
+.donate:hover{background:var(--accent);color:var(--on-accent)}
+.donate:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.help-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);font:600 .85rem var(--font-body);cursor:pointer;white-space:nowrap}
+.help-btn,.donate{min-height:0}
+.help-btn:hover{border-color:var(--accent)}
+.help-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.clsbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+/* barre Classe, comme PLASS */
+.picker{display:flex;align-items:center;gap:4px}
+.picker select{min-width:9em;max-width:16em;margin-left:4px}
+.tools-label{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+button.icon-btn{display:grid;place-items:center;width:30px;height:30px;min-height:0;flex:none;border:0;border-radius:6px;background:none;color:var(--mute);padding:0}
+button.icon-btn:hover{background:var(--accent-soft);color:var(--ink)}
+button.icon-btn.del:hover{color:var(--red)}
+
+.clsbar label.f{flex-direction:row;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.clsbar select{max-width:220px}
+.sync{font-size:13px;color:var(--mute)}
+/* contrôles */
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:38px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:.9rem}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button.pri:hover{opacity:.9}
+button.dang{color:var(--red)}
+button.ghost{border-color:transparent;background:transparent}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select,input[type=text],input[type=number],textarea{min-height:38px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:15px}
+textarea{width:100%;min-height:130px;resize:vertical;line-height:1.45}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.f>*{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.end{justify-content:flex-end}
+/* onglets */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs a{flex:none;display:flex;gap:8px;align-items:center;padding:14px 16px 12px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a.on{color:var(--accent);border-color:var(--accent)}
+nav.tabs b{font-weight:600;font-size:12px;background:var(--accent-soft);border-radius:99px;padding:1px 9px}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.lv{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;color:#fff;font-size:13px;font-weight:600;background:var(--mute)}
+.lv.A{background:var(--A)}.lv.B{background:var(--B)}.lv.C{background:var(--C)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:44px;padding:6px 10px;background:transparent}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent-soft);color:var(--ink)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.num,th.num{text-align:right}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--paper);color:var(--mute);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--red)}.tag.warn{color:var(--warn)}
+.note{border-left:3px solid var(--accent);padding:6px 12px;background:var(--paper);border-radius:0 10px 10px 0;font-size:15px}
+/* groupes */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:18px 0}
+.kpi{border-radius:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
+.kpi strong{display:block;font-family:var(--font-display);font-size:clamp(26px,3vw,34px);font-weight:600;line-height:1.1}
+.kpi.ok strong{color:var(--ok)}.kpi.bad strong{color:var(--red)}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.table{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.table.target{border-style:dashed;border-color:var(--accent)}
+.table header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.mix{display:flex;gap:3px}.mix i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.mix i.A{background:var(--A)}.mix i.B{background:var(--B)}.mix i.C{background:var(--C)}
+.chip{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px 10px;margin:0 0 6px;border-radius:8px;border:1px solid transparent;background:var(--paper);min-height:52px}
+.chip:hover{border-color:var(--line)}
+.chip.sel{background:var(--sel);border-color:var(--B)}
+.chip .nm{font-weight:600;display:block}
+.chip .st{display:block;font-size:13px;color:var(--mute)}
+.chip .st.ok{color:var(--ok)}.chip .st.bad{color:var(--red);font-weight:500}.chip .st.warn{color:var(--warn)}
+.movehere{width:100%;margin-top:4px;font-size:14px;min-height:40px}
+/* sociogramme */
+.fig{position:relative;min-height:340px;height:min(78vh,720px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.e{stroke:var(--ink);stroke-opacity:.32;stroke-width:1.4;fill:none}
+.e.m{stroke-opacity:.85;stroke-width:2.6}
+.e.r{stroke:var(--red);stroke-opacity:.9;stroke-dasharray:6 4;stroke-width:1.8}
+.e.dim{stroke-opacity:.05}
+.mk{fill:var(--ink);fill-opacity:.55}.mk.r{fill:var(--red);fill-opacity:1}
+.nd circle{stroke:var(--card);stroke-width:2.5;cursor:pointer}
+.nd text{fill:var(--ink);font-size:13px;font-family:var(--font-body);font-weight:600;pointer-events:none}
+.nd text.in{fill:#fff;font-weight:600;font-size:12px}
+.nd.dim{opacity:.22}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);align-items:center}
+.legend svg{vertical-align:middle}
+/* modale et mode élève */
+.modal{position:fixed;inset:0;z-index:50;background:rgb(10 16 40/.5);display:grid;place-items:center;padding:16px}
+.modal .box{background:var(--card);border-radius:12px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.modal .box h3{margin-bottom:10px}
+.modal .box.wide{width:min(820px,100%)}
+.guide h3{margin:22px 0 6px;font-size:19px}.guide h4{margin:14px 0 4px;font-size:16px}.guide ol,.guide ul{padding-left:1.3em;margin:.3em 0}.guide li{margin:.2em 0}.guide table{font-size:14px;margin:8px 0}.guide code{background:var(--paper);padding:1px 5px;border-radius:5px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.toc a{font-size:14px;font-weight:600;color:var(--accent);background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:99px;text-decoration:none}
+#sm{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto;display:none}
+#sm.on{display:block}
+#sm .in{max-width:900px;margin:0 auto;padding:28px 18px 120px}
+#sm h2{font-size:clamp(26px,4vw,40px);margin:8px 0 6px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin:22px 0}
+.names button{min-height:60px;font-size:17px;position:relative;text-align:left;padding:10px 14px;background:var(--card)}
+.names button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.names button.no{background:var(--red);color:#fff;border-color:var(--red)}
+.names button .rk{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--B);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.names button .dn{float:right;color:var(--ok);font-size:14px}
+.smbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.hold{position:relative;overflow:hidden;font-size:14px}
+.hold i{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw}
+@media (prefers-reduced-motion:no-preference){.table{transition:transform .25s}.chip{transition:background .2s}}
+@media(max-width:600px){table{font-size:13px}.sync{text-align:left}header .wrap{align-items:flex-start}.fig{height:min(70vh,520px)}}
+</style>
+</head>
+<body>
+<header class="nb">
+  <div class="wrap">
+    <div class="brand">
+      <h1><span class="logo">LIASS</span><span class="tagline"> - I legami della classe</span></h1>
+      <span class="plate" role="img" aria-label="Salle 16" title="Salle 16"><span class="pl-word">Salle</span><span class="pl-num">16</span></span>
+      <a class="donate" href="https://ko-fi.com/salle16" target="_blank" rel="noopener noreferrer">Sostieni questo progetto</a>
+      <button class="help-btn" id="bHelp" type="button">Istruzioni</button>
+    </div>
+    <div class="clsbar">
+      <div class="picker">
+        <label class="tools-label" for="clsSel">Classe</label>
+        <select id="clsSel"></select>
+        <button class="icon-btn" id="bRen" type="button" title="Rinomina la classe" aria-label="Rinomina la classe"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+        <button class="icon-btn del" id="bDel" type="button" title="Elimina questa classe" aria-label="Elimina questa classe"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      </div>
+      <button id="bNew" type="button">Nuova classe</button>
+      <button id="bBak" type="button">Backup</button>
+      <div class="sync" id="sync">Salvato su questo dispositivo</div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Passaggi"><div class="wrap">
+  <a href="#eleves" data-v="eleves">Alunni <b id="tE">0</b></a>
+  <a href="#reponses" data-v="reponses">Risposte <b id="tR">0</b></a>
+  <a href="#sociogramme" data-v="sociogramme">Sociogramma</a>
+  <a href="#groupes" data-v="groupes">Gruppi <b id="tG">–</b></a>
+</div></nav>
+
+<main>
+<section class="view band" id="v-eleves"><div class="wrap" id="eleves"></div></section>
+<section class="view band" id="v-reponses"><div class="wrap" id="reponses"></div></section>
+<section class="view band" id="v-sociogramme"><div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px">
+    <div><h2 id="sTitle">Sociogramma</h2><p class="mute" id="sSub"></p></div>
+    <div class="legend">
+      <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" class="e"/></svg> scelta</span>
+      <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" class="e m"/></svg> scelta reciproca</span>
+      <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" class="e r"/></svg> rifiuto</span>
+      <span><span class="lv A">A</span> <span class="lv B">B</span> <span class="lv C">C</span> livelli</span>
+    </div>
+  </div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+    <div class="card" style="grid-column:1/-1;padding:6px"><div class="fig" id="sfig"><svg id="ssvg" role="img" aria-label="Sociogramma della classe"></svg></div></div>
+  </div>
+  <div id="sStats" style="margin-top:18px"></div>
+</div></section>
+<section class="view band" id="v-groupes"><div class="wrap" id="groupes"></div></section>
+</main>
+
+<div id="guide" hidden><div class="guide">
+<h2 style="font-size:28px">Istruzioni</h2>
+<p>L’applicazione forma gruppi di lavoro di 3 o 4 alunni (al massimo 6 gruppi) a partire dai desideri degli alunni, tenendo conto del loro livello A, B o C. Accetta fino a 40 alunni per classe.</p>
+<p>Due regole vengono prima di tutto: ogni alunno è con <b>almeno un compagno che ha scelto</b> e <b>mai con quello che ha rifiutato</b>. Poi l’applicazione esaudisce il maggior numero possibile di desideri e applica la tua scelta sui livelli.</p>
+<div class="toc"><a href="#g1">Alunni</a><a href="#g2">Risposte</a><a href="#g3">Sociogramma</a><a href="#g4">Gruppi</a><a href="#g5">Domande</a></div>
+<h3 id="g1">Passo 1: crea la tua classe (scheda Alunni)</h3>
+<ol><li>Clicca su <b>Nuova classe</b> e dalle un nome («2ª A»).</li>
+<li>Incolla la lista: un alunno per riga, seguito dal livello dopo un punto e virgola (<code>Giulia Rossi ; A</code>), oppure due colonne copiate da un foglio di calcolo.</li>
+<li>Clicca su <b>Aggiungi alla lista</b>. Nomi e livelli si correggono direttamente nella tabella.</li>
+<li>Scegli il <b>numero di scelte</b> chieste a ogni alunno (da 1 a 5; 3 di default).</li></ol>
+<p>Il livello è facoltativo. Consiglio: scrivi «Nome + iniziale» (Giulia R.).</p>
+<h3 id="g2">Passo 2: raccogli le risposte (scheda Risposte)</h3>
+<p>Gli alunni non hanno bisogno di alcun account. I metodi si possono combinare.</p>
+<h4>In classe: la modalità alunno</h4>
+<ol><li>Clicca su <b>Avvia la modalità alunno</b>.</li>
+<li>Ogni alunno tocca il proprio nome, sceglie i compagni in ordine di preferenza e, se vuole, indica un rifiuto.</li>
+<li>Controlla, conferma e passa il dispositivo. Non vede mai le risposte degli altri.</li>
+<li>Per uscire, <b>tieni premuto</b> il pulsante «Tieni premuto per uscire» per un secondo.</li></ol>
+<h4>A distanza: il questionario con codice</h4>
+<ol><li>Clicca su <b>Scarica il questionario</b> (un file specifico per la classe).</li>
+<li>Caricalo sulla tua piattaforma (registro elettronico, Moodle, Google Classroom, Teams…).</li>
+<li>L’alunno lo apre, risponde e ottiene un codice (<code>SG-qcsn-m-8.2-5-z</code>) che ti invia per messaggio.</li>
+<li>Clicca su <b>Incolla i codici</b> e incolla tutti i messaggi: i codici vengono riconosciuti automaticamente.</li></ol>
+<p>Il questionario non invia nulla su Internet. Se la lista degli alunni cambia, scaricane uno nuovo.</p>
+<h4>Con un modulo online</h4>
+<p>In Framaforms, Google Moduli, Microsoft Forms o simili: una domanda «Il tuo nome», una domanda «Scelta» per ogni scelta richiesta e una domanda «Con chi non vuoi lavorare?». Copia la tabella delle risposte (con l’intestazione) e incollala con <b>Importa una tabella</b>.</p>
+<h4>Inserimento e correzioni</h4>
+<p>La tabella <b>Tutte le risposte</b> permette di inserire una risposta su carta o di correggere. La barra di avanzamento mostra chi non ha ancora risposto.</p>
+<h3 id="g3">Passo 3: leggi il sociogramma</h3>
+<ul><li><b>Colore</b>: il livello (verde acqua A, ocra B, viola C, grigio senza livello).</li>
+<li><b>Dimensione e numero</b>: quante volte l’alunno è stato scelto.</li>
+<li><b>Freccia sottile</b>: una scelta; <b>linea spessa</b>: scelta reciproca; <b>tratteggio rosso</b>: rifiuto.</li>
+<li><b>Toccare un alunno</b> isola i suoi legami; toccare lo sfondo mostra di nuovo tutto.</li></ul>
+<p>Sotto lo schema: i più scelti, gli alunni scelti da nessuno, le coppie reciproche e gli alunni spesso rifiutati.</p>
+<h3 id="g4">Passo 4: forma e regola i gruppi</h3>
+<ol><li><b>Livelli</b>: «Mescolare i livelli», «Raggruppare per livello» o «Non tenerne conto».</li>
+<li><b>Priorità</b>: prima i desideri, equilibrio, o prima i livelli. Le due regole obbligatorie vengono sempre per prime.</li>
+<li><b>Numero di gruppi</b>, se ne sono possibili diversi.</li>
+<li><b>Forma i gruppi</b>, poi <b>Altra proposta</b> per un’altra suddivisione.</li></ol>
+<p>Sotto ogni alunno: in verde «✓ con …» (i compagni scelti presenti nel gruppo), in arancione «! nessuna delle sue scelte», in rosso «✕ rifiuta …» (raro), oppure «nessuna risposta».</p>
+<h4>Regolare a mano</h4>
+<ul><li><b>Scambiare</b>: tocca un alunno, poi un alunno di un altro gruppo.</li>
+<li><b>Spostare</b>: tocca un alunno, poi «Sposta qui».</li>
+<li><b>Separare due alunni</b>, qualunque cosa abbiano risposto.</li>
+<li><b>Impostazioni</b>: dimensione minima e massima, numero massimo di gruppi.</li></ul>
+<h4>Classi con più di 24 alunni</h4>
+<table><thead><tr><th>Formula</th><th>Dimensione</th><th>Gruppi</th></tr></thead><tbody>
+<tr><td>Fino a 10 gruppi da 3 o 4 (default)</td><td>3 o 4</td><td>fino a 10</td></tr>
+<tr><td>Fino a 8 gruppi da 5</td><td>fino a 5</td><td>fino a 8</td></tr></tbody></table>
+<p>Esempio con 32 alunni: 8 gruppi da 4, oppure 7 gruppi (4 da 5 e 3 da 4).</p>
+<h4>Esportare</h4>
+<p><b>Copia i gruppi</b> per un messaggio o il registro elettronico; <b>Scarica una versione stampabile</b> per stampare o proiettare.</p>
+<h3 id="g5">Domande frequenti</h3>
+<p><b>Dove sono le mie classi?</b> Lo indica la scritta sotto i pulsanti: nel tuo account Claude, oppure nel browser di questo computer (cancellare i dati di navigazione le elimina).</p>
+<p><b>Come non perdere nulla?</b> Pulsante <b>Backup</b> → «Scarica il backup», alla fine di ogni sessione. Lo stesso pulsante ripristina il file, anche su un altro computer.</p>
+<p><b>Dati degli alunni?</b> La modalità alunno e il questionario non inviano nulla all’esterno. Usa nomi con l’iniziale e conserva le risposte solo per il tempo necessario. Per un modulo online, preferisci uno strumento approvato dalla tua scuola.</p>
+<p><b>Un alunno ha risposto due volte?</b> Conta solo l’ultima risposta.</p>
+<p><b>Un alunno senza nessun compagno scelto?</b> Tutti quelli che ha scelto lo hanno rifiutato, oppure i vincoli si contraddicono: chiedigli un’altra scelta o regola a mano.</p>
+<p><b>Prima di iniziare.</b> Di’ agli alunni che le risposte sono riservate, che il rifiuto è facoltativo e che almeno uno dei loro desideri sarà esaudito.</p>
+</div></div>
+<div id="sm" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script>
+{
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const r36=n=>Array.from({length:n},()=>'0123456789abcdefghijklmnopqrstuvwxyz'[Math.random()*36|0]).join('');
+const first=s=>String(s).split(' ')[0];
+const KEY='sociogramme-v1', LVN={A:1,B:2,C:3}, WR=[6,4,3,2,1,1,1];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+/* ---------- modèle ---------- */
+function mkClass(name){return{id:r36(8),key:r36(4),name,next:1,students:[],ans:{},sep:[],set:{maxChoices:3,minSize:3,maxSize:4,maxGroups:6,k:0,mode:'hetero',lw:1},groups:null,gsig:'',seed:1}}
+function addStudent(c,name,lv){const s={n:c.next++,name:name.trim(),lv:LVN[lv]?lv:''};c.students.push(s);return s}
+function sample(){
+  const c=mkClass('2ª B (esempio)');
+  const N=['Giulia M.','Leonardo D.','Sofia B.','Francesco K.','Aurora P.','Lorenzo R.','Alice L.','Mattia F.','Ginevra G.','Tommaso T.','Emma V.','Riccardo S.','Chiara C.','Edoardo N.','Beatrice H.','Andrea A.','Martina J.','Gabriele O.','Giorgia E.','Pietro W.','Sara Y.','Marco Z.'];
+  const L='ABACBACBBCABABCCBACCAB';
+  const A=[[2,4,10,7],[3,7,15,-1],[0,10,18,21],[1,15,9,0],[0,18,12,-1],[9,13,17,3],[12,14,4,-1],[1,21,15,2],[16,14,20,-1],[5,13,3,-1],[2,0,20,9],[17,19,5,-1],[6,4,16,11],[5,9,11,-1],[8,6,16,19],[1,3,7,-1],[8,12,14,-1],[11,5,19,15],[4,2,20,-1],[11,17,21,-1],[8,10,18,7],null];
+  N.forEach((n,i)=>addStudent(c,n,L[i]));
+  A.forEach((a,i)=>{if(a)c.ans[i+1]={c:a.slice(0,3).map(x=>x+1),r:a[3]<0?null:a[3]+1,src:'esempio'}});
+  c.sample=true;generate(c);return c;
+}
+const byN=(c,n)=>c.students.find(s=>s.n===n);
+const nm=(c,n)=>byN(c,n)?.name||'?';
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+let S=load();
+if(!S||!Array.isArray(S.classes)){S={v:1,t:0,cur:null,classes:[]}}
+if(!S.classes.length){const c=sample();S.classes.push(c);S.cur=c.id}
+const cls=()=>S.classes.find(c=>c.id===S.cur)||S.classes[0];
+
+/* ---------- persistance ---------- */
+let db=null,uid=null,saving=false,again=false,tmr=null;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(db&&uid){clearTimeout(tmr);tmr=setTimeout(flush,900)}}
+async function flush(){if(saving){again=true;return}saving=true;
+  try{await db.doc('data/users/'+uid+'/sociogramme').set({json:JSON.stringify(S),t:S.t});setSync('Salvato nel tuo account Claude')}
+  catch(e){setSync('Salvato solo su questo dispositivo (account non disponibile)')}
+  saving=false;if(again){again=false;flush()}}
+function setSync(t){$('#sync').textContent=t}
+function commit(){save();render()}
+
+/* ---------- algorithme ---------- */
+function build(c){
+  const st=c.students,n=st.length,ix={};st.forEach((s,i)=>ix[s.n]=i);
+  const ch=st.map((s,i)=>{const a=c.ans[s.n];return a?a.c.map(x=>ix[x]).filter(j=>j!=null&&j!==i):[]});
+  const ansd=st.map(s=>!!c.ans[s.n]);
+  const F=Array.from({length:n},()=>new Uint8Array(n)),forb=[],forbL=[];
+  const addF=(a,b,k)=>{if(a==null||b==null||a===b)return;forbL.push([a,b,k]);if(!F[a][b]){F[a][b]=F[b][a]=1;forb.push([a,b])}};
+  st.forEach((s,i)=>{const a=c.ans[s.n];if(a&&a.r!=null)addF(i,ix[a.r],'r')});
+  c.sep.forEach(([x,y])=>addF(ix[x],ix[y],'t'));
+  const M=new Float32Array(n*n);ch.forEach((l,i)=>l.forEach((j,r)=>M[i*n+j]=WR[r]||1));
+  const lv=st.map(s=>LVN[s.lv]||0),kn=lv.filter(Boolean);
+  return{st,n,ix,ch,ansd,F,forb,forbL,M,lv,L:new Set(kn).size,mean:kn.length?kn.reduce((a,b)=>a+b,0)/kn.length:0};
+}
+function cost(P,g,k,mode,lw){
+  const{n,ch,forb,M,lv}=P;let hard=0,iso=0,soft=0,lt=0;
+  for(const[a,b]of forb)if(g[a]===g[b])hard++;
+  for(let i=0;i<n;i++){const l=ch[i];if(!l.length)continue;let ok=0;
+    for(let r=0;r<l.length;r++){const j=l[r];if(g[j]===g[i]){ok=1;soft-=WR[r]||1;if(M[j*n+i])soft-=1.5}}
+    if(!ok)iso++}
+  if(mode!=='none'&&P.L>1){const cnt=new Int16Array(k*4);
+    for(let i=0;i<n;i++)if(lv[i])cnt[g[i]*4+lv[i]]++;
+    for(let q=0;q<k;q++){const a=cnt[q*4+1],b=cnt[q*4+2],c=cnt[q*4+3],m=a+b+c;if(!m)continue;
+      if(mode==='homo')lt+=(a*b+b*c)*2+a*c*8;
+      else{const d=(a>0)+(b>0)+(c>0);lt+=(Math.min(m,P.L)-d)*6+((a+2*b+3*c)/m-P.mean)**2*m*4}}}
+  return hard*1000+iso*300+soft+lw*lt;
+}
+function solve(P,k,seed,mode,lw){
+  const n=P.n,rnd=rng(seed),base=Math.floor(n/k),rem=n%k,slots=[];
+  for(let q=0;q<k;q++)for(let t=0;t<base+(q<rem?1:0);t++)slots.push(q);
+  let best=null,bc=Infinity;const R=12,N=Math.max(6000,n*900),T0=12,alpha=Math.pow(.02/T0,1/N);
+  for(let r=0;r<R;r++){
+    const sh=slots.slice();for(let i=sh.length-1;i>0;i--){const j=rnd()*(i+1)|0;[sh[i],sh[j]]=[sh[j],sh[i]]}
+    const g=Int16Array.from(sh);let cur=cost(P,g,k,mode,lw),lb=cur,lg=g.slice(),T=T0;
+    for(let it=0;it<N;it++,T*=alpha){const a=rnd()*n|0,b=rnd()*n|0;if(g[a]===g[b])continue;
+      let t=g[a];g[a]=g[b];g[b]=t;const c2=cost(P,g,k,mode,lw),d=c2-cur;
+      if(d<=0||rnd()<Math.exp(-d/T)){cur=c2;if(c2<lb){lb=c2;lg=g.slice()}}else{t=g[a];g[a]=g[b];g[b]=t}}
+    if(lb<bc){bc=lb;best=lg}}
+  return best;
+}
+var MAXN=40;
+function isBig(n,s){return n>s.maxGroups*s.maxSize&&n<=MAXN}
+function eff(n,s){if(!isBig(n,s))return{mx:s.maxSize,mg:s.maxGroups};return s.big==='g5'?{mx:5,mg:8}:{mx:4,mg:10}}
+function effMax(n,s){return eff(n,s).mx}
+function kRange(n,s){const E=eff(n,s),lo=Math.max(1,Math.ceil(n/E.mx)),hi=Math.min(Math.floor(n/s.minSize),E.mg);return n>0&&lo<=hi?[lo,hi]:null}
+function sig(c){const t=JSON.stringify([c.students.map(s=>[s.n,s.lv]),c.ans,c.sep,c.set.mode,c.set.lw]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)}
+function generate(c,bump){
+  const n=c.students.length,kr=kRange(n,c.set);if(!kr)return false;
+  let k=c.set.k;if(!k||k<kr[0]||k>kr[1])k=kr[0];
+  if(bump)c.seed=(c.seed||1)+1;
+  const P=build(c),g=solve(P,k,c.seed*7919+n,c.set.mode,c.set.lw);
+  const G=Array.from({length:k},()=>[]);g.forEach((q,i)=>G[q].push(P.st[i].n));
+  G.forEach(x=>x.sort((a,b)=>nm(c,a).localeCompare(nm(c,b),'it')));
+  c.groups=G;c.gsig=sig(c);c.manual=false;return true;
+}
+function groupsValid(c){if(!c.groups)return false;const all=c.groups.flat();return all.length===c.students.length&&c.students.every(s=>all.includes(s.n))}
+function evaluate(c){
+  const P=build(c),g=new Int16Array(P.n).fill(-1);
+  c.groups.forEach((G,q)=>G.forEach(sn=>{const i=P.ix[sn];if(i!=null)g[i]=q}));
+  const per=P.st.map((s,i)=>({i,ans:P.ansd[i],hasCh:P.ch[i].length>0,mates:P.ch[i].filter(j=>g[j]===g[i]),bad:[]}));
+  let hardN=0;P.forbL.forEach(([a,b,k])=>{if(g[a]===g[b]){hardN++;per[a].bad.push({j:b,k})}});
+  const withCh=per.filter(p=>p.hasCh).length,okCh=per.filter(p=>p.hasCh&&p.mates.length).length;
+  const sat=per.reduce((a,p)=>a+p.mates.length,0),tot=P.ch.reduce((a,l)=>a+l.length,0);
+  return{P,g,per,hardN,forbN:P.forbL.length,withCh,okCh,sat,tot};
+}
+
+/* ---------- rendu général ---------- */
+let view='groupes',selN=null,focusN=null;
+function route(){const h=location.hash.slice(1);view=['eleves','reponses','sociogramme','groupes'].includes(h)?h:'groupes';render()}
+function render(){
+  const c=cls();
+  $('#clsSel').innerHTML=S.classes.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(x.name)}</option>`).join('');
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
+  $('#tE').textContent=c.students.length;
+  $('#tR').textContent=c.students.filter(s=>c.ans[s.n]).length+'/'+c.students.length;
+  $('#tG').textContent=groupsValid(c)?c.groups.length:'–';
+  if(view==='eleves')rEleves(c);if(view==='reponses')rReponses(c);if(view==='sociogramme')rSocio(c);if(view==='groupes')rGroupes(c);
+}
+
+/* ---------- modale ---------- */
+function modal(html,btns){return new Promise(res=>{const r=$('#modalRoot');
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box">${html}<div class="row end" style="margin-top:18px">${btns.map((b,i)=>`<button data-i="${i}" class="${b.cls||''}">${esc(b.t)}</button>`).join('')}</div></div></div>`;
+  const inp=r.querySelector('input[type=text]');if(inp)setTimeout(()=>inp.focus(),30);
+  const done=v=>{const val=inp?inp.value:null;const box=r.querySelector('.box');r.innerHTML='';res({v,val,box})};
+  r.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>done(btns[+b.dataset.i].v));
+  r.querySelector('.modal').onclick=e=>{if(e.target.classList.contains('modal'))done(null)};
+  if(inp)inp.onkeydown=e=>{if(e.key==='Enter'){const ok=btns.find(b=>b.cls==='pri');if(ok)done(ok.v)}}})}
+async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast('Copiato: '+(label||'testo'))}
+  catch(e){modal(`<h3>Copia</h3><p class="small mute">Seleziona il testo e premi Ctrl+C (o ⌘+C).</p><textarea readonly style="min-height:220px">${esc(t)}</textarea>`,[{t:'Chiudi',v:0}])}}
+let dl=null;
+async function offerFile(name,data){
+  if(dl){try{await dl.save({filename:name,data});return}catch(e){if(e&&e.code==='declined')return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Download non possibile qui')}}
+
+/* ---------- Élèves ---------- */
+function rEleves(c){
+  const cnt={A:0,B:0,C:0,'':0};c.students.forEach(s=>cnt[s.lv||'']++);
+  $('#eleves').innerHTML=`
+  <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px">
+    <div><h2>Alunni di ${esc(c.name)}</h2>
+    <p class="mute">${c.students.length} alunni · <span class="lv A">A</span> ${cnt.A} · <span class="lv B">B</span> ${cnt.B} · <span class="lv C">C</span> ${cnt.C}${cnt['']?` · senza livello ${cnt['']}`:''}</p></div>
+    <label class="f">Numero di scelte per alunno
+      <select id="maxCh">${[1,2,3,4,5].map(k=>`<option${k===c.set.maxChoices?' selected':''}>${k}</option>`).join('')}</select></label>
+  </div>
+  <div class="grid2">
+    <div class="card scroll"><table><thead><tr><th>Alunno</th><th>Livello</th><th></th></tr></thead><tbody>
+    ${c.students.map(s=>`<tr><td><input type="text" value="${esc(s.name)}" data-rn="${s.n}" aria-label="Nome" style="width:100%"></td>
+      <td><div class="seg">${['A','B','C',''].map(l=>`<button data-lv="${l}" data-n="${s.n}" class="${s.lv===l?'on':''}" aria-label="Livello ${l||'nessuno'}">${l||'–'}</button>`).join('')}</div></td>
+      <td class="num"><button class="ghost dang" data-del="${s.n}" aria-label="Rimuovi ${esc(s.name)}">Rimuovi</button></td></tr>`).join('')||'<tr><td colspan="3" class="mute">Ancora nessun alunno: incolla la tua lista a destra.</td></tr>'}
+    </tbody></table></div>
+    <div class="card">
+      <h3>Aggiungi alunni</h3>
+      <p class="small mute">Massimo ${MAXN} alunni. Un alunno per riga. Aggiungi il livello dopo un punto e virgola, oppure incolla due colonne da un foglio di calcolo (nome, livello).</p>
+      <textarea id="paste" placeholder="Giulia Rossi ; A&#10;Leonardo Bianchi ; B&#10;Sofia Romano"></textarea>
+      <div class="row end" style="margin-top:10px"><button class="pri" id="bAdd">Aggiungi alla lista</button></div>
+      <p class="note small" style="margin-top:16px">Consiglio: scrivi «Nome + iniziale» perché gli alunni si riconoscano facilmente senza mostrare i nomi completi.</p>
+    </div>
+  </div>`;
+  $('#maxCh').onchange=e=>{c.set.maxChoices=+e.target.value;commit()};
+  $('#bAdd').onclick=()=>{const lines=$('#paste').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);let k=0,full=0;
+    lines.forEach(l=>{const p=l.split(/\t|;/).map(x=>x.trim());if(!p[0])return;const lv=(p[1]||'').toUpperCase().replace(/[^ABC]/g,'').slice(0,1);
+      if(c.students.some(s=>norm(s.name)===norm(p[0])))return;if(c.students.length>=MAXN){full++;return}addStudent(c,p[0],lv);k++});
+    c.sample=false;toast(k+' alunno/i aggiunto/i'+(full?` · ${full} non aggiunto/i: massimo ${MAXN} alunni per classe`:''));commit()};
+  document.querySelectorAll('[data-rn]').forEach(i=>i.onchange=()=>{const s=byN(c,+i.dataset.rn);if(s&&i.value.trim()){s.name=i.value.trim();commit()}});
+  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{byN(c,+b.dataset.n).lv=b.dataset.lv;commit()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.del;
+    const r=await modal(`<h3>Rimuovere ${esc(nm(c,n))}?</h3><p>Le sue risposte e le scelte che lo riguardano verranno cancellate.</p>`,[{t:'Annulla',v:0},{t:'Rimuovi',v:1,cls:'pri'}]);
+    if(!r.v)return;removeStudent(c,n);commit()});
+}
+function removeStudent(c,n){c.students=c.students.filter(s=>s.n!==n);delete c.ans[n];
+  Object.values(c.ans).forEach(a=>{a.c=a.c.filter(x=>x!==n);if(a.r===n)a.r=null});
+  c.sep=c.sep.filter(p=>!p.includes(n));c.groups=null}
+
+/* ---------- Réponses ---------- */
+function rReponses(c){
+  const done=c.students.filter(s=>c.ans[s.n]),miss=c.students.filter(s=>!c.ans[s.n]);
+  const pct=c.students.length?Math.round(done.length/c.students.length*100):0;
+  const opts=(sel,ex)=>`<option value="">—</option>`+c.students.filter(s=>s.n!==ex).map(s=>`<option value="${s.n}"${s.n===sel?' selected':''}>${esc(s.name)}</option>`).join('');
+  $('#reponses').innerHTML=`
+  <div style="margin-bottom:18px"><h2>Raccogli le risposte</h2>
+    <p class="mute">${done.length} risposte su ${c.students.length}${miss.length?` · mancano: ${miss.map(s=>esc(s.name)).join(', ')}`:' · hanno risposto tutti'}</p>
+    <div style="height:8px;background:var(--paper);border-radius:99px;margin-top:8px"><div style="height:100%;width:${pct}%;background:var(--ok);border-radius:99px"></div></div></div>
+  <div class="grid3">
+    <div class="card"><h3>In classe, su un computer o un tablet</h3>
+      <p class="small">Ogni alunno tocca il proprio nome, sceglie i compagni e passa il dispositivo al successivo. Non vede mai le risposte degli altri.</p>
+      <button class="pri" id="bSM" style="margin-top:8px" ${c.students.length<2?'disabled':''}>Avvia la modalità alunno</button></div>
+    <div class="card"><h3>A distanza, con un questionario</h3>
+      <p class="small">Scarica il questionario della classe e caricalo sulla tua piattaforma (registro elettronico, Moodle, Google Classroom, Teams…). L’alunno lo apre, risponde e ottiene un codice che ti invia per messaggio. Niente passa su Internet.</p>
+      <div class="row" style="margin-top:8px"><button class="pri" id="bQ" ${c.students.length<2?'disabled':''}>Scarica il questionario</button><button id="bQc">Incolla i codici</button></div></div>
+    <div class="card"><h3>Da un modulo online</h3>
+      <p class="small">Framaforms, Google Moduli, Microsoft Forms… Crea una domanda «Il tuo nome», ${c.set.maxChoices} domande «Scelta» e una domanda «Con chi non vuoi lavorare?», con la lista degli alunni in un menu a tendina. Poi incolla qui la tabella delle risposte.</p>
+      <button id="bCSV" style="margin-top:8px">Importa una tabella</button></div>
+  </div>
+  <div class="card scroll" style="margin-top:20px">
+    <div class="row" style="justify-content:space-between"><h3>Tutte le risposte</h3><span class="small mute">Modificabili direttamente, per esempio per una risposta su carta.</span></div>
+    <table class="stack" style="margin-top:8px"><thead><tr><th>Alunno</th>${Array.from({length:c.set.maxChoices},(_,k)=>`<th>Scelta ${k+1}</th>`).join('')}<th>Rifiuto</th><th>Origine</th></tr></thead><tbody>
+    ${c.students.map(s=>{const a=c.ans[s.n]||{c:[],r:null};return`<tr><td><span class="lv ${s.lv}">${s.lv||'–'}</span> ${esc(s.name)}</td>
+      ${Array.from({length:c.set.maxChoices},(_,k)=>`<td><select data-ch="${s.n}" data-k="${k}" aria-label="Scelta ${k+1} di ${esc(s.name)}">${opts(a.c[k],s.n)}</select></td>`).join('')}
+      <td><select data-rj="${s.n}" aria-label="Rifiuto di ${esc(s.name)}">${opts(a.r,s.n)}</select></td>
+      <td>${c.ans[s.n]?`<span class="tag">${esc(a.src||'')}</span>`:'<span class="tag warn">da raccogliere</span>'}</td></tr>`}).join('')}
+    </tbody></table></div>`;
+  $('#bSM').onclick=()=>smStart(c);
+  $('#bQ').onclick=()=>offerFile(`questionario-${norm(c.name).replace(/ /g,'-')||'classe'}.html`,studentFile(c));
+  $('#bQc').onclick=()=>importCodes(c);
+  $('#bCSV').onclick=()=>importTable(c);
+  document.querySelectorAll('[data-ch],[data-rj]').forEach(sel=>sel.onchange=()=>{
+    const n=+(sel.dataset.ch||sel.dataset.rj),a=c.ans[n]||{c:[],r:null,src:'manuale'};a.src='manuale';
+    if(sel.dataset.ch){const arr=[];document.querySelectorAll(`[data-ch="${n}"]`).forEach(x=>{const v=+x.value;if(v&&!arr.includes(v))arr.push(v)});a.c=arr}
+    else a.r=sel.value?+sel.value:null;
+    if(!a.c.length&&a.r==null)delete c.ans[n];else c.ans[n]=a;commit()});
+}
+async function importCodes(c){
+  const r=await modal(`<h3>Incolla i codici ricevuti</h3><p class="small mute">Incolla tutto il testo dei messaggi: i codici (SG-…) vengono riconosciuti automaticamente, in qualsiasi ordine.</p><textarea id="codes" placeholder="SG-${c.key}-…"></textarea>`,[{t:'Annulla',v:0},{t:'Importa',v:1,cls:'pri'}]);
+  if(!r.v)return;const txt=r.box.querySelector('#codes').value.toLowerCase();
+  let ok=0,bad=0,other=0;const re=/sg-([a-z0-9]{4})-([a-z0-9]+)-([a-z0-9.]+)-([a-z0-9]+)-([a-z0-9])/g;let m;
+  while((m=re.exec(txt))){const body=`${m[1]}-${m[2]}-${m[3]}-${m[4]}`;
+    if(chk(body)!==m[5]){bad++;continue}if(m[1]!==c.key){other++;continue}
+    const me=parseInt(m[2],36),cs=m[3].split('.').map(x=>parseInt(x,36)).filter(x=>byN(c,x)&&x!==me),rj=parseInt(m[4],36);
+    if(!byN(c,me)){bad++;continue}
+    c.ans[me]={c:[...new Set(cs)].slice(0,c.set.maxChoices),r:rj&&byN(c,rj)&&rj!==me?rj:null,src:'codice'};ok++}
+  commit();modal(`<h3>Importazione completata</h3><p>${ok} risposta/e salvata/e.${bad?`<br>${bad} codice/i illeggibile/i o ricopiato/i male.`:''}${other?`<br>${other} codice/i di un’altra classe ignorato/i.`:''}</p>`,[{t:'OK',v:0,cls:'pri'}]);
+}
+function chk(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1296;return(h%36).toString(36)}
+function matchName(c,v){const t=norm(v);if(!t)return null;
+  let s=c.students.find(x=>norm(x.name)===t);if(s)return s.n;
+  const pre=c.students.filter(x=>norm(x.name).startsWith(t)||t.startsWith(norm(x.name)));if(pre.length===1)return pre[0].n;
+  const fn=c.students.filter(x=>norm(first(x.name))===t.split(' ')[0]);if(fn.length===1)return fn[0].n;return null}
+function parseTable(txt){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return[];
+  const d=lines[0].includes('\t')?'\t':(lines[0].split(';').length>1?';':',');
+  return lines.map(l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];
+    if(ch==='"'){if(q&&l[i+1]==='"'){cur+='"';i++}else q=!q}else if(ch===d&&!q){out.push(cur);cur=''}else cur+=ch}
+    out.push(cur);return out.map(x=>x.trim())})}
+async function importTable(c){
+  const r=await modal(`<h3>Importa una tabella di risposte</h3><p class="small mute">Copia la tabella dal foglio di calcolo del modulo (con la riga di intestazione) e incollala qui, oppure incolla un CSV. Le colonne vengono riconosciute dal titolo: «nome», «scelta / con chi», «non / evitare». Una cella può contenere più nomi separati da virgole.</p><textarea id="tab"></textarea>`,[{t:'Annulla',v:0},{t:'Importa',v:1,cls:'pri'}]);
+  if(!r.v)return;const rows=parseTable(r.box.querySelector('#tab').value);if(!rows.length)return;
+  let head=rows[0].map(norm),hasHead=!rows[0].some(x=>matchName(c,x)!=null&&!/,/.test(x));
+  let nameCol=-1,rejCol=-1,chCols=[];
+  if(hasHead){head.forEach((h,i)=>{if(rejCol<0&&/(\bpas\b|refus|eviter|ne veu|\bnon\b|evitar|rifiut)/.test(h))rejCol=i;else if(/(choix|avec qui|souhait|travailler|scelt|con chi|desider|lavor)/.test(h))chCols.push(i);else if(nameCol<0&&/(prenom|nom|eleve|qui es|nome|alunn|chi sei)/.test(h))nameCol=i})}
+  else{const w=rows[0].length;nameCol=0;rejCol=w>2?w-1:-1;chCols=Array.from({length:Math.max(0,w-(rejCol<0?1:2))},(_,i)=>i+1)}
+  if(nameCol<0){modal('<h3>Colonna del nome non trovata</h3><p>Aggiungi una riga di intestazione con «Nome» sulla colonna del nome dell’alunno.</p>',[{t:'OK',v:0,cls:'pri'}]);return}
+  const unk=new Set();let ok=0;
+  rows.slice(hasHead?1:0).forEach(row=>{const me=matchName(c,row[nameCol]);if(me==null){if(row[nameCol])unk.add(row[nameCol]);return}
+    const cs=[];chCols.forEach(i=>String(row[i]||'').split(/[,/]| et | e /).forEach(v=>{if(!v.trim())return;const n=matchName(c,v);if(n==null)unk.add(v.trim());else if(n!==me&&!cs.includes(n))cs.push(n)}));
+    const rj=rejCol>=0?matchName(c,row[rejCol]):null;
+    c.ans[me]={c:cs.slice(0,c.set.maxChoices),r:rj!==me?rj:null,src:'modulo'};ok++});
+  commit();modal(`<h3>Importazione completata</h3><p>${ok} risposta/e importata/e.</p>${unk.size?`<p class="small">Nomi non riconosciuti, da correggere nella tabella: ${[...unk].map(esc).join(', ')}</p>`:''}`,[{t:'OK',v:0,cls:'pri'}]);
+}
+
+/* ---------- Mode élève (tablette) ---------- */
+let sm=null;
+function smStart(c){sm={c,step:'who',me:null,picks:[],rej:null};$('#sm').classList.add('on');document.body.style.overflow='hidden';smR()}
+function smQuit(){sm=null;$('#sm').classList.remove('on');$('#sm').innerHTML='';document.body.style.overflow='';render()}
+function smR(){const{c}=sm,el=$('#sm'),me=sm.me!=null?byN(c,sm.me):null,max=c.set.maxChoices;let h='',nav='';
+  const others=c.students.filter(s=>s.n!==sm.me);
+  if(sm.step==='who'){h=`<p class="mute">${esc(c.name)}</p><h2>Chi sei?</h2><p>Tocca il tuo nome.</p>
+    <div class="names">${c.students.map(s=>`<button data-me="${s.n}">${esc(s.name)}${c.ans[s.n]?'<span class="dn">✓ ha già risposto</span>':''}</button>`).join('')}</div>`}
+  if(sm.step==='pick'){h=`<p class="mute">Ciao ${esc(first(me.name))}!</p><h2>Con chi ti piacerebbe lavorare?</h2>
+    <p>Scegli fino a ${max} compagn${max>1?'i':'o'}, cominciando da quello che preferisci. Tocca di nuovo un nome per toglierlo.</p>
+    <div class="names">${others.map(s=>{const k=sm.picks.indexOf(s.n);return`<button data-pk="${s.n}" class="${k>=0?'on':''}">${esc(s.name)}${k>=0?`<span class="rk">${k+1}</span>`:''}</button>`}).join('')}</div>`;
+    nav=`<button data-go="who">Indietro</button><button class="pri" data-go="rej" ${sm.picks.length?'':'disabled'}>Avanti</button>`}
+  if(sm.step==='rej'){h=`<h2>C’è qualcuno con cui non vuoi lavorare?</h2>
+    <p>Non è obbligatorio, e al massimo un nome. La tua risposta resta tra te e il tuo insegnante.</p>
+    <div class="names"><button data-rj="0" class="${sm.rej==null?'on':''}">Nessuno</button>${others.filter(s=>!sm.picks.includes(s.n)).map(s=>`<button data-rj="${s.n}" class="${sm.rej===s.n?'no':''}">${esc(s.name)}</button>`).join('')}</div>`;
+    nav=`<button data-go="pick">Indietro</button><button class="pri" data-go="ok">Avanti</button>`}
+  if(sm.step==='ok'){h=`<h2>Controlla la tua risposta</h2><div class="card" style="margin-top:16px;font-size:18px">
+    <p><b>Vuoi lavorare con:</b> ${sm.picks.map((n,i)=>`${i+1}. ${esc(nm(c,n))}`).join(' · ')}</p>
+    <p><b>Non vuoi lavorare con:</b> ${sm.rej?esc(nm(c,sm.rej)):'nessuno'}</p></div>`;
+    nav=`<button data-go="pick">Modifica</button><button class="pri" data-save="1">Conferma la mia risposta</button>`}
+  if(sm.step==='done'){h=`<h2>Grazie, ${esc(first(me.name))}!</h2><p style="font-size:18px">La tua risposta è stata salvata. Puoi passare il dispositivo all’alunno successivo.</p>
+    <button class="pri" data-go="who" style="margin-top:18px;min-height:60px;font-size:18px">Alunno successivo</button>`}
+  el.innerHTML=`<div class="in">${h}</div><div class="smbar"><button class="hold ghost" id="hold">Tieni premuto per uscire (insegnante)<i></i></button><div class="row">${nav}</div></div>`;
+  el.scrollTop=0;
+  el.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{sm.me=+b.dataset.me;sm.picks=[];sm.rej=null;sm.step='pick';smR()});
+  el.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pk,k=sm.picks.indexOf(n);
+    if(k>=0)sm.picks.splice(k,1);else if(sm.picks.length<max)sm.picks.push(n);else{toast(`Massimo ${max} scelte: togli prima un nome`);return}smR()});
+  el.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rj;sm.rej=n||null;smR()});
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sm.step=b.dataset.go;if(sm.step==='who'){sm.me=null;sm.picks=[];sm.rej=null}smR()});
+  el.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{c.ans[sm.me]={c:sm.picks.slice(),r:sm.rej,src:'tablet'};save();sm.step='done';smR()});
+  const hb=$('#hold'),bar=hb.querySelector('i');let t0=0,raf=0;
+  const stop=()=>{cancelAnimationFrame(raf);bar.style.width='0'};
+  const tick=()=>{const p=(performance.now()-t0)/1200;bar.style.width=Math.min(100,p*100)+'%';if(p>=1){stop();smQuit()}else raf=requestAnimationFrame(tick)};
+  hb.onpointerdown=e=>{e.preventDefault();t0=performance.now();raf=requestAnimationFrame(tick)};
+  hb.onpointerup=hb.onpointerleave=hb.onpointercancel=stop;
+}
+
+/* ---------- Questionnaire élève (fichier autonome) ---------- */
+function studentFile(c){
+  const data=JSON.stringify({k:c.key,name:c.name,max:c.set.maxChoices,s:c.students.map(s=>[s.n,s.name])}).replace(/</g,'\\u003c');
+  return `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Questionario – ${esc(c.name)}</title>
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#E4ECF6;color:#1A2433}.in{max-width:820px;margin:0 auto;padding:24px 16px 60px}h1{font-size:28px;margin:6px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0}button{font:inherit;min-height:54px;border-radius:12px;border:2px solid #C9D5E4;background:#fff;color:inherit;cursor:pointer;position:relative;padding:8px 12px;text-align:left}
+button.on{background:#2D55C8;color:#fff;border-color:#2D55C8}button.no{background:#cf2f48;color:#fff;border-color:#cf2f48}button.p{background:#2D55C8;color:#fff;border-color:#2D55C8;text-align:center;padding:8px 22px}button:disabled{opacity:.4}
+.rk{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#B97C00;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}.code{font:600 26px/1.3 ui-monospace,monospace;background:#fff;border:2px dashed #2D55C8;border-radius:12px;padding:16px;text-align:center;word-break:break-all;user-select:all;margin:16px 0}
+.m{color:#4F5D70;font-size:15px}</style></head><body><div class="in" id="app"></div>
+<script>
+const D=${data};let st='who',me=null,pk=[],rj=null;
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=n=>(D.s.find(x=>x[0]===n)||[0,'?'])[1];
+function ck(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return(h%36).toString(36)}
+function code(){const b=D.k+'-'+me.toString(36)+'-'+pk.map(n=>n.toString(36)).join('.')+'-'+(rj?rj.toString(36):'0');return'SG-'+b+'-'+ck(b)}
+function R(){const a=document.getElementById('app'),o=D.s.filter(x=>x[0]!==me);let h='';
+if(st==='who')h='<p class="m">'+e(D.name)+'</p><h1>Chi sei?</h1><div class="g">'+D.s.map(x=>'<button data-me="'+x[0]+'">'+e(x[1])+'</button>').join('')+'</div>';
+if(st==='pick')h='<h1>Con chi ti piacerebbe lavorare?</h1><p>Scegli fino a '+D.max+' compagno/i, cominciando da quello che preferisci.</p><div class="g">'+o.map(x=>{const k=pk.indexOf(x[0]);return'<button data-pk="'+x[0]+'" class="'+(k>=0?'on':'')+'">'+e(x[1])+(k>=0?'<span class="rk">'+(k+1)+'</span>':'')+'</button>'}).join('')+'</div><div class="nav"><button data-go="who">Indietro</button><button class="p" data-go="rej" '+(pk.length?'':'disabled')+'>Avanti</button></div>';
+if(st==='rej')h='<h1>C’è qualcuno con cui non vuoi lavorare?</h1><p>Facoltativo, al massimo un nome.</p><div class="g"><button data-rj="0" class="'+(rj?'':'on')+'">Nessuno</button>'+o.filter(x=>!pk.includes(x[0])).map(x=>'<button data-rj="'+x[0]+'" class="'+(rj===x[0]?'no':'')+'">'+e(x[1])+'</button>').join('')+'</div><div class="nav"><button data-go="pick">Indietro</button><button class="p" data-go="done">Fine</button></div>';
+if(st==='done'){const c=code();h='<h1>Grazie, '+e(N(me))+'!</h1><p>Ecco il tuo codice di risposta. <b>Copialo e invialo al tuo insegnante</b> per messaggio (registro elettronico, Classroom, email…).</p><div class="code" id="cd">'+c+'</div><div class="nav"><button data-go="pick">Modifica la mia risposta</button><button class="p" id="cp">Copia il codice</button></div><p class="m">Vuoi lavorare con: '+pk.map(N).map(e).join(', ')+'. Non vuoi lavorare con: '+(rj?e(N(rj)):'nessuno')+'.</p>'}
+a.innerHTML=h+'<p class="m" style="margin-top:30px">Questo questionario funziona senza connessione e non invia nulla su Internet.</p>';scrollTo(0,0);
+a.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;pk=[];rj=null;st='pick';R()});
+a.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pk,k=pk.indexOf(n);if(k>=0)pk.splice(k,1);else if(pk.length<D.max)pk.push(n);R()});
+a.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{rj=+b.dataset.rj||null;R()});
+a.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st=b.dataset.go;R()});
+const cp=document.getElementById('cp');if(cp)cp.onclick=()=>{const t=document.getElementById('cd').textContent;
+const f=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('cd'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(x){}cp.textContent='Copiato!'};
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>cp.textContent='Copiato!',f);else f()}}
+R();
+<\/script></body></html>`;
+}
+
+/* ---------- Sociogramme ---------- */
+function rSocio(c){
+  const done=c.students.filter(s=>c.ans[s.n]).length;
+  $('#sTitle').textContent='Sociogramma di '+c.name;
+  $('#sSub').textContent=`${done} risposte su ${c.students.length}. Tocca un alunno per isolarne i legami${groupsValid(c)?'; gli alunni sono ordinati per gruppo':''}.`;
+  const st=c.students,inC={},inR={},mut={};st.forEach(s=>{inC[s.n]=0;inR[s.n]=0;mut[s.n]=0});
+  st.forEach(s=>{const a=c.ans[s.n];if(!a)return;a.c.forEach(t=>{if(inC[t]!=null){inC[t]++;if(c.ans[t]?.c.includes(s.n))mut[s.n]++}});if(a.r!=null&&inR[a.r]!=null)inR[a.r]++});
+  const iso=st.filter(s=>!inC[s.n]),top=[...st].sort((a,b)=>inC[b.n]-inC[a.n]).slice(0,3).filter(s=>inC[s.n]),rej=st.filter(s=>inR[s.n]>=2);
+  const pairs=st.reduce((a,s)=>a+mut[s.n],0)/2;
+  $('#sStats').innerHTML=`<div class="kpis">
+    <div class="kpi"><span class="small mute">I più scelti</span><strong>${top.length?top.map(s=>esc(first(s.name))).join(', '):'—'}</strong></div>
+    <div class="kpi ${iso.length?'bad':''}"><span class="small mute">Scelti da nessuno</span><strong>${iso.length}</strong><span class="small">${iso.map(s=>esc(s.name)).join(', ')}</span></div>
+    <div class="kpi"><span class="small mute">Scelte reciproche</span><strong>${pairs} coppie</strong></div>
+    <div class="kpi ${rej.length?'bad':''}"><span class="small mute">Rifiutati da 2 alunni o più</span><strong>${rej.length}</strong><span class="small">${rej.map(s=>esc(s.name)).join(', ')}</span></div></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Alunno</th><th class="num">Scelto da</th><th class="num">Reciproche</th><th class="num">Rifiutato da</th><th>Nota</th></tr></thead><tbody>
+  ${[...st].sort((a,b)=>inC[b.n]-inC[a.n]||a.name.localeCompare(b.name,'it')).map(s=>`<tr><td><span class="lv ${s.lv}">${s.lv||'–'}</span> ${esc(s.name)}</td><td class="num">${inC[s.n]}</td><td class="num">${mut[s.n]}</td><td class="num">${inR[s.n]}</td>
+  <td>${!c.ans[s.n]?'<span class="tag warn">nessuna risposta</span> ':''}${!inC[s.n]?'<span class="tag bad">isolato</span> ':''}${inR[s.n]>=2?'<span class="tag bad">spesso rifiutato</span>':''}</td></tr>`).join('')}</tbody></table></div>`;
+  requestAnimationFrame(drawSocio);
+}
+function drawSocio(){
+  const box=$('#sfig'),svg=$('#ssvg');if(!box||view!=='sociogramme')return;const c=cls();
+  const Wd=box.clientWidth,Ht=box.clientHeight;if(!Wd||!Ht)return;
+  let st=c.students.slice();if(groupsValid(c)){const o=c.groups.flat();st.sort((a,b)=>o.indexOf(a.n)-o.indexOf(b.n))}
+  const n=st.length;if(!n){svg.innerHTML='';return}
+  const small=Wd<560,cx=Wd/2,cy=Ht/2,R=Math.max(60,Math.min(Wd/2-(small?60:120),Ht/2-40));
+  const inC={};st.forEach(s=>inC[s.n]=0);st.forEach(s=>c.ans[s.n]?.c.forEach(t=>{if(inC[t]!=null)inC[t]++}));
+  const P={};st.forEach((s,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;P[s.n]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),a,r:(small?9:12)+Math.min(inC[s.n],8)*(small?1:1.6)}});
+  const adj=new Set();if(focusN!=null){adj.add(focusN);st.forEach(s=>{const a=c.ans[s.n];if(!a)return;if(s.n===focusN){a.c.forEach(x=>adj.add(x));if(a.r)adj.add(a.r)}if(a.c.includes(focusN)||a.r===focusN)adj.add(s.n)})}
+  const line=(f,t,cl,arrow)=>{const A=P[f],B=P[t];if(!A||!B)return'';const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+    const x1=A.x+ux*A.r,y1=A.y+uy*A.r,x2=B.x-ux*(B.r+(arrow?3:0)),y2=B.y-uy*(B.r+(arrow?3:0));
+    const dim=focusN!=null&&f!==focusN&&t!==focusN?' dim':'';
+    return`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="e ${cl}${dim}"${arrow?` marker-end="url(#${cl==='r'?'ar':'ah'})"`:''}/>`};
+  let E='';
+  st.forEach(s=>{const a=c.ans[s.n];if(!a)return;a.c.forEach(t=>{const m=c.ans[t]?.c.includes(s.n);if(m){if(s.n<t)E+=line(s.n,t,'m',false)}else E+=line(s.n,t,'',true)})});
+  st.forEach(s=>{const a=c.ans[s.n];if(a&&a.r!=null)E+=line(s.n,a.r,'r',true)});
+  const col=l=>l?`var(--${l})`:'var(--mute)';
+  const Nd=st.map(s=>{const p=P[s.n],cs=Math.cos(p.a),sn=Math.sin(p.a),lx=p.x+cs*(p.r+8),ly=p.y+sn*(p.r+8)+(Math.abs(sn)>.6?(sn>0?10:-2):4);
+    const anc=cs>.25?'start':cs<-.25?'end':'middle',lab=small?first(s.name):s.name;
+    return`<g class="nd${focusN!=null&&!adj.has(s.n)?' dim':''}" data-n="${s.n}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${col(s.lv)}"><title>${esc(s.name)} · scelto ${inC[s.n]} volta/e</title></circle>
+    <text class="in" x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="middle">${inC[s.n]}</text>
+    <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}">${esc(lab)}</text></g>`}).join('');
+  svg.setAttribute('viewBox',`0 0 ${Wd} ${Ht}`);
+  svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk r"/></marker></defs>
+  <rect width="${Wd}" height="${Ht}" fill="transparent" id="sbg"/>${E}${Nd}`;
+  svg.querySelectorAll('.nd').forEach(g=>g.onclick=e=>{e.stopPropagation();const n=+g.dataset.n;focusN=focusN===n?null:n;drawSocio()});
+  $('#sbg').onclick=()=>{focusN=null;drawSocio()};
+}
+const sRO=new ResizeObserver(()=>drawSocio());sRO.observe($('#sfig'));
+
+/* ---------- Groupes ---------- */
+function rGroupes(c){
+  const n=c.students.length,s=c.set,mxE=effMax(n,s),kr=kRange(n,s),valid=groupsValid(c),stale=valid&&c.gsig!==sig(c)&&!c.manual;
+  const kOpts=kr?Array.from({length:kr[1]-kr[0]+1},(_,i)=>kr[0]+i):[];
+  const curK=valid?c.groups.length:(kr?(s.k&&s.k>=kr[0]&&s.k<=kr[1]?s.k:kr[0]):0);
+  const sizesTxt=k=>{const b=Math.floor(n/k),r=n%k;return r?`${r}×${b+1} e ${k-r}×${b}`:`${k}×${b}`};
+  let html=`<div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px">
+    <div><h2>Gruppi di ${esc(c.name)}</h2><p class="mute">${n} alunni · gruppi da ${s.minSize} a ${mxE} · massimo ${eff(n,s).mg} gruppi${c.sample?' · classe di esempio, nomi inventati':''}</p></div>
+    <div class="row">
+      <label class="f">Livelli<select id="gMode"><option value="hetero"${s.mode==='hetero'?' selected':''}>Mescolare i livelli</option><option value="homo"${s.mode==='homo'?' selected':''}>Raggruppare per livello</option><option value="none"${s.mode==='none'?' selected':''}>Non tenerne conto</option></select></label>
+      <label class="f">Priorità<select id="gLw"><option value="0.4"${s.lw<.6?' selected':''}>Prima i desideri</option><option value="1"${s.lw>=.6&&s.lw<1.5?' selected':''}>Equilibrio</option><option value="2.5"${s.lw>=1.5?' selected':''}>Prima i livelli</option></select></label>
+      ${kr?`<label class="f">Numero di gruppi<select id="gK">${kOpts.map(k=>`<option value="${k}"${k===curK?' selected':''}>${k} (${sizesTxt(k)})</option>`).join('')}</select></label>`:''}
+      <button class="ghost" id="gOpt">Impostazioni</button>
+      <button class="pri" id="gGo" ${kr?'':'disabled'}>${valid?'Altra proposta':'Forma i gruppi'}</button>
+    </div></div>`;
+  if(!kr&&n){const cap=s.maxGroups*s.maxSize;
+    html+=`<div class="note" style="margin-top:18px"><p><b>Impossibile con queste impostazioni.</b> ${n<s.minSize?`Servono almeno ${s.minSize} alunni.`:`${s.maxGroups} gruppi da ${s.maxSize} accolgono al massimo ${cap} alunni, e la classe ne conta ${n}.`}</p>
+      ${n>cap?`<div class="row" style="margin-top:8px"><button id="fx1">Consenti gruppi da ${s.maxSize+1}</button><button id="fx2">Consenti ${Math.ceil(n/s.maxSize)} gruppi</button></div>`:''}</div>`}
+  if(isBig(n,s))html+=`<div class="note small" style="margin-top:14px"><p>Classe con più di ${s.maxGroups*s.maxSize} alunni: scegli la formula.</p><div class="seg" style="margin-top:6px"><button data-big="g4" class="${s.big!=='g5'?'on':''}">Fino a 10 gruppi da ${s.minSize} o 4</button><button data-big="g5" class="${s.big==='g5'?'on':''}">Fino a 8 gruppi da 5</button></div></div>`;
+  const miss=c.students.filter(x=>!c.ans[x.n]);
+  if(miss.length&&n)html+=`<p class="note small" style="margin-top:14px">${miss.length} alunno/i senza risposta (${miss.map(x=>esc(x.name)).join(', ')}): vengono collocati liberamente, rispettando i rifiuti degli altri.</p>`;
+  if(stale)html+=`<p class="note small" style="margin-top:14px">Le risposte o le impostazioni sono cambiate da questo calcolo. Clicca su «Altra proposta» per tenerne conto.</p>`;
+  if(c.sep.length)html+=`<p class="small mute" style="margin-top:10px">Da separare (scelta dell’insegnante): ${c.sep.map(([a,b])=>esc(nm(c,a))+' / '+esc(nm(c,b))).join(' · ')}</p>`;
+  if(valid){const ev=evaluate(c),P=ev.P;
+    html+=`<div class="kpis">
+      <div class="kpi ${ev.okCh===ev.withCh?'ok':'bad'}"><span class="small mute">Con almeno un compagno scelto</span><strong>${ev.okCh} / ${ev.withCh}</strong><span class="small">alunni che hanno risposto</span></div>
+      <div class="kpi ${ev.hardN?'bad':'ok'}"><span class="small mute">Rifiuti rispettati</span><strong>${ev.forbN-ev.hardN} / ${ev.forbN}</strong></div>
+      <div class="kpi"><span class="small mute">Desideri esauditi</span><strong>${ev.sat} / ${ev.tot}</strong><span class="small">${ev.tot?Math.round(ev.sat/ev.tot*100):0} % di tutte le scelte</span></div></div>
+      <p class="small mute" style="margin-bottom:12px">${selN!=null?`<b style="color:var(--ink)">${esc(nm(c,selN))}</b> è selezionato: tocca un alunno di un altro gruppo per scambiarli, oppure «Sposta qui». <button class="ghost" id="unsel" style="min-height:32px;padding:2px 8px">Annulla</button>`:'Per regolare a mano, tocca un alunno e poi un alunno di un altro gruppo: si scambiano di posto.'}</p>
+      <div class="tables">${c.groups.map((G,q)=>{const lv=G.map(x=>byN(c,x)?.lv||'').sort();
+        const canMove=selN!=null&&!G.includes(selN)&&G.length<mxE&&(c.groups.find(H=>H.includes(selN))||[]).length>s.minSize;
+        return`<div class="table${canMove?' target':''}"><header><h3>Gruppo ${q+1}</h3><span class="mix" title="Livelli">${lv.map(l=>`<i class="${l}"></i>`).join('')}</span></header>
+        ${G.map(sn=>{const i=P.ix[sn],p=ev.per[i],st=P.st[i];let t;
+          if(p.bad.length)t=`<span class="st bad">✕ ${p.bad.map(b=>(b.k==='r'?'rifiuta ':'da separare da ')+esc(first(P.st[b.j].name))).join(', ')}</span>`;
+          else if(p.hasCh&&p.mates.length)t=`<span class="st ok">✓ con ${p.mates.map(j=>esc(first(P.st[j].name))).join(', ')}</span>`;
+          else if(p.hasCh)t=`<span class="st warn">! nessuna delle sue scelte</span>`;
+          else t=`<span class="st">nessuna risposta</span>`;
+          return`<button class="chip${selN===sn?' sel':''}" data-sn="${sn}"><span class="lv ${st.lv}">${st.lv||'–'}</span><span><span class="nm">${esc(st.name)}</span>${t}</span></button>`}).join('')}
+        ${canMove?`<button class="movehere" data-mv="${q}">Sposta qui</button>`:''}</div>`}).join('')}</div>
+      <div class="row" style="margin-top:20px"><button id="gCopy">Copia i gruppi</button><button id="gDl">Scarica una versione stampabile</button><button class="ghost" id="gSep">Separa due alunni…</button></div>`}
+  else if(kr)html+=`<div class="card" style="margin-top:20px;text-align:center;padding:40px"><p>I gruppi appariranno qui. Controlla la lista e le risposte, poi clicca su «Forma i gruppi».</p></div>`;
+  $('#groupes').innerHTML=html;
+  const g=id=>document.getElementById(id);
+  g('gMode').onchange=e=>{s.mode=e.target.value;generate(c);commit()};
+  g('gLw').onchange=e=>{s.lw=+e.target.value;generate(c);commit()};
+  if(g('gK'))g('gK').onchange=e=>{s.k=+e.target.value;generate(c);commit()};
+  g('gGo').onclick=()=>{const b=g('gGo');b.disabled=true;b.textContent='Calcolo…';setTimeout(()=>{selN=null;generate(c,true);commit()},30)};
+  g('gOpt').onclick=()=>settings(c);
+  if(g('fx1'))g('fx1').onclick=()=>{s.maxSize++;generate(c);commit()};
+  document.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{s.big=b.dataset.big;s.k=0;generate(c);commit()});
+  if(g('fx2'))g('fx2').onclick=()=>{s.maxGroups=Math.ceil(n/s.maxSize);generate(c);commit()};
+  if(g('unsel'))g('unsel').onclick=()=>{selN=null;render()};
+  document.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{const sn=+b.dataset.sn;
+    if(selN==null||selN===sn){selN=selN===sn?null:sn;render();return}
+    const A=c.groups.find(G=>G.includes(selN)),B=c.groups.find(G=>G.includes(sn));
+    if(A!==B){A[A.indexOf(selN)]=sn;B[B.indexOf(sn)]=selN;c.manual=true;selN=null;commit()}else{selN=sn;render()}});
+  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const A=c.groups.find(G=>G.includes(selN));A.splice(A.indexOf(selN),1);c.groups[+b.dataset.mv].push(selN);c.manual=true;selN=null;commit()});
+  if(g('gCopy'))g('gCopy').onclick=()=>copyText(groupsText(c),'gruppi');
+  if(g('gDl'))g('gDl').onclick=()=>offerFile(`gruppi-${norm(c.name).replace(/ /g,'-')}.html`,printable(c));
+  if(g('gSep'))g('gSep').onclick=()=>sepDialog(c);
+}
+function groupsText(c){return c.name+' — gruppi\n\n'+c.groups.map((G,q)=>`Gruppo ${q+1}: `+G.map(n=>{const s=byN(c,n);return s.name+(s.lv?` (${s.lv})`:'')}).join(', ')).join('\n')}
+function printable(c){return`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Gruppi – ${esc(c.name)}</title><style>body{font:16px/1.5 system-ui,sans-serif;color:#1A2433;margin:30px}h1{font-size:26px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.t{border:2px solid #2D55C8;border-radius:12px;padding:12px;break-inside:avoid}.t h2{font-size:18px;margin:0 0 6px}.t p{margin:3px 0}@media(max-width:700px){.g{grid-template-columns:1fr}}</style></head><body><h1>${esc(c.name)} — gruppi di lavoro</h1><div class="g">${c.groups.map((G,q)=>`<div class="t"><h2>Gruppo ${q+1}</h2>${G.map(n=>`<p>${esc(nm(c,n))}</p>`).join('')}</div>`).join('')}</div></body></html>`}
+async function sepDialog(c){const o=c.students.map(s=>`<option value="${s.n}">${esc(s.name)}</option>`).join('');
+  const r=await modal(`<h3>Separa due alunni</h3><p class="small mute">Questi due alunni non saranno mai nello stesso gruppo, qualunque siano i loro desideri.</p><div class="row"><select id="s1">${o}</select><select id="s2">${o}</select></div>
+  ${c.sep.length?`<p class="small" style="margin-top:12px">Già separati: ${c.sep.map(([a,b],i)=>`${esc(nm(c,a))} / ${esc(nm(c,b))} <label><input type="checkbox" data-rm="${i}"> rimuovi</label>`).join(' · ')}</p>`:''}`,[{t:'Annulla',v:0},{t:'Salva',v:1,cls:'pri'}]);
+  if(!r.v)return;const rm=[...r.box.querySelectorAll('[data-rm]:checked')].map(x=>+x.dataset.rm);c.sep=c.sep.filter((_,i)=>!rm.includes(i));
+  const a=+r.box.querySelector('#s1').value,b=+r.box.querySelector('#s2').value;if(a!==b&&!c.sep.some(p=>p.includes(a)&&p.includes(b)))c.sep.push([a,b]);
+  generate(c);commit()}
+async function settings(c){const s=c.set,num=(id,v,mn,mx)=>`<input type="number" id="${id}" value="${v}" min="${mn}" max="${mx}" style="width:90px">`;
+  const r=await modal(`<h3>Impostazioni dei gruppi</h3><div class="row"><label class="f">Dimensione minima${num('mn',s.minSize,2,6)}</label><label class="f">Dimensione massima${num('mx',s.maxSize,2,8)}</label><label class="f">Numero massimo di gruppi${num('mg',s.maxGroups,1,15)}</label></div>`,[{t:'Annulla',v:0},{t:'Applica',v:1,cls:'pri'}]);
+  if(!r.v)return;const v=id=>+r.box.querySelector('#'+id).value;let mn=Math.max(2,v('mn')),mx=Math.max(mn,v('mx'));s.minSize=mn;s.maxSize=mx;s.maxGroups=Math.max(1,v('mg'));s.k=0;generate(c);commit()}
+
+/* ---------- mode d'emploi ---------- */
+$('#bHelp').onclick=()=>{modal($('#guide').innerHTML,[{t:'Chiudi',v:0,cls:'pri'}]);const b=document.querySelector('.modal .box');b.classList.add('wide');
+  b.querySelectorAll('.toc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=b.querySelector(a.getAttribute('href'));if(t)try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}})};
+/* ---------- classes et sauvegarde ---------- */
+$('#clsSel').onchange=e=>{S.cur=e.target.value;selN=null;focusN=null;commit()};
+$('#bNew').onclick=async()=>{const r=await modal('<h3>Nuova classe</h3><input type="text" placeholder="es. 2ª A" style="width:100%">',[{t:'Annulla',v:0},{t:'Crea',v:1,cls:'pri'}]);
+  if(!r.v||!r.val.trim())return;const c=mkClass(r.val.trim());S.classes.push(c);S.cur=c.id;location.hash='eleves';commit()};
+$('#bRen').onclick=async()=>{const c=cls();const r=await modal(`<h3>Rinomina la classe</h3><input type="text" value="${esc(c.name)}" style="width:100%">`,[{t:'Annulla',v:0},{t:'Rinomina',v:1,cls:'pri'}]);
+  if(r.v&&r.val.trim()){c.name=r.val.trim();commit()}};
+$('#bDel').onclick=async()=>{const c=cls();const r=await modal(`<h3>Eliminare ${esc(c.name)}?</h3><p>La lista, le risposte e i gruppi di questa classe verranno cancellati.</p>`,[{t:'Annulla',v:0},{t:'Elimina',v:1,cls:'pri'}]);
+  if(!r.v)return;S.classes=S.classes.filter(x=>x!==c);if(!S.classes.length)S.classes.push(mkClass('La mia classe'));S.cur=S.classes[0].id;commit()};
+$('#bBak').onclick=async()=>{const r=await modal(`<h3>Backup</h3><p class="small">Tutte le tue classi stanno in un piccolo file. Conservane una copia, oppure usalo per passare a un altro computer.</p>
+  <div class="row"><button id="bx1">Scarica il backup</button><label class="f">Ripristina un file<input type="file" id="bx2" accept=".json,application/json"></label></div>`,[{t:'Chiudi',v:0}]);};
+document.addEventListener('click',e=>{if(e.target.id==='bx1')offerFile('liass-backup.json',JSON.stringify(S))});
+document.addEventListener('change',e=>{if(e.target.id!=='bx2'||!e.target.files[0])return;const f=new FileReader();
+  f.onload=()=>{try{const d=JSON.parse(f.result);if(!Array.isArray(d.classes))throw 0;S=d;$('#modalRoot').innerHTML='';commit();toast('Backup ripristinato')}catch(x){toast('File non riconosciuto')}};f.readAsText(e.target.files[0])});
+
+window.addEventListener('hashchange',route);
+route();
+
+/* ---------- capacités (compte Claude, téléchargements) ---------- */
+(async()=>{try{if(!window.claude?.use)return;
+  dl=await claude.use('downloads');
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;db=d;uid=id;
+  const snap=await db.doc('data/users/'+uid+'/sociogramme').get();
+  if(snap.exists){const v=snap.data();if(v&&v.json&&(v.t||0)>(S.t||0)){const d2=JSON.parse(v.json);if(Array.isArray(d2.classes)){S=d2;try{localStorage.setItem(KEY,v.json)}catch(e){}render()}}}
+  else if(S.t)flush();
+  setSync('Salvato nel tuo account Claude');
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
