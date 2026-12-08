@@ -457,7 +457,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <a class="donate" href="https://ko-fi.com/salle16" target="_blank" rel="noopener noreferrer">Support this project</a>
       <button class="help-btn" id="btnHelp" type="button">User guide</button>
       <button class="help-btn" id="btnDemo" type="button" aria-pressed="false" title="Show the sample class without touching your own classes">View sample</button>
-      <select class="help-btn lang-select" id="langSelect" aria-label="Langue / Language" hidden><option value="/">Français</option><option value="/en/">English</option><option value="/de/">Deutsch</option><option value="/es/">Español</option></select>
+      <select class="help-btn lang-select" id="langSelect" aria-label="Langue / Language" hidden><option value="/">Français</option><option value="/en/">English</option><option value="/de/">Deutsch</option><option value="/es/">Español</option><option value="/it/">Italiano</option></select>
       <button class="help-btn" id="btnGetApp" type="button" hidden title="Save the app on this computer to use it offline">
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Download the app</button>
@@ -2163,7 +2163,7 @@ function renderSide(){
 function renderHistCount(){
   var n=(plan().history||[]).length;
   $('btnHist').textContent='History'+(n?' ('+n+')':'');
-  $('countRot').textContent=n?n+' plan'+(n>1?'s':''):'';
+  $('countRot').textContent=n?n+' plan'+(n!==1?'s':''):'';
   $('btnHist2').textContent=n?'View history ('+n+')':'View history';
 }
 function renderApart(p){
@@ -3644,7 +3644,7 @@ $('histDlg').addEventListener('click',function(e){
 });
 
 /* Choix de la langue (version en ligne seulement). */
-(function(){var s=$('langSelect');if(!s||location.protocol==='file:')return;var m=location.pathname.match(/\/(en|de|es)\//);s.value=m?'/'+m[1]+'/':'/';s.hidden=false;s.addEventListener('change',function(){location.href=s.value})})();
+(function(){var s=$('langSelect');if(!s||location.protocol==='file:')return;var m=location.pathname.match(/\/(en|de|es|it)\//);s.value=m?'/'+m[1]+'/':'/';s.hidden=false;s.addEventListener('change',function(){location.href=s.value})})();
 /* ---------- Mode d'emploi ---------- */
 function openHelp(){$('helpDlg').hidden=false;$('helpBody').scrollTop=0;$('helpClose').focus()}
 function closeHelp(){$('helpDlg').hidden=true;$('btnHelp').focus({preventScroll:true})}
