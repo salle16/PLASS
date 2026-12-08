@@ -2163,7 +2163,7 @@ function renderSide(){
 function renderHistCount(){
   var n=(plan().history||[]).length;
   $('btnHist').textContent='Cronologia'+(n?' ('+n+')':'');
-  $('countRot').textContent=n?n+' plan'+(n>1?'s':''):'';
+  $('countRot').textContent=n?n+' piantin'+(n!==1?'e':'a'):'';
   $('btnHist2').textContent=n?'Vedi la cronologia ('+n+')':'Vedi la cronologia';
 }
 function renderApart(p){

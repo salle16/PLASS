@@ -2163,7 +2163,7 @@ function renderSide(){
 function renderHistCount(){
   var n=(plan().history||[]).length;
   $('btnHist').textContent='Historial'+(n?' ('+n+')':'');
-  $('countRot').textContent=n?n+' plan'+(n>1?'s':''):'';
+  $('countRot').textContent=n?n+' plano'+(n!==1?'s':''):'';
   $('btnHist2').textContent=n?'Ver el historial ('+n+')':'Ver el historial';
 }
 function renderApart(p){
