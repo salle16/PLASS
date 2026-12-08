@@ -457,7 +457,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <a class="donate" href="https://ko-fi.com/salle16" target="_blank" rel="noopener noreferrer">Projekt unterstützen</a>
       <button class="help-btn" id="btnHelp" type="button">Anleitung</button>
       <button class="help-btn" id="btnDemo" type="button" aria-pressed="false" title="Die Beispielklasse anzeigen, ohne Ihre Klassen zu verändern">Beispiel ansehen</button>
-      <select class="help-btn lang-select" id="langSelect" aria-label="Langue / Language" hidden><option value="/">Français</option><option value="/en/">English</option><option value="/de/">Deutsch</option><option value="/es/">Español</option></select>
+      <select class="help-btn lang-select" id="langSelect" aria-label="Langue / Language" hidden><option value="/">Français</option><option value="/en/">English</option><option value="/de/">Deutsch</option><option value="/es/">Español</option><option value="/it/">Italiano</option></select>
       <button class="help-btn" id="btnGetApp" type="button" hidden title="Die App auf diesem Computer speichern, um sie ohne Internet zu nutzen">
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         App herunterladen</button>
@@ -3644,7 +3644,7 @@ $('histDlg').addEventListener('click',function(e){
 });
 
 /* Choix de la langue (version en ligne seulement). */
-(function(){var s=$('langSelect');if(!s||location.protocol==='file:')return;var m=location.pathname.match(/\/(en|de|es)\//);s.value=m?'/'+m[1]+'/':'/';s.hidden=false;s.addEventListener('change',function(){location.href=s.value})})();
+(function(){var s=$('langSelect');if(!s||location.protocol==='file:')return;var m=location.pathname.match(/\/(en|de|es|it)\//);s.value=m?'/'+m[1]+'/':'/';s.hidden=false;s.addEventListener('change',function(){location.href=s.value})})();
 /* ---------- Mode d'emploi ---------- */
 function openHelp(){$('helpDlg').hidden=false;$('helpBody').scrollTop=0;$('helpClose').focus()}
 function closeHelp(){$('helpDlg').hidden=true;$('btnHelp').focus({preventScroll:true})}
