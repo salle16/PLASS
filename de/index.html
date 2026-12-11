@@ -127,6 +127,25 @@ textarea{width:100%;resize:vertical}
 .chip .icon-btn{width:21px}
 .chip .tagb{width:auto;min-width:21px;padding:0 4px}
 .chip select.pref{max-width:70px}
+/* Rubriques à cocher : une rubrique décochée disparaît de l'écran et ne compte plus au mélange (rien n'est effacé). */
+.side-head .count{margin-left:auto}
+.rubs{position:relative;align-self:center}
+.rubs>summary{list-style:none;cursor:pointer;font:600 .78rem var(--font-body);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.rubs>summary::-webkit-details-marker{display:none}
+.rubs>summary::after{content:" ▾"}
+.rubs[open]>summary{color:var(--accent);border-color:var(--accent)}
+.rub-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);width:max-content;max-width:270px;display:flex;flex-direction:column;gap:5px}
+.rub-menu p{margin:0 0 4px;font-size:.78rem;color:var(--muted)}
+.rub-menu label{display:flex;gap:8px;align-items:center;font-size:.85rem;cursor:pointer}
+.app.no-pref .chip select.pref,.app.no-left .chip .lhb,.app.no-alone .chip .alb,.app.no-crit .chip .tagb,.app.no-lvl .chip select.lvl,
+.app.no-crit #secCrit,.app.no-lvl #secLvl,.app.no-rules #secRules,.app.no-rot #secRot{display:none}
+/* Niveau : menu à côté du nom, et petit repère « N2 » sur la place (vue de travail seulement). */
+.chip select.lvl{flex:none;-webkit-appearance:none;appearance:none;background-image:none;width:27px;min-width:27px;height:24px;font:700 .7rem var(--font-body);padding:0;text-align:center;text-align-last:center;border-radius:6px;color:var(--muted);cursor:pointer}
+.lvl-pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem}
+.lvl-pair[hidden]{display:none}
+.lvl-pair .hint{flex-basis:100%;margin:0}
+.chip select.lvl.on{color:var(--accent);border-color:var(--accent)}
+.seat .mark.lv{top:3px;right:auto;left:50%;transform:translateX(-50%);line-height:1;font:700 .62rem var(--font-body);color:var(--desk-accent)}
 /* Portes et fenêtres : des traits le long des murs, juste à l'extérieur de la grille, au-delà des chaises. */
 .wall{position:relative;z-index:3;pointer-events:none;border-radius:3px;--wt:8px;--wo:calc(var(--ch,8px) + var(--wt) + 5px);min-width:0;min-height:0}
 .grid.layout .wall{pointer-events:auto;cursor:grab}
@@ -515,7 +534,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 
   <div class="layout">
     <aside class="card side" id="side">
-      <div class="side-head"><h2>Schüler</h2><span class="count" id="count"></span></div>
+      <div class="side-head"><h2>Schüler</h2><span class="count" id="count"></span><details class="rubs" id="rubs"><summary title="Angezeigte Bereiche wählen">Bereiche</summary><div class="rub-menu" id="rubMenu"></div></details></div>
       <div id="addForm">
         <div class="lab-row"><label for="addNames">Schüler hinzufügen</label><span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipAdd" aria-label="Hilfe: Schüler hinzufügen">i</button><span class="tip" id="tipAdd" role="tooltip">Sie können auch Zeilen aus der Schulverwaltung oder einer Tabellenkalkulation in das Feld einfügen.</span></span></div>
         <textarea id="addNames" rows="3" placeholder="Ein Name pro Zeile oder durch Kommas getrennt"></textarea>
@@ -531,7 +550,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <div class="list-title"><span>Platziert</span><span id="countPl"></span></div>
         <div class="chips" id="seated"></div>
       </div>
-      <div>
+      <div id="secRules">
         <div class="list-title"><span class="lt">Wer neben wem<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipRules" aria-label="Hilfe: Regeln für das Mischen">i</button><span class="tip" id="tipRules" role="tooltip">Beim Mischen: Das Menü neben dem Namen setzt den Schüler nach vorne (erste Reihen), nach hinten (letzte Reihen), ans Fenster oder in die Nähe des Lehrerpults; das Schloss hält ihn auf seinem Platz; „nicht neben“ hält zwei Schüler auseinander: Sie gelten als Nachbarn, solange kein Schüler zwischen ihnen sitzt – nebeneinander, vorne, hinten oder schräg (ein leerer Platz oder ein Gang trennt sie nicht); „nicht am selben Tisch“ setzt sie an verschiedene Tische oder Gruppentische, und „neben“ setzt sie nebeneinander (am selben Tisch, an sich berührenden Tischen oder über eine Ecke hinweg, z. B. zwischen einer Seite und der Rückseite einer U-Form). Mit aktiviertem Abwechseln setzt das Mischen ein „Ja“ neben ein „Nein“, soweit der Raum es zulässt; die Regeln „wer neben wem“ haben Vorrang. <b>Einzeltisch:</b> Das kleine Pult neben dem Namen setzt den Schüler ganz ohne Nachbarn: niemand sonst an seinem Tisch und niemand direkt neben ihm an einem angrenzenden Tisch. <b>Platz sperren:</b> Klicken Sie auf einen freien Platz im Plan (ohne ausgewählten Schüler): Ein Geist mit Schloss hält ihn bei jedem Mischen frei; erneut klicken, um ihn freizugeben. <b>Leere Plätze:</b> Jeder freie Platz zeigt einen Geist. Um einen leeren Platz neben einem Schüler (oder weit weg von ihm) zu erzwingen, wählen Sie „Geist (leerer Platz)“ als zweiten Schüler: Für diese Regel wird ein Geist erstellt (mit „neben“ hat der Schüler dann keinen Mitschüler direkt neben sich) und wieder entfernt, wenn Sie die Regel löschen. <b>Linkshänder:</b> Die Hand neben dem Namen kennzeichnet einen Linkshänder; beim Mischen kommt er zuerst auf einen Linkshänderplatz (Reiter Raum) und möglichst nie direkt rechts neben einen Rechtshänder. <b>Pro Raum:</b> Diese Regeln und Wunschplätze gelten für den geöffneten Raum; dieselbe Klasse kann in einem anderen Raum andere haben.</span></span></span><span id="countAp"></span></div>
         <div class="apart-form">
           <label class="sr" for="ruleA">Erster Schüler</label>
@@ -550,7 +569,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <p class="hint" id="ruleRoom" style="margin-top:6px"></p>
         <button class="btn" id="btnResetRules" type="button" hidden title="Setzt nur für diesen Raum die Regeln „wer neben wem“, Wunschplätze, Geister, Kriterium, Rotation und Tischnamen zurück. Andere Räume bleiben unverändert.">Trennen: in diesem Raum neu beginnen</button>
       </div>
-      <div>
+      <div id="secCrit">
         <div class="list-title"><span class="lt">Kriterium<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipCrit" aria-label="Hilfe: Ja/Nein-Kriterium">i</button><span class="tip" id="tipCrit" role="tooltip">Name des Kriteriums (z. B. Redselig, Mädchen, Junge). Klicken Sie dann auf den Buchstaben neben dem Namen jedes betroffenen Schülers. Aktivieren Sie „abwechseln“, damit das Mischen ein „Ja“ neben ein „Nein“ setzt (ein Redseliger neben einen Ruhigen, ein Mädchen neben einen Jungen), soweit der Raum es zulässt; die Regeln „wer neben wem“ haben Vorrang.</span></span></span><span id="countTag"></span></div>
         <div class="crit">
           <label class="sr" for="critLabel">Name des Kriteriums</label>
@@ -558,7 +577,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <label class="ck"><input type="checkbox" id="critMix"> <span id="critMixText"></span></label>
         </div>
       </div>
-      <div>
+      <div id="secLvl">
+        <div class="list-title"><span class="lt">Niveaus<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipLvl" aria-label="Hilfe: Niveaus">i</button><span class="tip" id="tipLvl" role="tooltip">Wählen Sie im kleinen Menü neben dem Namen ein Niveau von 1 bis 4 (Sie legen fest, was 1 oder 4 bedeutet; „–“: kein Niveau, der Schüler wird nicht berücksichtigt). Beim Mischen setzt „ähnliche Niveaus“ Schüler gleichen Niveaus (oder mit einer Stufe Abstand) nebeneinander; „verschiedene Niveaus“ setzt Schüler unterschiedlicher Niveaus nebeneinander (Tutoring); „Unterstützung (2 Niveaus)“ setzt z. B. jeden N1 neben einen N4, die anderen Niveaus bleiben unter sich. Die Regeln „Wer neben wem“ haben Vorrang. Das Niveau erscheint klein auf dem Platz in Ihrer Arbeitsansicht, nie in der Großansicht, im Ausdruck oder im PDF.</span></span></span><span id="countLvl"></span></div>
+        <div class="crit">
+          <label class="sr" for="lvlMode">Niveaus beim Mischen</label>
+          <select id="lvlMode">
+            <option value="">Mischen: Niveaus ignorieren</option>
+            <option value="near">Mischen: ähnliche Niveaus</option>
+            <option value="diff">Mischen: verschiedene Niveaus</option>
+            <option value="pair">Mischen: Unterstützung (2 Niveaus)</option>
+          </select>
+          <div class="lvl-pair" id="lvlPairRow"><label for="lvlA">Verbinde</label> <select id="lvlA"><option value="1">N1</option><option value="2">N2</option><option value="3">N3</option><option value="4">N4</option></select> <label for="lvlB">mit</label> <select id="lvlB"><option value="1">N1</option><option value="2">N2</option><option value="3">N3</option><option value="4">N4</option></select>
+            <p class="hint">Jeder Schüler eines dieser beiden Niveaus sitzt neben einem Schüler des anderen. Die anderen Niveaus bleiben unter sich (ähnliche Niveaus).</p></div>
+        </div>
+      </div>
+      <div id="secRot">
         <div class="list-title"><span class="lt">Sitznachbarn wechseln<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipRot" aria-label="Hilfe: Sitznachbarn wechseln">i</button><span class="tip" id="tipRot" role="tooltip">Beim Mischen vermeidet PLASS, zwei Schüler nebeneinanderzusetzen, die in den letzten Plänen des Verlaufs schon Nachbarn waren. Die Regeln „wer neben wem“ haben Vorrang, und „neben“ wird immer eingehalten. Der Verlauf speichert die verwendeten Pläne automatisch: gedruckt, als PDF exportiert, groß angezeigt oder mindestens eine Stunde vor einem neuen Mischen beibehalten.</span></span></span><span id="countRot"></span></div>
         <div class="crit">
           <label class="ck"><input type="checkbox" id="rotOn"> <span>Beim Mischen nicht wieder nebeneinandersetzen: die Nachbarn…</span></label>
@@ -812,6 +845,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li>Beispiel: „Leo neben Geist“ hält immer einen leeren Platz neben Leo frei, an seinem Tisch, und kein Schüler sitzt direkt neben ihm: Leo sitzt allein (auf der anderen Seite, falls vorhanden, ist nur ein freier Platz). Ein vorgegebener Geist zählt nicht zur Schülerzahl, belegt aber einen Platz.</li>
           <li><b>Ja/Nein-Kriterium</b>: Geben Sie ihm einen Namen (Redselig, Mädchen…) und klicken Sie dann auf den Buchstaben neben dem Namen jedes betroffenen Schülers. Der Buchstabe erscheint auch auf seinem Platz.</li>
           <li>Aktivieren Sie <b>abwechseln</b>, damit das Mischen ein „Ja“ neben ein „Nein“ setzt (einen Redseligen neben einen Ruhigen, ein Mädchen neben einen Jungen), soweit der Raum es zulässt. Die Regeln „wer neben wem“ haben Vorrang.</li>
+          <li><b>Niveaus</b> (unter <b>Bereiche</b> einschalten): Das kleine Menü neben dem Namen gibt dem Schüler ein Niveau von 1 bis 4 (Sie legen fest, was 1 oder 4 bedeutet; „–“: kein Niveau). Wählen Sie im Feld <b>Niveaus</b> „ähnliche Niveaus“ (nebeneinander Schüler gleichen Niveaus oder mit einer Stufe Abstand), „verschiedene Niveaus“ (Tutoring) oder „Unterstützung (2 Niveaus)“: z. B. N1 mit N4, jeder N1 sitzt neben einem N4 (und umgekehrt), N2 und N3 bleiben unter sich. Klicken Sie dann auf Mischen; die Statusleiste zeigt, wie viele Schüler ohne Partner bleiben. Die Regeln „Wer neben wem“ haben Vorrang. Das Niveau erscheint klein auf dem Platz in Ihrer Arbeitsansicht, nie in der Großansicht, im Ausdruck oder im PDF.</li>
+          <li><b>Bereiche</b>: Mit der Schaltfläche oben in der Schülerliste haken Sie nur die Funktionen an, die Sie nutzen (Wunschplatz, Linkshänder, Einzeltisch, Wer neben wem, Kriterium, Niveaus, Sitznachbarn wechseln). Ein abgewählter Bereich verschwindet vom Bildschirm und zählt beim Mischen nicht mehr, aber nichts wird gelöscht: Haken Sie ihn wieder an, und alles ist zurück. Die Wahl bleibt auf diesem Computer gespeichert, für alle Klassen.</li>
         </ul>
       </section>
       <section id="h-hist">
@@ -1116,10 +1151,30 @@ function makeTables(type,cols,rows){
   }
   return T;
 }
+/* Rubriques affichées (gardées par l'ordinateur, pour toutes les classes). Par défaut tout est affiché sauf les niveaux. */
+var RUBS=[['pref','Wunschplatz (Vorne, Hinten…)'],['left','Linkshänder'],['alone','Einzeltisch'],['rules','Wer neben wem'],['crit','Ja/Nein-Kriterium'],['lvl','Niveaus'],['rot','Sitznachbarn wechseln']],RUBKEY='plass-rubriques';
+var rubState=(function(){try{var r=JSON.parse(localStorage.getItem(RUBKEY)||'{}');return r&&typeof r==='object'?r:{}}catch(e){return {}}})();
+function rubOn(k){return Object.prototype.hasOwnProperty.call(rubState,k)?!!rubState[k]:k!=='lvl'}
+function setRub(k,on){rubState[k]=!!on;try{localStorage.setItem(RUBKEY,JSON.stringify(rubState))}catch(e){}}
+function lvlMode(p){return rubOn('lvl')?(p.lvlMode||''):''}
+/* Défaut léger entre deux voisins selon leurs niveaux (0 = parfait). */
+var LVLW={near:[0,0.3,3,5],diff:[3,0.5,0,0]};
+function lvlPair(p){var a=p.lvlPair;return Array.isArray(a)&&a.length===2&&a[0]!==a[1]?a:[1,4]}
+/* Coût de deux voisins de niveaux a et b. « Soutien » : les deux niveaux choisis côte à côte, les autres entre eux. */
+function lvlCost(p,a,b){
+  var m=lvlMode(p);
+  if(m==='pair'){
+    var P=lvlPair(p),ia=a===P[0]||a===P[1],ib=b===P[0]||b===P[1];
+    if(ia&&ib)return a!==b?0:3;
+    if(ia||ib)return 1;
+    return LVLW.near[Math.abs(a-b)];
+  }
+  var w=LVLW[m];return w?w[Math.abs(a-b)]:0;
+}
 function makePlan(name,cols,rows,type,names,roomId){
   return {id:uid(),name:name,roomId:roomId||'',cols:cols,rows:rows,tables:makeTables(type,cols,rows),
     students:names.map(function(n){return newStudent(n)}),seats:{},apart:[],together:[],apartTable:[],
-    crit:{label:'Redselig',mix:false},walls:[],rot:{on:false,depth:1},history:[],tnames:{},byRoom:{}};
+    crit:{label:'Redselig',mix:false},walls:[],rot:{on:false,depth:1},history:[],tnames:{},byRoom:{},lvlMode:''};
 }
 function newStudent(n){return {id:uid(),name:n,front:false,pref:'',lock:false,tag:false,left:false,absent:false,alone:false}}
 /* Élève absent à cette séance : il reste dans la classe, mais son nom n'apparaît plus sur le plan et le mélange ne le place pas. */
@@ -1152,7 +1207,8 @@ function normalize(p,keepId){
     .map(function(s){
       /* L'ancienne étoile « devant » devient la place souhaitée « Devant ». Un fantôme n'a ni critère ni place souhaitée. */
       var g=!!s.ghost,pf=g?'':(PREFS.indexOf(s.pref)>0?s.pref:(s.front?'front':''));
-      return {id:s.id,name:g?'Geist':s.name.slice(0,60),front:pf==='front',pref:pf,lock:!!s.lock,tag:!g&&!!s.tag,left:!g&&!!s.left,absent:!g&&!!s.absent,alone:!g&&!!s.alone,ghost:g};
+      var lv=g?0:(+s.lvl|0);if(lv<0||lv>4)lv=0;
+      return {id:s.id,name:g?'Geist':s.name.slice(0,60),front:pf==='front',pref:pf,lock:!!s.lock,tag:!g&&!!s.tag,left:!g&&!!s.left,absent:!g&&!!s.absent,alone:!g&&!!s.alone,lvl:lv,ghost:g};
     });
   var crit={label:p.crit&&typeof p.crit.label==='string'?p.crit.label.slice(0,20):'Redselig',mix:!!(p.crit&&p.crit.mix)};
   var ids={};students.forEach(function(s){ids[s.id]=1});
@@ -1231,7 +1287,8 @@ function normalize(p,keepId){
   return {id:keepId&&typeof p.id==='string'?p.id:uid(),name:String(p.name).slice(0,60),
     roomId:typeof p.roomId==='string'?p.roomId:'',roomName:typeof p.roomName==='string'?p.roomName.slice(0,60):'',demo:p.demo===true?true:undefined,
     cols:cols,rows:rows,tables:tables,students:students,seats:seats,apart:apart,together:together,apartTable:apartTable,
-    crit:crit,walls:normWalls(p.walls,cols,rows),rot:rot,history:history,tnames:tnames,byRoom:byRoom,seatedAt:typeof p.seatedAt==='number'?p.seatedAt:undefined};
+    crit:crit,walls:normWalls(p.walls,cols,rows),rot:rot,history:history,tnames:tnames,byRoom:byRoom,lvlMode:['near','diff','pair'].indexOf(p.lvlMode)>=0?p.lvlMode:'',
+    lvlPair:Array.isArray(p.lvlPair)&&p.lvlPair.length===2&&p.lvlPair.every(function(x){return x>=1&&x<=4&&x===(x|0)})&&p.lvlPair[0]!==p.lvlPair[1]?[p.lvlPair[0],p.lvlPair[1]]:[1,4],seatedAt:typeof p.seatedAt==='number'?p.seatedAt:undefined};
 }
 /* Salle enregistrée : un nom et une disposition de tables, utilisable par plusieurs classes. */
 function normalizeRoom(r){
@@ -1396,6 +1453,19 @@ function mixStats(p){
   return {yy:yy,nn:nn};
 }
 
+/* Niveaux : paires de voisins côte à côte « éloignés » (2 niveaux d'écart ou plus) et « de même niveau ». */
+function lvlStats(p){
+  var sl=seatSlots(p).filter(function(s){return p.seats[s.key]}),far=0,same=0,pairs=0,P=lvlPair(p),mate={},inP={};
+  for(var i=0;i<sl.length;i++)for(var j=i+1;j<sl.length;j++){
+    if(!side(sl[i],sl[j]))continue;
+    var a=byId(p,p.seats[sl[i].key]),b=byId(p,p.seats[sl[j].key]);
+    if(!a||!b||a.ghost||b.ghost||a.absent||b.absent||!a.lvl||!b.lvl)continue;
+    var d=Math.abs(a.lvl-b.lvl);if(d>=2)far++;else if(!d)same++;
+    if(a.lvl!==b.lvl&&P.indexOf(a.lvl)>=0&&P.indexOf(b.lvl)>=0){pairs++;mate[a.id]=1;mate[b.id]=1}
+  }
+  var alone=0;sl.forEach(function(x){var s=byId(p,p.seats[x.key]);if(s&&!s.ghost&&!s.absent&&P.indexOf(s.lvl)>=0&&!mate[s.id])alone++});
+  return {far:far,same:same,pairs:pairs,alone:alone,P:P};
+}
 /* Chaque groupe d'élèves à séparer donne toutes ses paires. */
 function apartPairs(p){
   var out=[],seen={};
@@ -1452,7 +1522,7 @@ function togetherOk(x,pos,isG,hasPupil,nb){
 function ruleIssues(p,seats){
   seats=seats||p.seats;
   var here=function(x){return !isAbsent(p,x[0])&&!isAbsent(p,x[1])};
-  var ap=apartPairs(p).filter(here),tg=(p.together||[]).filter(here),tb=(p.apartTable||[]).filter(here),al=aloneIds(p);
+  var ru=rubOn('rules'),ap=ru?apartPairs(p).filter(here):[],tg=ru?(p.together||[]).filter(here):[],tb=ru?(p.apartTable||[]).filter(here):[],al=aloneIds(p);
   if(!ap.length&&!tg.length&&!tb.length&&!al.length)return {apart:[],together:[],table:[],alone:[],n:0};
   var pos={},sl=seatSlots(p),between=betweenOf(sl);
   sl.forEach(function(s){var sid=seats[s.key];if(sid)pos[sid]=s});
@@ -1465,7 +1535,7 @@ function ruleIssues(p,seats){
   return {apart:a,together:t,table:b,alone:c,n:a.length+t.length+b.length+c.length};
 }
 /* Table seule : élèves qui ne doivent avoir aucun voisin. */
-function aloneIds(p){return p.students.filter(function(s){return s.alone&&!s.ghost&&!s.absent}).map(function(s){return s.id})}
+function aloneIds(p){if(!rubOn('alone'))return [];return p.students.filter(function(s){return s.alone&&!s.ghost&&!s.absent}).map(function(s){return s.id})}
 /* Places « voisines » d'une place pour la table seule : les autres places de sa table et les places côte à côte (tables qui se touchent). */
 function nearMap(slots){
   var m={},nb=sideMap(slots);
@@ -1489,7 +1559,8 @@ function autoSeat(p,mode){
     if(k&&bykey[k]){fixed[k]=s.id;keep[s.id]=1}else s.lock=false;
   });
   var open=slots.filter(function(s){return !fixed[s.key]});
-  var studs=p.students.filter(function(s){return !keep[s.id]&&!s.absent});
+  /* Rubrique « Qui à côté de qui » masquée : les fantômes de ces règles ne sont pas placés (les places bloquées, avec cadenas, restent). */
+  var studs=p.students.filter(function(s){return !keep[s.id]&&!s.absent&&(!s.ghost||rubOn('rules'))});
   var base=function(){var o={};for(var k in fixed)o[k]=fixed[k];return o};
   if(mode==='alpha'){
     var seats0=base();
@@ -1508,13 +1579,15 @@ function autoSeat(p,mode){
     return ruleIssues(p).n;
   }
   var here=function(x){return !isAbsent(p,x[0])&&!isAbsent(p,x[1])};
-  var pairs=apartPairs(p).filter(here),tog=(p.together||[]).filter(here),tabs=(p.apartTable||[]).filter(here);
-  var mix=!!(p.crit&&p.crit.mix),W=1000,G=100,tagOf={},isGhost={},adj=[];
+  var ru=rubOn('rules'),pairs=ru?apartPairs(p).filter(here):[],tog=ru?(p.together||[]).filter(here):[],tabs=ru?(p.apartTable||[]).filter(here):[];
+  var lm=lvlMode(p),lvlW=!!lm,lvlOf={};
+  if(lvlW)p.students.forEach(function(s){if(!s.ghost&&s.lvl)lvlOf[s.id]=s.lvl});
+  var mix=rubOn('crit')&&!!(p.crit&&p.crit.mix),W=1000,G=100,tagOf={},isGhost={},adj=[];
   /* Rang le plus au fond : les places libres y sont légèrement préférées (dernière priorité). */
   var maxR=slots.reduce(function(m,s){return Math.max(m,s.r)},0);
   /* Gauchers : places pour gauchers, et règle des coudes (pas de gaucher juste à droite d'un droitier). */
   var isLeft={},isRight={},L=300,E=20;
-  p.students.forEach(function(s){if(s.ghost||s.absent)return;if(s.left)isLeft[s.id]=1;else isRight[s.id]=1});
+  if(rubOn('left'))p.students.forEach(function(s){if(s.ghost||s.absent)return;if(s.left)isLeft[s.id]=1;else isRight[s.id]=1});
   var nG=Object.keys(isLeft).length,nD=Object.keys(isRight).length;
   var nLH=slots.filter(function(s){return s.lh}).length,nonLH=slots.length-nLH;
   /* Droitiers qui devront de toute façon prendre une place pour gaucher (plus aucune autre place pour eux). */
@@ -1524,11 +1597,11 @@ function autoSeat(p,mode){
   p.students.forEach(function(s){tagOf[s.id]=s.ghost?null:!!s.tag;if(s.ghost)isGhost[s.id]=1});
   var isG0=function(id){return !!isGhost[id]},nbAll=sideMap(slots),nearAll=nearMap(slots),alone=aloneIds(p);
   /* Changer de voisins : paires déjà assises côte à côte dans les derniers plans (poids 60, 30, 15). */
-  var prevW=rotationWeights(p),hasRot=Object.keys(prevW).length>0;
+  var prevW=rubOn('rot')?rotationWeights(p):{},hasRot=Object.keys(prevW).length>0;
   /* Paires de places côte à côte (même rangée, table posée en long, angle). */
   for(var ai=0;ai<slots.length;ai++)for(var aj=ai+1;aj<slots.length;aj++){if(side(slots[ai],slots[aj]))adj.push([slots[ai].key,slots[aj].key])}
   var dist=prefDist(p),prefOf={};
-  studs.forEach(function(s){var f=s.ghost?'':(s.pref||(s.front?'front':''));if((f==='window'||f==='desk')&&!dist[f])f='';if(f)prefOf[s.id]=f});
+  if(rubOn('pref'))studs.forEach(function(s){var f=s.ghost?'':(s.pref||(s.front?'front':''));if((f==='window'||f==='desk')&&!dist[f])f='';if(f)prefOf[s.id]=f});
   var need=function(f){return studs.filter(function(s){return prefOf[s.id]===f}).length};
   var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
   /* Mélange sur un ensemble de places « use » (toutes, ou seulement l'avant de la salle). */
@@ -1592,9 +1665,20 @@ function autoSeat(p,mode){
         if((isRight[x]&&isLeft[y]&&elbowClash(a[0],a[1]))||(isRight[y]&&isLeft[x]&&elbowClash(a[1],a[0])))out.push({a:a,w:E});
         /* Alternance : deux voisins de même critère. */
         if(mix&&tagOf[x]!=null&&tagOf[x]===tagOf[y])out.push({a:a,w:1});
+        /* Niveaux : voisins de niveau proche, ou de niveaux différents. */
+        if(lvlW&&lvlOf[x]&&lvlOf[y]){var lw=lvlCost(p,lvlOf[x],lvlOf[y]);if(lw)out.push({a:a,w:lw})}
         /* Rotation : deux élèves déjà voisins dans un plan récent. */
         if(hasRot){var pw=prevW[x<y?x+'|'+y:y+'|'+x];if(pw)out.push({a:a,w:pw})}
       });
+      /* Soutien : un élève de l'un des deux niveaux associés sans voisin de l'autre niveau. */
+      if(lm==='pair'){
+        var LP=lvlPair(p);
+        for(var kk in seats){
+          var lx=lvlOf[seats[kk]];if(!lx||LP.indexOf(lx)<0)continue;
+          var want=lx===LP[0]?LP[1]:LP[0];
+          if(!(nbAll[kk]||[]).some(function(o){return lvlOf[seats[o]]===want}))out.push({a:[kk],w:4,to:useKeysAll});
+        }
+      }
       /* Places pour gauchers : d'abord aux gauchers ; un droitier seulement s'il n'a plus d'autre place. */
       if(nLH){
         var gOff=[],gOn=0,dOn=[];
@@ -2103,6 +2187,11 @@ function prefSelect(s){
   return '<select class="pref'+(s.pref?' on':'')+'" aria-label="Wunschplatz für '+esc(s.name)+'" title="Wohin dieser Schüler beim Mischen gesetzt wird">'+
     o.map(function(x){return '<option value="'+x[0]+'"'+((s.pref||'')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>';
 }
+function lvlSelect(s){
+  var v=s.lvl||0;
+  return '<select class="lvl'+(v?' on':'')+'" aria-label="Niveau von '+esc(s.name)+'" title="Niveau (Bereich Niveaus)">'+
+    ['–','1','2','3','4'].map(function(x,i){return '<option value="'+i+'"'+(v===i?' selected':'')+'>'+(i?'N'+x:x)+'</option>'}).join('')+'</select>';
+}
 function prefMark(pf){return pf==='front'?MARK_STAR:pf==='back'?MARK_BACK:pf==='window'?MARK_WIN:pf==='desk'?MARK_DESK:''}
 function applyPreset(type){
   mutate(function(p){
@@ -2150,7 +2239,7 @@ function chipHTML(s,placed){
     (s.ghost?'':'<button class="icon-btn lhb" type="button" data-act="left" aria-pressed="'+!!s.left+'" title="'+(s.left?'Linkshänder':'Rechtshänder')+' (zum Ändern klicken)" aria-label="'+esc(s.name)+' ist Linkshänder">'+ICON_HAND+'</button>')+
     (s.ghost?'':'<button class="icon-btn alb" type="button" data-act="alone" aria-pressed="'+!!s.alone+'" title="'+(s.alone?'Einzeltisch: keine Nachbarn beim Mischen':'Einzeltisch? (klicken, damit der Schüler keine Nachbarn hat)')+'" aria-label="'+esc(s.name)+' an einem Einzeltisch">'+ICON_ALONE+'</button>')+
     (s.ghost?'':'<button class="icon-btn tagb" type="button" data-act="tag" aria-pressed="'+!!s.tag+'" title="'+L+' : '+(s.tag?'ja':'nein')+'" aria-label="'+esc(s.name)+' : '+L+'">'+esc(critAbbr(p))+'</button>'+
-    prefSelect(s))+
+    prefSelect(s)+lvlSelect(s))+
     '<button class="icon-btn" type="button" data-act="remove" title="Aus der Liste entfernen" aria-label="'+esc(s.name)+' aus der Liste entfernen">'+ICON_X+'</button>'+
   '</div>';
 }
@@ -2176,11 +2265,23 @@ function renderSide(){
   var L=critLabel(p),rs=realStudents(p),ny=rs.filter(function(s){return s.tag}).length;
   $('critMixText').textContent='Beim Mischen abwechseln: einen Schüler „'+L+': ja“ neben einen Schüler „'+L+': nein“ setzen';
   $('countTag').textContent=rs.length?ny+' ja / '+(rs.length-ny)+' nein':'';
+  $('lvlMode').value=p.lvlMode||'';
+  var LP=lvlPair(p);$('lvlA').value=String(LP[0]);$('lvlB').value=String(LP[1]);$('lvlPairRow').hidden=p.lvlMode!=='pair';
+  var nl=rs.filter(function(s){return s.lvl}).length;
+  $('countLvl').textContent=rs.length?nl+' / '+rs.length+' mit Niveau':'';
+  renderRubs();
   $('rotOn').checked=!!p.rot.on;
   $('rotDepth').value=String(p.rot.depth||1);
   $('rotDepth').disabled=!p.rot.on;
   renderHistCount();
   renderApart(p);
+}
+function renderRubs(){
+  RUBS.forEach(function(r){$('app').classList.toggle('no-'+r[0],!rubOn(r[0]))});
+  var m=$('rubMenu');
+  if(m.contains(document.activeElement))return;
+  m.innerHTML='<p>Haken Sie an, was Sie brauchen. Ein abgewählter Bereich verschwindet und zählt beim Mischen nicht mehr; nichts wird gelöscht.</p>'+
+    RUBS.map(function(r){return '<label><input type="checkbox" data-rub="'+r[0]+'"'+(rubOn(r[0])?' checked':'')+'> '+r[1]+'</label>'}).join('');
 }
 function renderHistCount(){
   var n=(plan().history||[]).length;
@@ -2279,7 +2380,7 @@ function tablesHTML(p,layout,present){
       h+='<div class="seat'+(s?(s.ghost?' ghost':' filled'):' free')+(interactive&&s&&ui.sel===sid?' sel':'')+'" data-key="'+key+'" style="grid-area:'+(sp.ly+1)+'/'+(sp.lx+1)+'"'+
         (interactive?' role="button" tabindex="0" aria-label="'+(s?(s.ghost?(isBlock(p,s)?'Gesperrter Platz (Geist), zum Freigeben klicken':'Freigehaltener Platz (Geist)'):esc(s.name)):'Freier Platz, zum Sperren klicken')+'"'+(s?' draggable="true" data-id="'+sid+'"':''):'')+'>'+
         (s?(s.ghost?ghostIcon(isBlock(p,s)?'Gesperrter Platz (Geist): zum Freigeben klicken':'Festgelegter Geist: Platz bleibt frei')+(present?'':(s.lock?MARK_LOCK:'')):
-            '<span class="nm">'+esc(s.name)+'</span>'+(present?'':prefMark(s.pref)+(s.lock?MARK_LOCK:'')+(s.tag?'<span class="mark tg" title="'+esc(critLabel(p))+'">'+esc(critAbbr(p))+'</span>':'')+(s.left?MARK_LEFT:'')+(s.alone?MARK_ALONE:''))):
+            '<span class="nm">'+esc(s.name)+'</span>'+(present?'':(rubOn('pref')?prefMark(s.pref):'')+(s.lock?MARK_LOCK:'')+(s.tag&&rubOn('crit')?'<span class="mark tg" title="'+esc(critLabel(p))+'">'+esc(critAbbr(p))+'</span>':'')+(s.left&&rubOn('left')?MARK_LEFT:'')+(s.alone&&rubOn('alone')?MARK_ALONE:'')+(s.lvl&&rubOn('lvl')?'<span class="mark lv" title="Niveau '+s.lvl+'">N'+s.lvl+'</span>':''))):
           (layout?'':ghostIcon(absName?'Platz von '+esc(absName)+' (abwesend)':'Freier Platz: klicken, um ihn mit einem Geist zu sperren')))+(t.lh&&t.lh.indexOf(i)>=0?LH_SEAT:'')+'</div>';
     }
     /* Nom de la table : posé sur le coin de la boîte de la table (hors de .vbox pour une table tournée), donc toujours en haut à gauche. */
@@ -2411,11 +2512,16 @@ function renderStatus(){
     var nab=realStudents(p).filter(function(s){return s.absent}).length;
     if(nab)parts.push(nab+' abwesend (Kästchen links angekreuzt): Ihre Namen erscheinen nicht im Plan');
     if(n+ng>seats)parts.push('<span class="warn">Es fehl'+(n+ng-seats>1?'en ':'t ')+(n+ng-seats)+' Pl'+(n+ng-seats>1?'ätze':'atz')+'. Fügen Sie im Reiter Raum Tische hinzu'+(ng?' oder entfernen Sie Geister':'')+'.</span>');
-    if(p.crit.mix&&Object.keys(p.seats).length){
+    if(lvlMode(p)&&Object.keys(p.seats).length){
+      var ls=lvlStats(p);
+      if(lvlMode(p)==='pair')parts.push('Unterstützung N'+ls.P[0]+'–N'+ls.P[1]+': '+ls.pairs+' Paar'+(ls.pairs!==1?'e':'')+' nebeneinander'+(ls.alone?', '+ls.alone+' Schüler N'+ls.P[0]+' oder N'+ls.P[1]+' ohne Partner':''));
+      else parts.push(lvlMode(p)==='near'?'Ähnliche Niveaus: '+ls.far+' Nachbarpaar'+(ls.far!==1?'e':'')+' mit 2 oder mehr Stufen Abstand':'Verschiedene Niveaus: '+ls.same+' Nachbarpaar'+(ls.same!==1?'e':'')+' mit gleichem Niveau');
+    }
+    if(rubOn('crit')&&p.crit.mix&&Object.keys(p.seats).length){
       var ms=mixStats(p),CL=esc(critLabel(p));
       parts.push('Nebeneinander: '+ms.yy+' Paar'+(ms.yy!==1?'e':'')+' „'+CL+'“ zusammen, '+ms.nn+' Paar'+(ms.nn!==1?'e':'')+' „nein“ zusammen');
     }
-    if(p.rot&&p.rot.on&&Object.keys(p.seats).length){
+    if(rubOn('rot')&&p.rot&&p.rot.on&&Object.keys(p.seats).length){
       var rp=repeatStats(p);
       if(rp!==null)parts.push('Sitznachbarn wechseln: '+(rp?rp+' Nachbarpaar'+(rp>1?'e':'')+' schon':'keine Nachbarn schon')+' im vorherigen Plan zusammen');
     }
@@ -2605,7 +2711,25 @@ $('side').addEventListener('change',function(e){
   if(e.target.matches&&e.target.matches('select.pref')){
     var c=e.target.closest('.chip');if(c)setPref(c.dataset.id,e.target.value);
   }
+  if(e.target.matches&&e.target.matches('select.lvl')){
+    var c2=e.target.closest('.chip'),v=+e.target.value|0;
+    if(c2)mutate(function(q){var s=byId(q,c2.dataset.id);if(s&&!s.ghost)s.lvl=v});
+    if(v&&!plan().lvlMode)flash('Niveau gespeichert. Wählen Sie unter „Niveaus“, wie es beim Mischen zählt.');
+  }
+  if(e.target.matches&&e.target.matches('[data-rub]')){
+    setRub(e.target.dataset.rub,e.target.checked);render();
+  }
 });
+['lvlA','lvlB'].forEach(function(id,ix){$(id).addEventListener('change',function(e){
+  var v=+e.target.value,P=lvlPair(plan()).slice();P[ix]=v;
+  if(P[0]===P[1]){flash('Wählen Sie zwei verschiedene Niveaus.');renderSide();return}
+  mutate(function(p){p.lvlPair=P});flash('Klicken Sie auf Mischen, um es anzuwenden.');
+})});
+$('lvlMode').addEventListener('change',function(e){
+  var v=e.target.value;mutate(function(p){p.lvlMode=v});
+  if(v)flash('Niveaus aktiv: Klicken Sie auf Mischen, um es anzuwenden.');
+});
+document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
