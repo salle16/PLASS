@@ -351,6 +351,26 @@ textarea{width:100%;resize:vertical}
   .seat .nm{font-size:11pt}
   .board,.chair,.tdesk,.seat,.tin,.wall,.tnum{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tnum{max-width:none;padding:.3mm 1.6mm;font-size:8pt;border-width:.5mm;box-shadow:none}
+  /* Impression avec place pour écrire : tables aussi grandes que possible, peu d'espace entre elles,
+     prénom en petit en haut à gauche de la place. */
+  html.print-notes .floor{gap:2.5mm}
+  html.print-notes .board{padding:1.2mm;font-size:7pt;border-bottom-width:1.5mm}
+  html.print-notes .print-only{font-size:12pt;margin-bottom:2mm}
+  html.print-notes .grid{height:153mm;gap:2mm;
+    grid-template-rows:var(--nrows,repeat(var(--rows),minmax(0,1fr)));grid-template-columns:var(--ncols,repeat(var(--cols),minmax(0,1fr)))}
+  html.print-notes .chair{display:none}
+  html.print-notes .seat{place-items:start;padding:.8mm 1.3mm;text-align:left}
+  html.print-notes .tbl:has(.tnum) .seat{padding-top:3mm}
+  /* Tables en épi ou tournées : redressées, chaque place garde sa case. */
+  html.print-notes .tbl,html.print-notes .tbl.vt .vbox{transform:none}
+  html.print-notes .tbl.vt .vbox{position:static;width:100%;height:100%}
+  html.print-notes .tbl.vt{box-shadow:0 2px 0 var(--desk-edge)}
+  html.print-notes .tbl .seat .nm,html.print-notes .tbl .seat .gh,html.print-notes .tbl .tdesk span{transform:none!important}
+  html.print-notes .tnbox{width:100%;height:100%;transform:translate(-50%,-50%)}
+  html.print-notes .tnbox.tilted .tnum{transform:translate(-8px,-50%)}
+  html.print-notes .seat .nm{font-size:8pt;line-height:1.1;-webkit-line-clamp:2}
+  html.print-notes .seat .gh svg{width:4mm;height:4mm}
+  html.print-notes .print-brand{margin-top:2mm}
 }
 
 .picker{display:flex;align-items:center;gap:4px}
@@ -622,6 +642,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <option value="data">Sauvegarde</option>
             <option value="pdf">Export en PDF</option>
             <option value="print">Impression</option>
+            <option value="printNotes">Impression avec place pour écrire</option>
           </select>
         </div>
         <div class="tools" id="layoutTools" hidden>
@@ -862,6 +883,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <ul>
               <li><b>Export en PDF</b> : un fichier PDF prêt à envoyer, à imprimer ou à déposer dans l’ENT, une page A4 en paysage avec la classe, la salle, la date et le plan (en vue élève ou en vue prof, comme à l’écran). Comme l’affichage en grand, il ne montre ni cadenas, ni critère, ni places souhaitées ; les noms des tables y figurent. Le fichier s’enregistre en général dans le dossier Téléchargements ; s’il n’apparaît pas, autorisez le téléchargement dans le navigateur ou passez par <b>Impression</b> puis « Enregistrer en PDF ».</li>
               <li><b>Impression</b> : une page en paysage avec la classe, la salle et le plan.</li>
+              <li><b>Impression avec place pour écrire</b> : la même page, mais les tables prennent toute la feuille (moins d’espace entre elles, sans les chaises) et chaque prénom est écrit en petit en haut à gauche de sa place. Pratique pour prendre des notes à la main sur le plan papier.</li>
               <li><b>Sauvegarde</b> : ouvre le panneau de sauvegarde (voir plus bas).</li>
             </ul>
           </li>
@@ -3082,6 +3104,47 @@ window.addEventListener('afterprint',function(){sizeVert($('grid'))});
 function doPrint(){
   try{window.print()}catch(err){flash('L’impression n’est pas disponible ici : utilisez Ctrl+P (ou ⌘P).')}
 }
+/* Impression avec place pour écrire : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
+   Toutes les places ont la même case : les tables en épi ou tournées sont redressées (chaque place reprend sa case de la grille),
+   les rangées et colonnes sans table (allées) sont réduites à rien, les rangées sans place d'élève (bureau du prof…) restent basses. */
+function doPrintNotes(){
+  var g=$('grid'),p=plan(),R=p.rows,C=p.cols,keepR=[],keepC=[],seatR=[],k,any=false;
+  for(k=0;k<R;k++){keepR[k]=false;seatR[k]=false}
+  for(k=0;k<C;k++)keepC[k]=false;
+  var span=function(st,en){var a=parseInt(st,10)-1,m=/span\s*(\d+)/.exec(en||''),b=m?a+(+m[1]):(parseInt(en,10)-1||a+1);return [Math.max(0,a),b]};
+  g.querySelectorAll(':scope>.tbl').forEach(function(el){
+    if(!el.style.gridRowStart)return;any=true;
+    var a=span(el.style.gridRowStart,el.style.gridRowEnd),b=span(el.style.gridColumnStart,el.style.gridColumnEnd),y,x;
+    var tin=el.querySelector('.tin');
+    for(y=a[0];y<a[1]&&y<R;y++){keepR[y]=true;if(tin)seatR[y]=true}
+    for(x=b[0];x<b[1]&&x<C;x++)keepC[x]=true;
+    /* Table tournée : ses places sont reposées directement dans le sens de la feuille. */
+    if(tin&&el.classList.contains('vt')){
+      var rr=((Math.round((parseFloat(el.style.getPropertyValue('--ang'))||0)/90)%4)+4)%4;
+      var w=+tin.style.getPropertyValue('--tw'),h=+tin.style.getPropertyValue('--th');
+      tin.dataset.st=tin.getAttribute('style');
+      if(rr%2){tin.style.setProperty('--tw',h);tin.style.setProperty('--th',w)}
+      tin.querySelectorAll(':scope>.seat').forEach(function(se){
+        var lx=parseInt(se.style.gridColumnStart,10)-1,ly=parseInt(se.style.gridRowStart,10)-1,nx=lx,ny=ly;
+        if(rr===1){nx=h-1-ly;ny=lx}else if(rr===2){nx=w-1-lx;ny=h-1-ly}else if(rr===3){nx=ly;ny=w-1-lx}
+        se.dataset.st=se.getAttribute('style');se.style.gridArea=(ny+1)+' / '+(nx+1);
+      });
+    }
+  });
+  var used=function(n,f,small){var out=[];for(var i=0;i<n;i++)out.push(!f(i)?'0px':small&&small(i)?'9mm':'minmax(0,1fr)');return out.join(' ')};
+  if(any){
+    g.style.setProperty('--nrows',used(R,function(y){return keepR[y]},function(y){return !seatR[y]}));
+    g.style.setProperty('--ncols',used(C,function(x){return keepC[x]}));
+  }
+  document.documentElement.classList.add('print-notes');
+  doPrint();
+}
+window.addEventListener('afterprint',function(){
+  if(!document.documentElement.classList.contains('print-notes'))return;
+  document.documentElement.classList.remove('print-notes');
+  var g=$('grid');g.style.removeProperty('--nrows');g.style.removeProperty('--ncols');
+  g.querySelectorAll('[data-st]').forEach(function(el){el.setAttribute('style',el.dataset.st);delete el.dataset.st});
+});
 /* Un plan imprimé (bouton ou Ctrl + P) va dans l'historique. */
 window.addEventListener('beforeprint',function(){if(pres.hidden)recordUsed('print')});
 
@@ -3794,6 +3857,7 @@ $('fileMenu').addEventListener('change',function(e){
   if(v==='data'){var h=$('dataPanel');h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});$('btnSaveFile').focus({preventScroll:true})}
   else if(v==='pdf')exportPdf();
   else if(v==='print')doPrint();
+  else if(v==='printNotes')doPrintNotes();
 });
 $('dataClose').addEventListener('click',function(){$('dataPanel').hidden=true;$('fileMenu').focus({preventScroll:true})});
 $('btnText').addEventListener('click',function(){
