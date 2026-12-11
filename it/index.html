@@ -757,6 +757,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li>Per togliere il posto a un alunno: trascinalo nell’elenco a sinistra, oppure selezionalo e clicca su «Rimetti nell’elenco».</li>
           <li><b>Mescola</b> fa sedere tutti a caso, rispettando posti preferiti, lucchetti, regole e alternanza. Usa tutta l’aula e non mette mai due posti vuoti (fantasmi) vicini, nemmeno in fondo; quando è possibile senza questo, lascia i posti liberi piuttosto verso il fondo. Le regole «chi accanto a chi» hanno la precedenza. Con <b>Cambiare vicini</b> spuntato, evita anche i vicini delle ultime piantine. <b>Ordine alfabetico</b> fa sedere in ordine di nome.</li>
           <li><b>Svuota i posti</b> rimette tutti nell’elenco, tranne gli alunni con il lucchetto.</li>
+          <li><b>Gruppi da LIASS</b>: in LIASS, il pulsante <b>Invia a Plass</b> apre Plass con i gruppi di lavoro. Scegli la classe (o una nuova) e l’aula: ogni gruppo viene sistemato su un’isola o su banchi che si toccano, altrimenti su posti vicini. Gli alunni vengono riconosciuti dal nome; quelli mancanti vengono aggiunti.</li>
           <li><b>Cronologia</b>: le piantine già usate con la classe, per riprenderne una (vedi più sotto).</li>
           <li><b>Annulla</b> (o <kbd>Ctrl</kbd> + <kbd>Z</kbd>) torna indietro in caso di errore, un’azione alla volta (fino a 40): posti, mescolamento, banchi, modello, porte e finestre, regole…</li>
           <li><b>Vista alunni / Vista insegnante</b>: l’aula vista dal fondo, oppure capovolta, vista dalla lavagna.</li>
@@ -3276,6 +3277,170 @@ $('importDlg').addEventListener('change',function(e){
 $('importDlg').addEventListener('click',function(e){if(e.target===$('importDlg'))closeImport()});
 $('impCancel').addEventListener('click',closeImport);
 $('impOk').addEventListener('click',applyImport);
+
+/* ---------- Groupes reçus de LIASS (Les liens de la classe) ----------
+   LIASS ouvre Plass avec les groupes dans l'adresse, après « #liass= » (rien ne passe par un serveur).
+   Chaque groupe est placé sur un îlot ou des tables qui se touchent ; sinon sur les places les plus proches les unes des autres. */
+var LQ={
+  fr:{t:'Groupes reçus de LIASS',s:function(c,n,k){return '« '+c+' » : '+n+' élève'+(n>1?'s':'')+' en '+k+' groupe'+(k>1?'s':'')+'.'},into:'Placer dans',room:'Salle',nw:function(c){return 'Une nouvelle classe « '+c+' »'},
+    hint:'Chaque groupe va sur un îlot ou sur des tables qui se touchent ; sinon sur des places voisines. Les places bloquées sont respectées, les autres élèves sont replacés.',
+    found:function(a,b){return a+' élève'+(a>1?'s':'')+' retrouvé'+(a>1?'s':'')+' dans la classe'+(b?', '+b+' ajouté'+(b>1?'s':''):'')+'.'},
+    rest:function(n){return n+' élève'+(n>1?'s':'')+' de la classe dans aucun groupe : placé'+(n>1?'s':'')+' sur les places restantes.'},
+    full:function(n,m){return 'Attention : '+n+' élèves pour '+m+' places.'},cancel:'Annuler',ok:'Placer les groupes',
+    done:function(k){return k+' groupe'+(k>1?'s':'')+' placé'+(k>1?'s':'')+'. « Annuler l’action » revient au plan précédent ; « Mélanger » referait un plan sans les groupes.'},
+    split:function(n){return ' '+n+' groupe'+(n>1?'s':'')+' n’ont pas pu rester ensemble : pas assez de places voisines.'},bad:'Lien LIASS illisible : renvoyez les groupes depuis LIASS.'},
+  en:{t:'Groups received from LIASS',s:function(c,n,k){return '“'+c+'”: '+n+' student'+(n>1?'s':'')+' in '+k+' group'+(k>1?'s':'')+'.'},into:'Place in',room:'Room',nw:function(c){return 'A new class “'+c+'”'},
+    hint:'Each group goes on an island or on desks that touch; otherwise on neighbouring seats. Blocked seats are kept; the other students are re-seated.',
+    found:function(a,b){return a+' student'+(a>1?'s':'')+' found in the class'+(b?', '+b+' added':'')+'.'},
+    rest:function(n){return n+' student'+(n>1?'s':'')+' of the class in no group: seated in the remaining seats.'},
+    full:function(n,m){return 'Warning: '+n+' students for '+m+' seats.'},cancel:'Cancel',ok:'Seat the groups',
+    done:function(k){return k+' group'+(k>1?'s':'')+' seated. “Undo” goes back to the previous plan; “Shuffle” would make a plan without the groups.'},
+    split:function(n){return ' '+n+' group'+(n>1?'s':'')+' could not stay together: not enough neighbouring seats.'},bad:'Unreadable LIASS link: send the groups again from LIASS.'},
+  de:{t:'Gruppen aus LIASS',s:function(c,n,k){return '„'+c+'“: '+n+' Schüler/innen in '+k+' Gruppe'+(k>1?'n':'')+'.'},into:'Einsetzen in',room:'Raum',nw:function(c){return 'Eine neue Klasse „'+c+'“'},
+    hint:'Jede Gruppe kommt an einen Gruppentisch oder an Tische, die sich berühren; sonst auf benachbarte Plätze. Gesperrte Plätze bleiben, die übrigen Schüler/innen werden neu gesetzt.',
+    found:function(a,b){return a+' Schüler/innen in der Klasse gefunden'+(b?', '+b+' hinzugefügt':'')+'.'},
+    rest:function(n){return n+' Schüler/innen der Klasse in keiner Gruppe: auf die übrigen Plätze gesetzt.'},
+    full:function(n,m){return 'Achtung: '+n+' Schüler/innen für '+m+' Plätze.'},cancel:'Abbrechen',ok:'Gruppen setzen',
+    done:function(k){return k+' Gruppe'+(k>1?'n':'')+' gesetzt. „Rückgängig“ stellt den vorherigen Plan wieder her; „Mischen“ würde einen Plan ohne die Gruppen erstellen.'},
+    split:function(n){return ' '+n+' Gruppe'+(n>1?'n':'')+' konnte'+(n>1?'n':'')+' nicht zusammenbleiben: zu wenige benachbarte Plätze.'},bad:'LIASS-Link unlesbar: Senden Sie die Gruppen erneut aus LIASS.'},
+  es:{t:'Grupos recibidos de LIASS',s:function(c,n,k){return '«'+c+'»: '+n+' alumno'+(n>1?'s':'')+' en '+k+' grupo'+(k>1?'s':'')+'.'},into:'Colocar en',room:'Aula',nw:function(c){return 'Una clase nueva «'+c+'»'},
+    hint:'Cada grupo va a una isla o a mesas que se tocan; si no, a asientos vecinos. Los asientos bloqueados se respetan y los demás alumnos se recolocan.',
+    found:function(a,b){return a+' alumno'+(a>1?'s':'')+' encontrado'+(a>1?'s':'')+' en la clase'+(b?', '+b+' añadido'+(b>1?'s':''):'')+'.'},
+    rest:function(n){return n+' alumno'+(n>1?'s':'')+' de la clase sin grupo: colocado'+(n>1?'s':'')+' en los asientos restantes.'},
+    full:function(n,m){return 'Atención: '+n+' alumnos para '+m+' asientos.'},cancel:'Cancelar',ok:'Colocar los grupos',
+    done:function(k){return k+' grupo'+(k>1?'s':'')+' colocado'+(k>1?'s':'')+'. «Deshacer» vuelve al plano anterior; «Mezclar» haría un plano sin los grupos.'},
+    split:function(n){return ' '+n+' grupo'+(n>1?'s':'')+' no pudo'+(n>1?'ieron':'')+' quedar junto'+(n>1?'s':'')+': faltan asientos vecinos.'},bad:'Enlace de LIASS ilegible: vuelve a enviar los grupos desde LIASS.'},
+  it:{t:'Gruppi ricevuti da LIASS',s:function(c,n,k){return '«'+c+'»: '+n+' alunn'+(n>1?'i':'o')+' in '+k+' grupp'+(k>1?'i':'o')+'.'},into:'Sistema in',room:'Aula',nw:function(c){return 'Una nuova classe «'+c+'»'},
+    hint:'Ogni gruppo va su un’isola o su banchi che si toccano; altrimenti su posti vicini. I posti bloccati restano, gli altri alunni vengono risistemati.',
+    found:function(a,b){return a+' alunn'+(a>1?'i trovati':'o trovato')+' nella classe'+(b?', '+b+' aggiunt'+(b>1?'i':'o'):'')+'.'},
+    rest:function(n){return n+' alunn'+(n>1?'i':'o')+' della classe senza gruppo: sistemat'+(n>1?'i':'o')+' nei posti rimasti.'},
+    full:function(n,m){return 'Attenzione: '+n+' alunni per '+m+' posti.'},cancel:'Annulla',ok:'Sistema i gruppi',
+    done:function(k){return k+' grupp'+(k>1?'i sistemati':'o sistemato')+'. «Annulla» torna alla piantina precedente; «Mescola» farebbe una piantina senza i gruppi.'},
+    split:function(n){return ' '+n+' grupp'+(n>1?'i non sono potuti':'o non è potuto')+' restare unit'+(n>1?'i':'o')+': mancano posti vicini.'},bad:'Link LIASS illeggibile: invia di nuovo i gruppi da LIASS.'}
+}[(document.documentElement.lang||'fr').slice(0,2)];
+var lq=null;
+function lqKey(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+/* Lecture de l'adresse : #liass=<JSON en base64url>. */
+function lqRead(){
+  var m=location.hash.match(/^#liass=([A-Za-z0-9_-]+)/);if(!m)return null;
+  history.replaceState(null,'',location.pathname+location.search);
+  try{
+    var b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);
+    for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    var d=JSON.parse(new TextDecoder().decode(u));
+    var g=(d.g||[]).map(function(G){return (G||[]).filter(function(x){return typeof x==='string'&&x.trim()}).map(function(x){return x.trim().slice(0,60)})}).filter(function(G){return G.length});
+    if(!g.length)throw 0;
+    return {c:String(d.c||'LIASS').slice(0,60),g:g};
+  }catch(e){return false}
+}
+/* Élèves de LIASS → élèves de la classe : même nom (sans accents ni majuscules), sinon un nom qui commence par l'autre s'il n'y en a qu'un. */
+function lqMatch(p,names){
+  var free=realStudents(p).slice(),map={},add=[];
+  var take=function(n,f){var c=free.filter(f);if(c.length!==1)return false;map[n]=c[0].id;free.splice(free.indexOf(c[0]),1);return true};
+  names.forEach(function(n){var k=lqKey(n);take(n,function(s){return lqKey(s.name)===k})});
+  names.forEach(function(n){if(map[n])return;var k=lqKey(n);
+    if(!k||!take(n,function(s){var j=lqKey(s.name);return j&&(j.indexOf(k+' ')===0||k.indexOf(j+' ')===0)}))add.push(n)});
+  return {map:map,add:add,rest:free.filter(function(s){return !s.absent})};
+}
+function lqSeats(p){return seatSlots(p).length-ghosts(p).filter(function(g){return isBlock(p,g)&&seatOf(p,g.id)}).length}
+function lqSummary(){
+  var sel=$('lqInto').value,names=[].concat.apply([],lq.d.g),txt=[],n=names.length,m;
+  var r=state.rooms.filter(function(x){return x.id===$('lqRoom').value})[0];
+  if(sel){var p=state.plans.filter(function(x){return x.id===sel})[0],mt=lqMatch(p,names);
+    txt.push(LQ.found(n-mt.add.length,mt.add.length));if(mt.rest.length)txt.push(LQ.rest(mt.rest.length));n+=mt.rest.length;
+    m=r&&r.id!==p.roomId?seatSlots({tables:r.tables}).length:lqSeats(p)}
+  else m=r?seatSlots({tables:r.tables}).length:0;
+  if(n>m)txt.push(LQ.full(n,m));
+  $('lqSum').textContent=txt.join(' ');
+}
+function lqOpen(d){
+  if(realState)exitDemo();
+  var names=[].concat.apply([],d.g),k=lqKey(d.c),same=state.plans.filter(function(p){return lqKey(p.name)===k})[0];
+  var box=$('lqDlg');
+  if(!box){box=document.createElement('div');box.className='modal';box.id='lqDlg';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','lqTitle');document.body.appendChild(box)}
+  box.innerHTML='<div class="card modal-box"><h2 id="lqTitle">'+esc(LQ.t)+'</h2><p class="imp-src">'+esc(LQ.s(d.c,names.length,d.g.length))+'</p>'+
+    '<div class="imp-grid"><label for="lqInto">'+esc(LQ.into)+'</label><select id="lqInto">'+
+    state.plans.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('')+'<option value="">'+esc(LQ.nw(d.c))+'</option></select>'+
+    '<label for="lqRoom">'+esc(LQ.room)+'</label><select id="lqRoom">'+state.rooms.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>'}).join('')+'</select></div>'+
+    '<p class="hint">'+esc(LQ.hint)+'</p><p id="lqSum" aria-live="polite" style="font-weight:600"></p>'+
+    '<div class="modal-actions"><button class="btn" id="lqNo" type="button">'+esc(LQ.cancel)+'</button><button class="btn primary" id="lqOk" type="button">'+esc(LQ.ok)+'</button></div></div>';
+  lq={d:d};box.hidden=false;
+  $('lqInto').value=same?same.id:'';
+  var setRoom=function(){var p=state.plans.filter(function(x){return x.id===$('lqInto').value})[0]||plan();$('lqRoom').value=p.roomId;lqSummary()};
+  setRoom();
+  $('lqInto').onchange=setRoom;$('lqRoom').onchange=lqSummary;
+  $('lqNo').onclick=lqClose;$('lqOk').onclick=lqApply;
+  box.onclick=function(e){if(e.target===box)lqClose()};
+  box.onkeydown=function(e){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();lqClose()}};
+  $('lqOk').focus();
+}
+function lqClose(){$('lqDlg').hidden=true;lq=null}
+function lqApply(){
+  var d=lq.d,sel=$('lqInto').value,r=state.rooms.filter(function(x){return x.id===$('lqRoom').value})[0];
+  lqClose();
+  if(!sel){var np=planInRoom(r||roomOf(plan()),d.c,[]);state.plans.push(np);sel=np.id}
+  state.current=sel;resetUiSelection();ui.mode='seat';
+  var res=null;
+  mutate(function(p){
+    if(r&&r.id!==p.roomId)moveClassTo(p,r,true);
+    var mt=lqMatch(p,[].concat.apply([],d.g));
+    mt.add.forEach(function(n){var s=newStudent(n);p.students.push(s);mt.map[n]=s.id});
+    var groups=d.g.map(function(G){return G.map(function(n){return mt.map[n]}).filter(function(id){var s=byId(p,id);return s&&!s.absent})}).filter(function(G){return G.length});
+    res=lqPlace(p,groups,mt.rest.map(function(s){return s.id}));
+  });
+  flash(LQ.done(d.g.length)+(res&&res.split?LQ.split(res.split):''));
+}
+/* Placement par groupes. Zones = tables qui se touchent (un îlot, deux tables à deux accolées…).
+   Les plus grands groupes d'abord ; chacun va dans la zone où il tient le plus juste, sur les places les plus serrées ;
+   s'il ne tient dans aucune zone, il prend les places libres les plus proches les unes des autres. */
+function lqPlace(p,groups,rest){
+  var keep={};ghosts(p).forEach(function(g){if(isBlock(p,g)){var k=seatOf(p,g.id);if(k)keep[k]=g.id}});
+  p.seats=keep;p.students.forEach(function(s){if(!s.ghost)s.lock=false});
+  var slots=seatSlots(p).filter(function(s){return !keep[s.key]});
+  /* Zones : union des tables dont les cases se touchent par un côté. */
+  var cell={},par={};
+  p.tables.forEach(function(t){if(!hasSeats(t))return;par[t.id]=t.id;var d=dims(t);
+    for(var x=0;x<d.w;x++)for(var y=0;y<d.h;y++)cell[(t.x+x)+','+(t.y+y)]=t.id});
+  var find=function(a){while(par[a]!==a)a=par[a]=par[par[a]];return a};
+  Object.keys(cell).forEach(function(k){var a=k.split(',').map(Number);
+    [[1,0],[0,1]].forEach(function(dd){var o=cell[(a[0]+dd[0])+','+(a[1]+dd[1])];if(o&&o!==cell[k])par[find(o)]=find(cell[k])})});
+  var zone={};slots.forEach(function(s){var z=find(s.tid);(zone[z]=zone[z]||[]).push(s)});
+  var used={},split=0;
+  var dist=function(a,b){return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)-(a.tid===b.tid?.5:0)};
+  /* Les n places les plus serrées parmi « pool » : on essaie chaque place de départ, puis on ajoute la plus proche. */
+  var tight=function(pool,n){
+    var best=null,bc=Infinity;
+    pool.forEach(function(s0){
+      var pick=[s0],left=pool.filter(function(s){return s!==s0}),cost=0;
+      while(pick.length<n&&left.length){
+        var bi=0,bd=Infinity;
+        left.forEach(function(s,i){var dd=0;pick.forEach(function(q){dd+=dist(s,q)});if(dd<bd){bd=dd;bi=i}});
+        cost+=bd;pick.push(left.splice(bi,1)[0]);
+      }
+      if(cost<bc){bc=cost;best=pick}
+    });
+    return best||[];
+  };
+  var freeOf=function(list){return list.filter(function(s){return !used[s.key]})};
+  groups.slice().sort(function(a,b){return b.length-a.length}).forEach(function(G){
+    var zs=Object.keys(zone).map(function(z){return freeOf(zone[z])}).filter(function(f){return f.length>=G.length});
+    var pool;
+    if(zs.length){zs.sort(function(a,b){return a.length-b.length||a[0].r-b[0].r||a[0].c-b[0].c});pool=zs[0]}
+    else pool=freeOf(slots);
+    var pick=tight(pool,G.length);
+    /* Groupe éclaté : ses places ne se suivent pas de proche en proche (côte à côte, devant, derrière ou en diagonale). */
+    var seen=pick.slice(0,1),todo=pick.slice(0,1);
+    while(todo.length){var a=todo.pop();pick.forEach(function(b){if(seen.indexOf(b)<0&&Math.abs(a.r-b.r)<=1&&Math.abs(a.c-b.c)<=1){seen.push(b);todo.push(b)}})}
+    if(pick.length&&seen.length<pick.length)split++;
+    pick.sort(function(a,b){return a.r-b.r||a.c-b.c});
+    G.forEach(function(id,i){if(pick[i]){used[pick[i].key]=1;p.seats[pick[i].key]=id}});
+  });
+  var left=freeOf(slots);
+  shuffle(rest.slice()).forEach(function(id,i){if(left[i])p.seats[left[i].key]=id});
+  return {split:split};
+}
+function lqCheck(){var d=lqRead();if(d===null)return;if(d===false){flash(LQ.bad);return}lqOpen(d)}
+if(LQ){window.addEventListener('hashchange',lqCheck);setTimeout(lqCheck,0)}
 
 /* ---------- Télécharger l'application (version en ligne) ---------- */
 /* Le bouton n'apparaît que sur la version en ligne : un fichier ouvert depuis l'ordinateur est déjà téléchargé. */
