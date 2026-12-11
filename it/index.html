@@ -642,7 +642,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <option value="data">Backup</option>
             <option value="pdf">Esporta in PDF</option>
             <option value="print">Stampa</option>
-            <option value="printNotes">Stampa con spazio per scrivere</option>
           </select>
         </div>
         <div class="tools" id="layoutTools" hidden>
@@ -882,8 +881,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li>Menu <b>Backup, PDF, stampa</b> (in alto a destra sopra la piantina):
             <ul>
               <li><b>Esporta in PDF</b>: un file PDF pronto da inviare, stampare o caricare sulla piattaforma della scuola, una pagina A4 orizzontale con la classe, l’aula, la data e la piantina (in vista alunni o vista insegnante, come sullo schermo). Come lo schermo intero, non mostra lucchetti, criterio né posti preferiti; i nomi dei banchi sono inclusi. Il file viene salvato di solito nella cartella Download; se non compare, consenti il download nel browser oppure usa <b>Stampa</b> e poi «Salva come PDF».</li>
-              <li><b>Stampa</b>: una pagina orizzontale con la classe, l’aula e la piantina.</li>
-              <li><b>Stampa con spazio per scrivere</b>: la stessa pagina, ma i banchi occupano tutto il foglio (meno spazio tra loro, senza sedie) e ogni nome è scritto in piccolo in alto a sinistra del suo posto. Utile per prendere appunti a mano sulla piantina stampata.</li>
+              <li><b>Stampa</b>: una pagina orizzontale con la classe, l’aula e la piantina. I banchi occupano tutto il foglio per lasciare spazio per scrivere: ogni posto ha la stessa casella, resta poco spazio tra i banchi, le sedie non vengono stampate e ogni nome è scritto in piccolo in alto a sinistra del suo posto. I banchi inclinati o ruotati vengono raddrizzati.</li>
               <li><b>Backup</b>: apre il pannello dei backup (vedi più sotto).</li>
             </ul>
           </li>
@@ -3104,10 +3102,10 @@ window.addEventListener('afterprint',function(){sizeVert($('grid'))});
 function doPrint(){
   try{window.print()}catch(err){flash('La stampa non è disponibile qui: usa Ctrl+P (o ⌘P).')}
 }
-/* Impression avec place pour écrire : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
+/* Impression (avec place pour écrire) : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
    Toutes les places ont la même case : les tables en épi ou tournées sont redressées (chaque place reprend sa case de la grille),
    les rangées et colonnes sans table (allées) sont réduites à rien, les rangées sans place d'élève (bureau du prof…) restent basses. */
-function doPrintNotes(){
+function prepNotes(){
   var g=$('grid'),p=plan(),R=p.rows,C=p.cols,keepR=[],keepC=[],seatR=[],k,any=false;
   for(k=0;k<R;k++){keepR[k]=false;seatR[k]=false}
   for(k=0;k<C;k++)keepC[k]=false;
@@ -3137,8 +3135,10 @@ function doPrintNotes(){
     g.style.setProperty('--ncols',used(C,function(x){return keepC[x]}));
   }
   document.documentElement.classList.add('print-notes');
-  doPrint();
 }
+function doPrintNotes(){prepNotes();doPrint()}
+/* Ctrl + P (ou ⌘P) imprime aussi avec place pour écrire. */
+window.addEventListener('beforeprint',function(){if(!document.documentElement.classList.contains('print-notes'))prepNotes()});
 window.addEventListener('afterprint',function(){
   if(!document.documentElement.classList.contains('print-notes'))return;
   document.documentElement.classList.remove('print-notes');
@@ -3856,8 +3856,7 @@ $('fileMenu').addEventListener('change',function(e){
   var v=e.target.value;e.target.value='';
   if(v==='data'){var h=$('dataPanel');h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});$('btnSaveFile').focus({preventScroll:true})}
   else if(v==='pdf')exportPdf();
-  else if(v==='print')doPrint();
-  else if(v==='printNotes')doPrintNotes();
+  else if(v==='print')doPrintNotes();
 });
 $('dataClose').addEventListener('click',function(){$('dataPanel').hidden=true;$('fileMenu').focus({preventScroll:true})});
 $('btnText').addEventListener('click',function(){
