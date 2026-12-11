@@ -127,6 +127,25 @@ textarea{width:100%;resize:vertical}
 .chip .icon-btn{width:21px}
 .chip .tagb{width:auto;min-width:21px;padding:0 4px}
 .chip select.pref{max-width:70px}
+/* Rubriques à cocher : une rubrique décochée disparaît de l'écran et ne compte plus au mélange (rien n'est effacé). */
+.side-head .count{margin-left:auto}
+.rubs{position:relative;align-self:center}
+.rubs>summary{list-style:none;cursor:pointer;font:600 .78rem var(--font-body);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.rubs>summary::-webkit-details-marker{display:none}
+.rubs>summary::after{content:" ▾"}
+.rubs[open]>summary{color:var(--accent);border-color:var(--accent)}
+.rub-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);width:max-content;max-width:270px;display:flex;flex-direction:column;gap:5px}
+.rub-menu p{margin:0 0 4px;font-size:.78rem;color:var(--muted)}
+.rub-menu label{display:flex;gap:8px;align-items:center;font-size:.85rem;cursor:pointer}
+.app.no-pref .chip select.pref,.app.no-left .chip .lhb,.app.no-alone .chip .alb,.app.no-crit .chip .tagb,.app.no-lvl .chip select.lvl,
+.app.no-crit #secCrit,.app.no-lvl #secLvl,.app.no-rules #secRules,.app.no-rot #secRot{display:none}
+/* Niveau : menu à côté du nom, et petit repère « N2 » sur la place (vue de travail seulement). */
+.chip select.lvl{flex:none;-webkit-appearance:none;appearance:none;background-image:none;width:27px;min-width:27px;height:24px;font:700 .7rem var(--font-body);padding:0;text-align:center;text-align-last:center;border-radius:6px;color:var(--muted);cursor:pointer}
+.lvl-pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem}
+.lvl-pair[hidden]{display:none}
+.lvl-pair .hint{flex-basis:100%;margin:0}
+.chip select.lvl.on{color:var(--accent);border-color:var(--accent)}
+.seat .mark.lv{top:3px;right:auto;left:50%;transform:translateX(-50%);line-height:1;font:700 .62rem var(--font-body);color:var(--desk-accent)}
 /* Portes et fenêtres : des traits le long des murs, juste à l'extérieur de la grille, au-delà des chaises. */
 .wall{position:relative;z-index:3;pointer-events:none;border-radius:3px;--wt:8px;--wo:calc(var(--ch,8px) + var(--wt) + 5px);min-width:0;min-height:0}
 .grid.layout .wall{pointer-events:auto;cursor:grab}
@@ -515,7 +534,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 
   <div class="layout">
     <aside class="card side" id="side">
-      <div class="side-head"><h2>Students</h2><span class="count" id="count"></span></div>
+      <div class="side-head"><h2>Students</h2><span class="count" id="count"></span><details class="rubs" id="rubs"><summary title="Choose which sections are shown">Sections</summary><div class="rub-menu" id="rubMenu"></div></details></div>
       <div id="addForm">
         <div class="lab-row"><label for="addNames">Add students</label><span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipAdd" aria-label="Help: adding students">i</button><span class="tip" id="tipAdd" role="tooltip">You can also paste rows copied from your school management system or a spreadsheet into the box.</span></span></div>
         <textarea id="addNames" rows="3" placeholder="One name per line, or separated by commas"></textarea>
@@ -531,7 +550,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <div class="list-title"><span>Seated</span><span id="countPl"></span></div>
         <div class="chips" id="seated"></div>
       </div>
-      <div>
+      <div id="secRules">
         <div class="list-title"><span class="lt">Who sits next to whom<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipRules" aria-label="Help: shuffle instructions">i</button><span class="tip" id="tipRules" role="tooltip">When shuffling: the menu next to the name puts the student at the front (first rows), at the back (last rows), near a window or near the teacher’s desk; the lock keeps them in their seat; “not next to” keeps two students apart: they count as neighbours as long as no student sits between them, side by side, in front, behind or diagonally (an empty seat or an aisle does not separate them); “not at the same table” puts them at different desks or groups; and “next to” seats them side by side (at the same desk, at desks that touch, or on either side of a corner, for example between one side and the back of a U). With alternation ticked, the shuffle seats a “yes” next to a “no” as far as the room allows; “who sits next to whom” rules come first. <b>Single desk:</b> the small desk next to the name seats the student with no neighbour at all: nobody else at their desk, and nobody right next to them at a desk touching theirs. <b>Block a seat:</b> click a free seat on the plan (with no student selected): a ghost with a lock keeps it empty at every shuffle; click it again to unblock it. <b>Empty seats:</b> every free seat shows a ghost. To force an empty seat next to a student (or away from them), choose “Ghost (empty seat)” as the second student: a ghost is created for that rule (with “next to”, the student then has no classmate right beside them) and removed if you delete the rule. <b>Left-handers:</b> the hand next to the name marks a left-hander; when shuffling, they go first to a left-handed seat (Room tab), and never directly to the right of a right-hander if it can be avoided. <b>Per room:</b> these rules and preferred seats belong to the open room; the same class can have different ones in another room.</span></span></span><span id="countAp"></span></div>
         <div class="apart-form">
           <label class="sr" for="ruleA">First student</label>
@@ -550,7 +569,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <p class="hint" id="ruleRoom" style="margin-top:6px"></p>
         <button class="btn" id="btnResetRules" type="button" hidden title="Resets, for this room only, the “who sits next to whom” rules, preferred seats, ghosts, criterion, rotation and desk names. Other rooms do not change.">Unlink: start from scratch in this room</button>
       </div>
-      <div>
+      <div id="secCrit">
         <div class="list-title"><span class="lt">Criterion<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipCrit" aria-label="Help: yes / no criterion">i</button><span class="tip" id="tipCrit" role="tooltip">Name of the criterion (e.g. Talkative, Girl, Boy). Then click the letter next to the name of each student concerned. Tick “alternate” so the shuffle seats a “yes” next to a “no” (a talkative student next to a quiet one, a girl next to a boy) as far as the room allows; “who sits next to whom” rules come first.</span></span></span><span id="countTag"></span></div>
         <div class="crit">
           <label class="sr" for="critLabel">Criterion name</label>
@@ -558,7 +577,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <label class="ck"><input type="checkbox" id="critMix"> <span id="critMixText"></span></label>
         </div>
       </div>
-      <div>
+      <div id="secLvl">
+        <div class="list-title"><span class="lt">Levels<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipLvl" aria-label="Help: levels">i</button><span class="tip" id="tipLvl" role="tooltip">Pick a level from 1 to 4 in the small menu next to the students’ names (you decide what 1 or 4 means; “–”: no level, the student is ignored). When shuffling, “similar levels” seats students of the same level (or one level apart) side by side; “different levels” seats students of different levels side by side (tutoring); “support (2 levels)” puts, for example, each L1 next to an L4, while the other levels stay together. “Who sits next to whom” rules come first. The level shows in small print on the seat in your working view, never in full screen, on paper or in the PDF.</span></span></span><span id="countLvl"></span></div>
+        <div class="crit">
+          <label class="sr" for="lvlMode">Levels when shuffling</label>
+          <select id="lvlMode">
+            <option value="">Shuffle: ignore levels</option>
+            <option value="near">Shuffle: similar levels</option>
+            <option value="diff">Shuffle: different levels</option>
+            <option value="pair">Shuffle: support (2 levels)</option>
+          </select>
+          <div class="lvl-pair" id="lvlPairRow"><label for="lvlA">Pair</label> <select id="lvlA"><option value="1">L1</option><option value="2">L2</option><option value="3">L3</option><option value="4">L4</option></select> <label for="lvlB">with</label> <select id="lvlB"><option value="1">L1</option><option value="2">L2</option><option value="3">L3</option><option value="4">L4</option></select>
+            <p class="hint">Each student of one of these two levels sits next to a student of the other. The other levels stay together (similar levels).</p></div>
+        </div>
+      </div>
+      <div id="secRot">
         <div class="list-title"><span class="lt">Change neighbours<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipRot" aria-label="Help: change neighbours">i</button><span class="tip" id="tipRot" role="tooltip">When shuffling, PLASS avoids seating side by side two students who were already neighbours in the latest plans in the history. “Who sits next to whom” rules come first, and “next to” is always respected. The history automatically keeps the plans you used: printed, exported as PDF, shown full screen, or left in place for at least an hour before a new shuffle.</span></span></span><span id="countRot"></span></div>
         <div class="crit">
           <label class="ck"><input type="checkbox" id="rotOn"> <span>When shuffling, do not seat together again the neighbours…</span></label>
@@ -812,6 +845,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li>Example: “Leo next to Ghost” always keeps an empty seat next to Leo, at his desk, and no student right next to him: Leo ends up on his own (on the other side, if there is one, there is only a free seat). A forced ghost does not count in the number of students, but it takes up a seat.</li>
           <li><b>Yes / no criterion</b>: give it a name (Talkative, Girl…), then click the letter next to the name of each student concerned. The letter also appears on their seat.</li>
           <li>Tick <b>alternate</b> so the shuffle seats a “yes” next to a “no” (a talkative student with a quiet one, a girl with a boy), as far as the room allows. “Who sits next to whom” rules come first.</li>
+          <li><b>Levels</b> (turn on under <b>Sections</b>): the small menu next to the name gives the student a level from 1 to 4 (L1 to L4; you decide what 1 or 4 means; “–”: no level). In the <b>Levels</b> box, choose “similar levels” (side by side, students of the same level or one level apart), “different levels” (tutoring) or “support (2 levels)”: for example L1 with L4, each L1 sits next to an L4 (and vice versa) while L2 and L3 stay together. Then click Shuffle; the status bar shows how many students are left without a partner. “Who sits next to whom” rules come first. The level shows in small print on the seat in your working view, never in full screen, on paper or in the PDF.</li>
+          <li><b>Sections</b>: the button at the top of the student list lets you tick only the features you use (preferred seat, left-handed, single desk, who sits next to whom, criterion, levels, change neighbours). An unticked section disappears from the screen and is ignored when shuffling, but nothing is deleted: tick it again and everything comes back. This choice is kept on this computer, for all classes.</li>
         </ul>
       </section>
       <section id="h-hist">
@@ -1116,10 +1151,30 @@ function makeTables(type,cols,rows){
   }
   return T;
 }
+/* Rubriques affichées (gardées par l'ordinateur, pour toutes les classes). Par défaut tout est affiché sauf les niveaux. */
+var RUBS=[['pref','Preferred seat (Front, Back…)'],['left','Left-handed'],['alone','Single desk'],['rules','Who sits next to whom'],['crit','Yes / no criterion'],['lvl','Levels'],['rot','Change neighbours']],RUBKEY='plass-rubriques';
+var rubState=(function(){try{var r=JSON.parse(localStorage.getItem(RUBKEY)||'{}');return r&&typeof r==='object'?r:{}}catch(e){return {}}})();
+function rubOn(k){return Object.prototype.hasOwnProperty.call(rubState,k)?!!rubState[k]:k!=='lvl'}
+function setRub(k,on){rubState[k]=!!on;try{localStorage.setItem(RUBKEY,JSON.stringify(rubState))}catch(e){}}
+function lvlMode(p){return rubOn('lvl')?(p.lvlMode||''):''}
+/* Défaut léger entre deux voisins selon leurs niveaux (0 = parfait). */
+var LVLW={near:[0,0.3,3,5],diff:[3,0.5,0,0]};
+function lvlPair(p){var a=p.lvlPair;return Array.isArray(a)&&a.length===2&&a[0]!==a[1]?a:[1,4]}
+/* Coût de deux voisins de niveaux a et b. « Soutien » : les deux niveaux choisis côte à côte, les autres entre eux. */
+function lvlCost(p,a,b){
+  var m=lvlMode(p);
+  if(m==='pair'){
+    var P=lvlPair(p),ia=a===P[0]||a===P[1],ib=b===P[0]||b===P[1];
+    if(ia&&ib)return a!==b?0:3;
+    if(ia||ib)return 1;
+    return LVLW.near[Math.abs(a-b)];
+  }
+  var w=LVLW[m];return w?w[Math.abs(a-b)]:0;
+}
 function makePlan(name,cols,rows,type,names,roomId){
   return {id:uid(),name:name,roomId:roomId||'',cols:cols,rows:rows,tables:makeTables(type,cols,rows),
     students:names.map(function(n){return newStudent(n)}),seats:{},apart:[],together:[],apartTable:[],
-    crit:{label:'Talkative',mix:false},walls:[],rot:{on:false,depth:1},history:[],tnames:{},byRoom:{}};
+    crit:{label:'Talkative',mix:false},walls:[],rot:{on:false,depth:1},history:[],tnames:{},byRoom:{},lvlMode:''};
 }
 function newStudent(n){return {id:uid(),name:n,front:false,pref:'',lock:false,tag:false,left:false,absent:false,alone:false}}
 /* Élève absent à cette séance : il reste dans la classe, mais son nom n'apparaît plus sur le plan et le mélange ne le place pas. */
@@ -1152,7 +1207,8 @@ function normalize(p,keepId){
     .map(function(s){
       /* L'ancienne étoile « devant » devient la place souhaitée « Devant ». Un fantôme n'a ni critère ni place souhaitée. */
       var g=!!s.ghost,pf=g?'':(PREFS.indexOf(s.pref)>0?s.pref:(s.front?'front':''));
-      return {id:s.id,name:g?'Ghost':s.name.slice(0,60),front:pf==='front',pref:pf,lock:!!s.lock,tag:!g&&!!s.tag,left:!g&&!!s.left,absent:!g&&!!s.absent,alone:!g&&!!s.alone,ghost:g};
+      var lv=g?0:(+s.lvl|0);if(lv<0||lv>4)lv=0;
+      return {id:s.id,name:g?'Ghost':s.name.slice(0,60),front:pf==='front',pref:pf,lock:!!s.lock,tag:!g&&!!s.tag,left:!g&&!!s.left,absent:!g&&!!s.absent,alone:!g&&!!s.alone,lvl:lv,ghost:g};
     });
   var crit={label:p.crit&&typeof p.crit.label==='string'?p.crit.label.slice(0,20):'Talkative',mix:!!(p.crit&&p.crit.mix)};
   var ids={};students.forEach(function(s){ids[s.id]=1});
@@ -1231,7 +1287,8 @@ function normalize(p,keepId){
   return {id:keepId&&typeof p.id==='string'?p.id:uid(),name:String(p.name).slice(0,60),
     roomId:typeof p.roomId==='string'?p.roomId:'',roomName:typeof p.roomName==='string'?p.roomName.slice(0,60):'',demo:p.demo===true?true:undefined,
     cols:cols,rows:rows,tables:tables,students:students,seats:seats,apart:apart,together:together,apartTable:apartTable,
-    crit:crit,walls:normWalls(p.walls,cols,rows),rot:rot,history:history,tnames:tnames,byRoom:byRoom,seatedAt:typeof p.seatedAt==='number'?p.seatedAt:undefined};
+    crit:crit,walls:normWalls(p.walls,cols,rows),rot:rot,history:history,tnames:tnames,byRoom:byRoom,lvlMode:['near','diff','pair'].indexOf(p.lvlMode)>=0?p.lvlMode:'',
+    lvlPair:Array.isArray(p.lvlPair)&&p.lvlPair.length===2&&p.lvlPair.every(function(x){return x>=1&&x<=4&&x===(x|0)})&&p.lvlPair[0]!==p.lvlPair[1]?[p.lvlPair[0],p.lvlPair[1]]:[1,4],seatedAt:typeof p.seatedAt==='number'?p.seatedAt:undefined};
 }
 /* Salle enregistrée : un nom et une disposition de tables, utilisable par plusieurs classes. */
 function normalizeRoom(r){
@@ -1396,6 +1453,19 @@ function mixStats(p){
   return {yy:yy,nn:nn};
 }
 
+/* Niveaux : paires de voisins côte à côte « éloignés » (2 niveaux d'écart ou plus) et « de même niveau ». */
+function lvlStats(p){
+  var sl=seatSlots(p).filter(function(s){return p.seats[s.key]}),far=0,same=0,pairs=0,P=lvlPair(p),mate={},inP={};
+  for(var i=0;i<sl.length;i++)for(var j=i+1;j<sl.length;j++){
+    if(!side(sl[i],sl[j]))continue;
+    var a=byId(p,p.seats[sl[i].key]),b=byId(p,p.seats[sl[j].key]);
+    if(!a||!b||a.ghost||b.ghost||a.absent||b.absent||!a.lvl||!b.lvl)continue;
+    var d=Math.abs(a.lvl-b.lvl);if(d>=2)far++;else if(!d)same++;
+    if(a.lvl!==b.lvl&&P.indexOf(a.lvl)>=0&&P.indexOf(b.lvl)>=0){pairs++;mate[a.id]=1;mate[b.id]=1}
+  }
+  var alone=0;sl.forEach(function(x){var s=byId(p,p.seats[x.key]);if(s&&!s.ghost&&!s.absent&&P.indexOf(s.lvl)>=0&&!mate[s.id])alone++});
+  return {far:far,same:same,pairs:pairs,alone:alone,P:P};
+}
 /* Chaque groupe d'élèves à séparer donne toutes ses paires. */
 function apartPairs(p){
   var out=[],seen={};
@@ -1452,7 +1522,7 @@ function togetherOk(x,pos,isG,hasPupil,nb){
 function ruleIssues(p,seats){
   seats=seats||p.seats;
   var here=function(x){return !isAbsent(p,x[0])&&!isAbsent(p,x[1])};
-  var ap=apartPairs(p).filter(here),tg=(p.together||[]).filter(here),tb=(p.apartTable||[]).filter(here),al=aloneIds(p);
+  var ru=rubOn('rules'),ap=ru?apartPairs(p).filter(here):[],tg=ru?(p.together||[]).filter(here):[],tb=ru?(p.apartTable||[]).filter(here):[],al=aloneIds(p);
   if(!ap.length&&!tg.length&&!tb.length&&!al.length)return {apart:[],together:[],table:[],alone:[],n:0};
   var pos={},sl=seatSlots(p),between=betweenOf(sl);
   sl.forEach(function(s){var sid=seats[s.key];if(sid)pos[sid]=s});
@@ -1465,7 +1535,7 @@ function ruleIssues(p,seats){
   return {apart:a,together:t,table:b,alone:c,n:a.length+t.length+b.length+c.length};
 }
 /* Table seule : élèves qui ne doivent avoir aucun voisin. */
-function aloneIds(p){return p.students.filter(function(s){return s.alone&&!s.ghost&&!s.absent}).map(function(s){return s.id})}
+function aloneIds(p){if(!rubOn('alone'))return [];return p.students.filter(function(s){return s.alone&&!s.ghost&&!s.absent}).map(function(s){return s.id})}
 /* Places « voisines » d'une place pour la table seule : les autres places de sa table et les places côte à côte (tables qui se touchent). */
 function nearMap(slots){
   var m={},nb=sideMap(slots);
@@ -1489,7 +1559,8 @@ function autoSeat(p,mode){
     if(k&&bykey[k]){fixed[k]=s.id;keep[s.id]=1}else s.lock=false;
   });
   var open=slots.filter(function(s){return !fixed[s.key]});
-  var studs=p.students.filter(function(s){return !keep[s.id]&&!s.absent});
+  /* Rubrique « Qui à côté de qui » masquée : les fantômes de ces règles ne sont pas placés (les places bloquées, avec cadenas, restent). */
+  var studs=p.students.filter(function(s){return !keep[s.id]&&!s.absent&&(!s.ghost||rubOn('rules'))});
   var base=function(){var o={};for(var k in fixed)o[k]=fixed[k];return o};
   if(mode==='alpha'){
     var seats0=base();
@@ -1508,13 +1579,15 @@ function autoSeat(p,mode){
     return ruleIssues(p).n;
   }
   var here=function(x){return !isAbsent(p,x[0])&&!isAbsent(p,x[1])};
-  var pairs=apartPairs(p).filter(here),tog=(p.together||[]).filter(here),tabs=(p.apartTable||[]).filter(here);
-  var mix=!!(p.crit&&p.crit.mix),W=1000,G=100,tagOf={},isGhost={},adj=[];
+  var ru=rubOn('rules'),pairs=ru?apartPairs(p).filter(here):[],tog=ru?(p.together||[]).filter(here):[],tabs=ru?(p.apartTable||[]).filter(here):[];
+  var lm=lvlMode(p),lvlW=!!lm,lvlOf={};
+  if(lvlW)p.students.forEach(function(s){if(!s.ghost&&s.lvl)lvlOf[s.id]=s.lvl});
+  var mix=rubOn('crit')&&!!(p.crit&&p.crit.mix),W=1000,G=100,tagOf={},isGhost={},adj=[];
   /* Rang le plus au fond : les places libres y sont légèrement préférées (dernière priorité). */
   var maxR=slots.reduce(function(m,s){return Math.max(m,s.r)},0);
   /* Gauchers : places pour gauchers, et règle des coudes (pas de gaucher juste à droite d'un droitier). */
   var isLeft={},isRight={},L=300,E=20;
-  p.students.forEach(function(s){if(s.ghost||s.absent)return;if(s.left)isLeft[s.id]=1;else isRight[s.id]=1});
+  if(rubOn('left'))p.students.forEach(function(s){if(s.ghost||s.absent)return;if(s.left)isLeft[s.id]=1;else isRight[s.id]=1});
   var nG=Object.keys(isLeft).length,nD=Object.keys(isRight).length;
   var nLH=slots.filter(function(s){return s.lh}).length,nonLH=slots.length-nLH;
   /* Droitiers qui devront de toute façon prendre une place pour gaucher (plus aucune autre place pour eux). */
@@ -1524,11 +1597,11 @@ function autoSeat(p,mode){
   p.students.forEach(function(s){tagOf[s.id]=s.ghost?null:!!s.tag;if(s.ghost)isGhost[s.id]=1});
   var isG0=function(id){return !!isGhost[id]},nbAll=sideMap(slots),nearAll=nearMap(slots),alone=aloneIds(p);
   /* Changer de voisins : paires déjà assises côte à côte dans les derniers plans (poids 60, 30, 15). */
-  var prevW=rotationWeights(p),hasRot=Object.keys(prevW).length>0;
+  var prevW=rubOn('rot')?rotationWeights(p):{},hasRot=Object.keys(prevW).length>0;
   /* Paires de places côte à côte (même rangée, table posée en long, angle). */
   for(var ai=0;ai<slots.length;ai++)for(var aj=ai+1;aj<slots.length;aj++){if(side(slots[ai],slots[aj]))adj.push([slots[ai].key,slots[aj].key])}
   var dist=prefDist(p),prefOf={};
-  studs.forEach(function(s){var f=s.ghost?'':(s.pref||(s.front?'front':''));if((f==='window'||f==='desk')&&!dist[f])f='';if(f)prefOf[s.id]=f});
+  if(rubOn('pref'))studs.forEach(function(s){var f=s.ghost?'':(s.pref||(s.front?'front':''));if((f==='window'||f==='desk')&&!dist[f])f='';if(f)prefOf[s.id]=f});
   var need=function(f){return studs.filter(function(s){return prefOf[s.id]===f}).length};
   var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
   /* Mélange sur un ensemble de places « use » (toutes, ou seulement l'avant de la salle). */
@@ -1592,9 +1665,20 @@ function autoSeat(p,mode){
         if((isRight[x]&&isLeft[y]&&elbowClash(a[0],a[1]))||(isRight[y]&&isLeft[x]&&elbowClash(a[1],a[0])))out.push({a:a,w:E});
         /* Alternance : deux voisins de même critère. */
         if(mix&&tagOf[x]!=null&&tagOf[x]===tagOf[y])out.push({a:a,w:1});
+        /* Niveaux : voisins de niveau proche, ou de niveaux différents. */
+        if(lvlW&&lvlOf[x]&&lvlOf[y]){var lw=lvlCost(p,lvlOf[x],lvlOf[y]);if(lw)out.push({a:a,w:lw})}
         /* Rotation : deux élèves déjà voisins dans un plan récent. */
         if(hasRot){var pw=prevW[x<y?x+'|'+y:y+'|'+x];if(pw)out.push({a:a,w:pw})}
       });
+      /* Soutien : un élève de l'un des deux niveaux associés sans voisin de l'autre niveau. */
+      if(lm==='pair'){
+        var LP=lvlPair(p);
+        for(var kk in seats){
+          var lx=lvlOf[seats[kk]];if(!lx||LP.indexOf(lx)<0)continue;
+          var want=lx===LP[0]?LP[1]:LP[0];
+          if(!(nbAll[kk]||[]).some(function(o){return lvlOf[seats[o]]===want}))out.push({a:[kk],w:4,to:useKeysAll});
+        }
+      }
       /* Places pour gauchers : d'abord aux gauchers ; un droitier seulement s'il n'a plus d'autre place. */
       if(nLH){
         var gOff=[],gOn=0,dOn=[];
@@ -2103,6 +2187,11 @@ function prefSelect(s){
   return '<select class="pref'+(s.pref?' on':'')+'" aria-label="Preferred seat for '+esc(s.name)+'" title="Where to seat this student when shuffling">'+
     o.map(function(x){return '<option value="'+x[0]+'"'+((s.pref||'')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>';
 }
+function lvlSelect(s){
+  var v=s.lvl||0;
+  return '<select class="lvl'+(v?' on':'')+'" aria-label="Level of '+esc(s.name)+'" title="Level (Levels section)">'+
+    ['–','1','2','3','4'].map(function(x,i){return '<option value="'+i+'"'+(v===i?' selected':'')+'>'+(i?'L'+x:x)+'</option>'}).join('')+'</select>';
+}
 function prefMark(pf){return pf==='front'?MARK_STAR:pf==='back'?MARK_BACK:pf==='window'?MARK_WIN:pf==='desk'?MARK_DESK:''}
 function applyPreset(type){
   mutate(function(p){
@@ -2150,7 +2239,7 @@ function chipHTML(s,placed){
     (s.ghost?'':'<button class="icon-btn lhb" type="button" data-act="left" aria-pressed="'+!!s.left+'" title="'+(s.left?'Left-handed':'Right-handed')+' (click to change)" aria-label="'+esc(s.name)+' is left-handed">'+ICON_HAND+'</button>')+
     (s.ghost?'':'<button class="icon-btn alb" type="button" data-act="alone" aria-pressed="'+!!s.alone+'" title="'+(s.alone?'Single desk: no neighbours when shuffling':'Single desk? (click so the student has no neighbours)')+'" aria-label="'+esc(s.name)+' at a single desk">'+ICON_ALONE+'</button>')+
     (s.ghost?'':'<button class="icon-btn tagb" type="button" data-act="tag" aria-pressed="'+!!s.tag+'" title="'+L+' : '+(s.tag?'yes':'no')+'" aria-label="'+esc(s.name)+' : '+L+'">'+esc(critAbbr(p))+'</button>'+
-    prefSelect(s))+
+    prefSelect(s)+lvlSelect(s))+
     '<button class="icon-btn" type="button" data-act="remove" title="Remove from the list" aria-label="Remove '+esc(s.name)+' from the list">'+ICON_X+'</button>'+
   '</div>';
 }
@@ -2176,11 +2265,23 @@ function renderSide(){
   var L=critLabel(p),rs=realStudents(p),ny=rs.filter(function(s){return s.tag}).length;
   $('critMixText').textContent='When shuffling, alternate: seat a “'+L+': yes” student next to a “'+L+': no” student';
   $('countTag').textContent=rs.length?ny+' yes / '+(rs.length-ny)+' no':'';
+  $('lvlMode').value=p.lvlMode||'';
+  var LP=lvlPair(p);$('lvlA').value=String(LP[0]);$('lvlB').value=String(LP[1]);$('lvlPairRow').hidden=p.lvlMode!=='pair';
+  var nl=rs.filter(function(s){return s.lvl}).length;
+  $('countLvl').textContent=rs.length?nl+' / '+rs.length+' with a level':'';
+  renderRubs();
   $('rotOn').checked=!!p.rot.on;
   $('rotDepth').value=String(p.rot.depth||1);
   $('rotDepth').disabled=!p.rot.on;
   renderHistCount();
   renderApart(p);
+}
+function renderRubs(){
+  RUBS.forEach(function(r){$('app').classList.toggle('no-'+r[0],!rubOn(r[0]))});
+  var m=$('rubMenu');
+  if(m.contains(document.activeElement))return;
+  m.innerHTML='<p>Tick what you use. An unticked section disappears and is ignored when shuffling; nothing is deleted.</p>'+
+    RUBS.map(function(r){return '<label><input type="checkbox" data-rub="'+r[0]+'"'+(rubOn(r[0])?' checked':'')+'> '+r[1]+'</label>'}).join('');
 }
 function renderHistCount(){
   var n=(plan().history||[]).length;
@@ -2279,7 +2380,7 @@ function tablesHTML(p,layout,present){
       h+='<div class="seat'+(s?(s.ghost?' ghost':' filled'):' free')+(interactive&&s&&ui.sel===sid?' sel':'')+'" data-key="'+key+'" style="grid-area:'+(sp.ly+1)+'/'+(sp.lx+1)+'"'+
         (interactive?' role="button" tabindex="0" aria-label="'+(s?(s.ghost?(isBlock(p,s)?'Blocked seat (ghost), click to unblock':'Seat kept empty (ghost)'):esc(s.name)):'Free seat, click to block it')+'"'+(s?' draggable="true" data-id="'+sid+'"':''):'')+'>'+
         (s?(s.ghost?ghostIcon(isBlock(p,s)?'Blocked seat (ghost): click to unblock it':'Forced ghost: seat kept empty')+(present?'':(s.lock?MARK_LOCK:'')):
-            '<span class="nm">'+esc(s.name)+'</span>'+(present?'':prefMark(s.pref)+(s.lock?MARK_LOCK:'')+(s.tag?'<span class="mark tg" title="'+esc(critLabel(p))+'">'+esc(critAbbr(p))+'</span>':'')+(s.left?MARK_LEFT:'')+(s.alone?MARK_ALONE:''))):
+            '<span class="nm">'+esc(s.name)+'</span>'+(present?'':(rubOn('pref')?prefMark(s.pref):'')+(s.lock?MARK_LOCK:'')+(s.tag&&rubOn('crit')?'<span class="mark tg" title="'+esc(critLabel(p))+'">'+esc(critAbbr(p))+'</span>':'')+(s.left&&rubOn('left')?MARK_LEFT:'')+(s.alone&&rubOn('alone')?MARK_ALONE:'')+(s.lvl&&rubOn('lvl')?'<span class="mark lv" title="Level '+s.lvl+'">L'+s.lvl+'</span>':''))):
           (layout?'':ghostIcon(absName?esc(absName)+'’s seat (absent)':'Free seat: click to block it with a ghost')))+(t.lh&&t.lh.indexOf(i)>=0?LH_SEAT:'')+'</div>';
     }
     /* Nom de la table : posé sur le coin de la boîte de la table (hors de .vbox pour une table tournée), donc toujours en haut à gauche. */
@@ -2411,11 +2512,16 @@ function renderStatus(){
     var nab=realStudents(p).filter(function(s){return s.absent}).length;
     if(nab)parts.push(nab+' absent (box ticked on the left): their names do not appear on the plan');
     if(n+ng>seats)parts.push('<span class="warn">'+(n+ng-seats)+' seat'+(n+ng-seats>1?'s':'')+' missing. Add desks in the Room tab'+(ng?' or remove ghosts':'')+'.</span>');
-    if(p.crit.mix&&Object.keys(p.seats).length){
+    if(lvlMode(p)&&Object.keys(p.seats).length){
+      var ls=lvlStats(p);
+      if(lvlMode(p)==='pair')parts.push('Support L'+ls.P[0]+'–L'+ls.P[1]+': '+ls.pairs+' pair'+(ls.pairs!==1?'s':'')+' side by side'+(ls.alone?', '+ls.alone+' L'+ls.P[0]+' or L'+ls.P[1]+' student'+(ls.alone!==1?'s':'')+' without a partner':''));
+      else parts.push(lvlMode(p)==='near'?'Similar levels: '+ls.far+' pair'+(ls.far!==1?'s':'')+' of neighbours 2 or more levels apart':'Different levels: '+ls.same+' pair'+(ls.same!==1?'s':'')+' of neighbours at the same level');
+    }
+    if(rubOn('crit')&&p.crit.mix&&Object.keys(p.seats).length){
       var ms=mixStats(p),CL=esc(critLabel(p));
       parts.push('Side by side: '+ms.yy+' pair'+(ms.yy!==1?'s':'')+' “'+CL+'” together, '+ms.nn+' pair'+(ms.nn!==1?'s':'')+' “no” together');
     }
-    if(p.rot&&p.rot.on&&Object.keys(p.seats).length){
+    if(rubOn('rot')&&p.rot&&p.rot.on&&Object.keys(p.seats).length){
       var rp=repeatStats(p);
       if(rp!==null)parts.push('Change neighbours: '+(rp?rp+' pair'+(rp>1?'s':'')+' of neighbours already together':'no neighbours already together')+' in the previous plan');
     }
@@ -2605,7 +2711,25 @@ $('side').addEventListener('change',function(e){
   if(e.target.matches&&e.target.matches('select.pref')){
     var c=e.target.closest('.chip');if(c)setPref(c.dataset.id,e.target.value);
   }
+  if(e.target.matches&&e.target.matches('select.lvl')){
+    var c2=e.target.closest('.chip'),v=+e.target.value|0;
+    if(c2)mutate(function(q){var s=byId(q,c2.dataset.id);if(s&&!s.ghost)s.lvl=v});
+    if(v&&!plan().lvlMode)flash('Level saved. Choose under “Levels” how to use it when shuffling.');
+  }
+  if(e.target.matches&&e.target.matches('[data-rub]')){
+    setRub(e.target.dataset.rub,e.target.checked);render();
+  }
 });
+['lvlA','lvlB'].forEach(function(id,ix){$(id).addEventListener('change',function(e){
+  var v=+e.target.value,P=lvlPair(plan()).slice();P[ix]=v;
+  if(P[0]===P[1]){flash('Choose two different levels.');renderSide();return}
+  mutate(function(p){p.lvlPair=P});flash('Click Shuffle to apply.');
+})});
+$('lvlMode').addEventListener('change',function(e){
+  var v=e.target.value;mutate(function(p){p.lvlMode=v});
+  if(v)flash('Levels on: click Shuffle to apply.');
+});
+document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
