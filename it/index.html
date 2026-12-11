@@ -448,6 +448,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
+/* Bouton icône seule (retour en arrière) */
+.btn.icon-only{padding:7px 9px}
+/* Menu « Élément choisi » (onglet Salle) */
+.selmenu{position:relative}
+.selmenu>summary{list-style:none;cursor:pointer;font:600 .85rem var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
+.selmenu>summary::-webkit-details-marker{display:none}
+.selmenu>summary::after{content:" ▾";color:var(--muted)}
+.selmenu>summary:hover,.selmenu[open]>summary{border-color:var(--accent)}
+.selmenu.off>summary{color:var(--muted)}
+.selmenu.on>summary{background:var(--accent-soft);border-color:var(--accent)}
+.sel-menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:250px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.sel-menu .btn{border-color:transparent;justify-content:flex-start;width:100%;white-space:nowrap}
+.sel-menu .btn:hover:not(:disabled){border-color:var(--accent)}
+.sel-menu .btn[hidden]{display:none}
+.sel-menu .btn[data-kbd]::after{content:attr(data-kbd);margin-left:auto;padding-left:18px;font-weight:500;font-size:.75rem;color:var(--muted)}
 /* Menu Sauvegarde / PDF / impression */
 .file-menu{font:600 .85rem var(--font-body);padding:7px 10px;cursor:pointer}
 /* Historique des plans */
@@ -626,6 +641,18 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnClear" type="button" title="Gli alunni con il lucchetto mantengono il loro posto">Svuota i posti</button>
           <button class="btn" id="btnHist" type="button" title="Le piantine già usate con questa classe">Cronologia</button>
         </div>
+        <div class="group" id="sizeTools" hidden><span class="tools-label">Dimensioni</span>
+          <span class="stepper"><span>Colonne</span>
+            <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Togli una colonna">−</button>
+            <output id="colsVal"></output>
+            <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Aggiungi una colonna">+</button>
+          </span>
+          <span class="stepper"><span>File</span>
+            <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Togli una fila">−</button>
+            <output id="rowsVal"></output>
+            <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Aggiungi una fila">+</button>
+          </span>
+        </div>
         <div class="tools end">
           <button class="btn" id="btnSide" type="button" aria-pressed="false" aria-controls="side" title="Nascondi l’elenco degli alunni, le regole e i segni sulla piantina, per mostrare lo schermo alla classe (tasto L)">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16" stroke="currentColor" stroke-width="2"/></svg>
@@ -633,9 +660,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnPresent" type="button" title="Solo la piantina, a schermo intero, da proiettare">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Schermo intero</button>
-          <button class="btn" id="btnUndo" type="button" title="Torna indietro di un’azione alla volta (Ctrl + Z)">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Annulla</button>
+          <button class="btn icon-only" id="btnUndo" type="button" title="Torna indietro di un’azione alla volta (Ctrl + Z)" aria-label="Annulla">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <label class="sr" for="fileMenu">Backup, esportazione in PDF o stampa</label>
           <select id="fileMenu" class="file-menu" title="Salva una copia delle classi, esporta la piantina in PDF o stampala">
             <option value="">Backup, PDF, stampa…</option>
@@ -646,27 +672,27 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         </div>
         <div class="tools" id="layoutTools" hidden>
           <div class="group"><span class="tools-label">Posiziona</span><span class="palette" id="palette"></span></div>
-          <div class="group"><span class="tools-label">Elemento scelto</span>
-            <button class="btn" id="btnRotL" type="button" title="Ruota a sinistra (Maiusc + R)">
+          <details class="selmenu" id="selMenu"><summary title="Ruota, inclina, duplica o rimuovi il banco o l’elemento scelto nell’aula">Elemento scelto</summary><div class="sel-menu" id="selMenuList">
+            <button class="btn" data-kbd="Maiusc + R" id="btnRotL" type="button" title="Ruota a sinistra (Maiusc + R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
               Ruota a sinistra</button>
-            <button class="btn" id="btnRotR" type="button" title="Ruota a destra (R)">
+            <button class="btn" data-kbd="R" id="btnRotR" type="button" title="Ruota a destra (R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Ruota a destra</button>
-            <button class="btn" id="btnTiltL" type="button" title="Inclina di 15° verso sinistra (Maiusc + T)">
+            <button class="btn" data-kbd="Maiusc + T" id="btnTiltL" type="button" title="Inclina di 15° verso sinistra (Maiusc + T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Inclina ↺</button>
-            <button class="btn" id="btnTiltR" type="button" title="Inclina di 15° verso destra (T)">
+            <button class="btn" data-kbd="T" id="btnTiltR" type="button" title="Inclina di 15° verso destra (T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
               Inclina ↻</button>
-            <button class="btn" id="btnTiltZ" type="button" title="Rimetti dritto il banco">Raddrizza</button>
-            <button class="btn" id="btnTDup" type="button">Duplica</button>
-            <button class="btn" id="btnWLong" type="button" hidden>Più lunga</button>
-            <button class="btn" id="btnWShort" type="button" hidden>Più corta</button>
-            <button class="btn" id="btnTDel" type="button" title="Elimina (tasto Canc)">Rimuovi</button>
-          </div>
+            <button class="btn" data-kbd="0" id="btnTiltZ" type="button" title="Rimetti dritto il banco">Raddrizza</button>
+            <button class="btn" data-kbd="D" id="btnTDup" type="button">Duplica</button>
+            <button class="btn" data-kbd="+" id="btnWLong" type="button" hidden>Più lunga</button>
+            <button class="btn" data-kbd="−" id="btnWShort" type="button" hidden>Più corta</button>
+            <button class="btn" data-kbd="Canc" id="btnTDel" type="button" title="Elimina (tasto Canc)">Rimuovi</button>
+          </div></details>
           <div class="group"><label class="tools-label" for="presetSelect">Modello</label>
-            <select id="presetSelect" title="Sostituisce i banchi dell’aula con un modello (Annulla per tornare indietro)">
+            <select id="presetSelect" title="Sostituisce i banchi dell’aula con un modello (freccia indietro o Ctrl + Z per tornare indietro)">
               <option value="">Scegli un modello…</option>
               <option value="pairs">Coppie</option>
               <option value="trios">Banchi da tre</option>
@@ -680,18 +706,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <span class="tname-tools group"><label class="tools-label" for="tnameEdit">Nome del banco</label>
             <input type="text" id="tnameEdit" maxlength="24" placeholder="es. Squadra 1" autocomplete="off" title="Per il lavoro di gruppo: clicca su un banco, poi scrivi il suo nome (Invio per confermare). Lascia vuoto per togliere il nome. I nomi valgono per la classe aperta.">
             <button class="btn" id="btnTnClear" type="button" title="Toglie i nomi di tutti i banchi, solo per questa classe">Cancella i nomi</button></span>
-          </div>
-          <div class="group"><span class="tools-label">Dimensioni</span>
-            <span class="stepper"><span>Colonne</span>
-              <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Togli una colonna">−</button>
-              <output id="colsVal"></output>
-              <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Aggiungi una colonna">+</button>
-            </span>
-            <span class="stepper"><span>File</span>
-              <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Togli una fila">−</button>
-              <output id="rowsVal"></output>
-              <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Aggiungi una fila">+</button>
-            </span>
           </div>
         </div>
       </div>
@@ -765,166 +779,94 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <button class="btn" id="helpClose" type="button">Chiudi (Esc)</button>
     </div>
     <nav class="help-nav" aria-label="Indice">
-      <a href="#h-start">Per iniziare</a><a href="#h-class">Classi e aule</a><a href="#h-add">Aggiungere alunni</a>
-      <a href="#h-seat">Disporre</a><a href="#h-rules">Posti, lucchetti, regole</a><a href="#h-ghost">Fantasmi e criterio</a><a href="#h-hist">Cronologia e vicini</a><a href="#h-room">Allestire l’aula</a>
-      <a href="#h-show">Mostrare e stampare</a><a href="#h-save">Backup</a><a href="#h-keys">Scorciatoie</a><a href="#h-faq">Domande</a>
+      <a href="#h-start">Per iniziare</a><a href="#h-add">Alunni</a><a href="#h-seat">Sistemare</a>
+      <a href="#h-rules">Regole del mescolamento</a><a href="#h-room">Aula</a>
+      <a href="#h-show">Mostrare, stampare, salvare</a><a href="#h-keys">Scorciatoie</a><a href="#h-faq">Domande</a>
     </nav>
     <div class="help-body" id="helpBody">
       <section id="h-start">
-        <h3>Iniziare in quattro passi</h3>
+        <h3>Per iniziare</h3>
         <ol>
-          <li><b>Scegli la classe</b> nell’elenco <b>Classe</b> in alto, oppure «+ Nuova classe».</li>
-          <li><b>Aggiungi gli alunni</b>: incolla l’elenco nella casella a sinistra, oppure importa un file dal registro elettronico o da un foglio di calcolo.</li>
-          <li><b>Scegli l’aula</b> nell’elenco <b>Aula</b>, oppure «+ Nuova aula», poi disponi i banchi, la cattedra o il bancone di laboratorio, le porte e le finestre nella scheda <b>Aula</b>.</li>
-          <li><b>Clicca su Mescola</b>: tutti vengono fatti sedere, rispettando le tue regole.</li>
+          <li><b>Classe</b> (in alto): scegli la classe, o «+ Nuova classe».</li>
+          <li><b>Alunni</b>: incolla l’elenco nella casella a sinistra, o usa <b>Importa un elenco</b> (Excel, CSV).</li>
+          <li><b>Aula</b>: scegli l’aula, o «+ Nuova aula», poi disponi i banchi nella scheda <b>Aula</b>.</li>
+          <li><b>Mescola</b>: tutti hanno un posto, secondo le tue regole.</li>
         </ol>
-        <p>Al primo avvio, l’app si apre con un esempio: la classe «3B Incantesimi» nell’«Aula Stregata», 27 alunni immaginari e un fantasma su 30 posti (banchi doppi a spina di pesce sui lati, tre banchi da tre al centro, bancone di laboratorio e cattedra, finestre a destra, ogni banco con il nome di una squadra: i Folletti, gli Gnomi, i Fantasmi…), con consegne di esempio: alunni davanti, vicino a una finestra o alla cattedra, chiacchieroni (lettera C) alternati e alcune regole «chi accanto a chi», tra cui Zoé accanto a un fantasma, più due piantine delle settimane passate nella cronologia, con «Cambiare vicini» spuntato. Usalo per fare prove, poi eliminalo con il cestino. Puoi rivederlo in qualsiasi momento con il pulsante <b>Vedi l’esempio</b>, in alto, senza toccare le tue classi.</p>
-      </section>
-      <section id="h-class">
-        <h3>Classi e aule</h3>
-        <ul>
-          <li><b>Classe</b>: l’elenco delle tue classi. «+ Nuova classe» ne crea una vuota nell’aula aperta. Scrivi il suo nome, poi premi Invio.</li>
-          <li><b>Aula</b>: l’elenco delle tue aule. Scegliendo un’aula, la classe aperta si sposta lì e gli alunni vengono rimessi a sedere in ordine. «+ Nuova aula» ne crea una e apre la scheda Aula per disporre i banchi.</li>
-          <li>La <b>matita</b> rinomina, il <b>cestino</b> elimina (clicca due volte per confermare).</li>
-          <li>Un’aula vale per tutte le classi che vi fanno lezione: se sposti un banco, si sposta per tutte queste classi. Ogni classe conserva i suoi alunni e i suoi posti.</li>
-          <li>La stessa classe può avere <b>regole diverse a seconda dell’aula</b> («chi accanto a chi» e posti preferiti). La prima volta che va in un’aula, riprende le regole dell’aula precedente; ciò che cambi dopo vale solo per quell’aula. Tornando nella vecchia aula, ritrovi le sue regole.</li>
-          <li>Un’aula ancora usata da un’altra classe non può essere eliminata.</li>
-        </ul>
+        <p><b>Vedi l’esempio</b> (in alto) apre una classe inventata per provare tutto senza toccare le tue classi. La <b>matita</b> rinomina una classe o un’aula, il <b>cestino</b> la elimina.</p>
       </section>
       <section id="h-add">
-        <h3>Aggiungere alunni</h3>
+        <h3>Alunni</h3>
         <ul>
-          <li><b>A mano</b>: un nome per riga, oppure separati da virgole, poi <b>Aggiungi all’elenco</b> (o Ctrl + Invio).</li>
-          <li><b>Da un foglio di calcolo o dal registro elettronico</b>: <b>Importa un elenco…</b> legge i file .csv, .xlsx e .ods. Puoi anche incollare nella casella righe copiate da Excel o da un altro programma.</li>
-          <li>Una finestra mostra le colonne trovate (cognome, nome): correggile se serve e controlla l’anteprima.</li>
-          <li>Scegli come mostrare i nomi: solo il nome (l’iniziale del cognome viene aggiunta quando due nomi sono uguali), nome e iniziale, nome e cognome, oppure COGNOME e nome.</li>
-          <li>L’elenco viene preso così com’è, nella classe aperta: un’eventuale colonna «Classe» viene ignorata. Un gruppo di alunni di più classi (opzione, gruppo di livello…) viene quindi importato per intero.</li>
-          <li>Gli alunni già presenti nell’elenco vengono saltati. Spunta «Sostituisci» per ricominciare da zero.</li>
-          <li>I vecchi file .xls non vengono letti: salvali in .xlsx o .csv.</li>
+          <li>Un nome per riga (o separati da virgole), poi <b>Aggiungi all’elenco</b>. <b>Importa un elenco</b> legge i file .csv, .xlsx e .ods: controlla le colonne e scegli come mostrare i nomi.</li>
+          <li>Fai doppio clic su un nome per rinominarlo. La casella davanti al nome segna un alunno come <b>assente</b>: non riceve un posto.</li>
+          <li><b>Sezioni</b> (in cima all’elenco): spunta solo le impostazioni che usi. Una sezione non spuntata è nascosta e ignorata quando mescoli, senza cancellare nulla.</li>
         </ul>
       </section>
       <section id="h-seat">
-        <h3>Far sedere gli alunni</h3>
+        <h3>Sistemare</h3>
         <ul>
-          <li>Clicca su un alunno (nell’elenco o sulla piantina), poi su un posto. Se il posto è occupato, i due alunni si scambiano. Funziona anche il trascinamento.</li>
-          <li>Per togliere il posto a un alunno: trascinalo nell’elenco a sinistra, oppure selezionalo e clicca su «Rimetti nell’elenco».</li>
-          <li><b>Mescola</b> fa sedere tutti a caso, rispettando posti preferiti, lucchetti, regole e alternanza. Usa tutta l’aula e non mette mai due posti vuoti (fantasmi) vicini, nemmeno in fondo; quando è possibile senza questo, lascia i posti liberi piuttosto verso il fondo. Le regole «chi accanto a chi» hanno la precedenza. Con <b>Cambiare vicini</b> spuntato, evita anche i vicini delle ultime piantine. <b>Ordine alfabetico</b> fa sedere in ordine di nome.</li>
-          <li><b>Svuota i posti</b> rimette tutti nell’elenco, tranne gli alunni con il lucchetto.</li>
-          <li><b>Cronologia</b>: le piantine già usate con la classe, per riprenderne una (vedi più sotto).</li>
-          <li><b>Annulla</b> (o <kbd>Ctrl</kbd> + <kbd>Z</kbd>) torna indietro in caso di errore, un’azione alla volta (fino a 40): posti, mescolamento, banchi, modello, porte e finestre, regole…</li>
-          <li><b>Vista alunni / Vista insegnante</b>: l’aula vista dal fondo, oppure capovolta, vista dalla lavagna.</li>
+          <li>Clicca su un alunno, poi su un posto (o trascinalo). Se il posto è occupato, i due si scambiano.</li>
+          <li><b>Mescola</b> sistema tutti a caso, rispettando le tue regole. <b>Ordine alfabetico</b> e <b>Svuota i posti</b> fanno quello che dicono.</li>
+          <li>La <b>freccia indietro</b> (o <kbd>Ctrl</kbd> + <kbd>Z</kbd>) annulla l’ultima azione.</li>
+          <li><b>Vista alunni / Vista insegnante</b>: l’aula vista dal fondo o dalla lavagna.</li>
+          <li><b>Cronologia</b>: le piantine già usate (stampate, esportate, mostrate a schermo intero o tenute un’ora). <b>Riprendi questa piantina</b> rimette gli alunni a quei posti.</li>
         </ul>
       </section>
       <section id="h-rules">
-        <h3>Posto preferito, lucchetto e regole</h3>
+        <h3>Regole del mescolamento</h3>
         <ul>
-          <li><b>Menu accanto al nome</b> (— / Davanti / In fondo / Finestra / Cattedra): quando mescoli, l’alunno viene messo nelle prime file, nelle ultime, vicino a una finestra o vicino alla cattedra (o al bancone di laboratorio). Una piccola icona lo ricorda sul suo posto. Finestra e Cattedra contano solo se l’aula ha una finestra, una cattedra o un bancone di laboratorio.</li>
-          <li><b>Rinominare un alunno</b>: fai doppio clic sul suo nome nell’elenco (oppure selezionalo e clicca su «Rinomina» nella barra di stato, o premi <kbd>F2</kbd>), scrivi il nuovo nome e premi Invio. Esc annulla. Il suo posto, le sue regole e la cronologia vengono conservati.</li>
-          <li><b>Casella</b> davanti al nome: l’alunno è <b>assente</b> per la lezione. Resta nella classe, ma il suo nome scompare dalla piantina (sullo schermo, a schermo intero, in stampa e in PDF) e il mescolamento non lo fa sedere. Togli la spunta quando torna.</li>
-          <li><b>Lucchetto</b> (alunni seduti): l’alunno mantiene il suo posto quando mescoli.</li>
-          <li><b>Mano</b> accanto al nome: l’alunno è mancino (una manina lo ricorda sul suo posto). Quando mescoli, i mancini vanno prima sui <b>posti per mancini</b> (vedi la scheda Aula); un destrorso ne occupa uno solo se non gli resta nessun altro posto. Il mescolamento evita anche di mettere un mancino subito a destra di un destrorso, perché i gomiti non si urtino mentre scrivono (sinistra e destra viste dal posto dell’alunno).</li>
-          <li><b>Chi accanto a chi</b>: scegli due alunni e il tipo di regola:
-            <ul>
-              <li><b>non accanto a</b>: due alunni sono vicini finché nessun alunno siede tra loro, di fianco, davanti, dietro o in diagonale. Un posto vuoto o un corridoio non li separa: serve un altro alunno tra loro (o più di 3 caselle di distanza);</li>
-              <li><b>non allo stesso banco / isola di</b>: a banchi o isole diversi;</li>
-              <li><b>accanto a</b>: seduti vicini, anche su un banco messo per lungo o ai due lati di un angolo (la fine di un lato della U e l’inizio del fondo); al massimo due vicini per alunno.</li>
-            </ul>
-          </li>
-          <li>Regole e posti preferiti <b>valgono per l’aula aperta</b>: la stessa classe può averne altri in un’altra aula (vedi «Classi e aule»).</li>
-          <li>Una regola non rispettata è segnalata in arancione nell’elenco. Se il mescolamento non riesce a rispettare tutto, aggiungi o distanzia i banchi, oppure allenta una regola.</li>
-        </ul>
-      </section>
-      <section id="h-ghost">
-        <h3>Fantasmi e criterio sì / no</h3>
-        <ul>
-          <li><b>Fantasmi</b>: ogni posto libero mostra un piccolo fantasma. Per imporre un posto vuoto accanto a un alunno (o lontano da lui), crea una regola «Chi accanto a chi» con <b>Fantasma (posto vuoto)</b> come secondo alunno: viene creato un fantasma per quella regola. Si mette a sedere e si blocca con il lucchetto come un alunno. Eliminando la regola, sparisce.</li>
-          <li><b>Bloccare un posto</b>: senza alunni selezionati, clicca su un posto libero della piantina. Un fantasma con lucchetto si siede lì e lo tiene vuoto a ogni mescolamento (sedia rotta, troppo vicino al termosifone…). Clicca di nuovo per sbloccarlo, oppure togli il suo lucchetto nell’elenco a sinistra. Un posto bloccato vale per l’aula.</li>
-          <li><b>Banco da solo</b>: il pulsante a forma di piccolo banco, accanto al nome di un alunno, gli dà un banco tutto per sé quando mescoli: nessun altro alunno al suo banco né subito accanto a lui su un banco che tocca il suo. La regola compare in «Chi accanto a chi», con un avviso se l’aula non permette di rispettarla (servono abbastanza banchi, o banchi doppi con un posto libero). Si combina con Davanti, In fondo, Finestra o Cattedra.</li>
-          <li>Anche tutti i posti liberi mostrano un fantasma, esattamente uguale: sulla piantina, a schermo intero o in stampa, gli alunni non possono sapere quali posti vuoti sono stati imposti. Tu li ritrovi nell’elenco a sinistra (compaiono solo i fantasmi imposti) e nel suggerimento del posto.</li>
-          <li>Esempio: «Leo accanto a Fantasma» tiene sempre un posto vuoto accanto a Leo, al suo banco, e nessun alunno subito accanto a lui: Leo resta da solo (dall’altro lato, se c’è, c’è solo un posto libero). Un fantasma imposto non conta nel numero di alunni, ma occupa un posto.</li>
-          <li><b>Criterio sì / no</b>: dagli un nome (Chiacchierone, Ragazza…), poi clicca sulla lettera accanto al nome di ogni alunno interessato. La lettera compare anche sul suo posto.</li>
-          <li>Spunta <b>alterna</b> perché il mescolamento metta vicini un «sì» e un «no» (un chiacchierone con uno tranquillo, una ragazza con un ragazzo), per quanto l’aula lo consente. Le regole «chi accanto a chi» hanno la precedenza.</li>
-          <li><b>Livelli</b> (da attivare in <b>Sezioni</b>): il piccolo menu accanto al nome dà all’alunno un livello da 1 a 4 (da L1 a L4; decidi tu cosa vuol dire 1 o 4; «–»: nessun livello). Nel riquadro <b>Livelli</b>, scegli «livelli vicini» (accanto, alunni dello stesso livello o a un livello di distanza), «livelli diversi» (tutoraggio) o «sostegno (2 livelli)»: per esempio L1 con L4, ogni L1 siede accanto a un L4 (e viceversa) mentre L2 e L3 restano tra loro. Poi clicca su Mescola; la barra di stato indica quanti alunni restano senza compagno. Le regole «chi accanto a chi» hanno la precedenza. Il livello appare in piccolo sul posto nella tua vista di lavoro, mai a schermo intero, in stampa o nel PDF.</li>
-          <li><b>Sezioni</b>: il pulsante in cima all’elenco degli alunni permette di spuntare solo le funzioni che usi (posto desiderato, mancini, banco da solo, chi accanto a chi, criterio, livelli, cambiare vicini). Una sezione non spuntata scompare dallo schermo e non conta quando mescoli, ma non si cancella niente: spuntala di nuovo e torna tutto. La scelta resta salvata su questo computer, per tutte le classi.</li>
-        </ul>
-      </section>
-      <section id="h-hist">
-        <h3>Cronologia delle piantine e cambiare vicini</h3>
-        <ul>
-          <li>PLASS conserva da solo, per ogni classe, le piantine <b>usate</b>: stampate, esportate in PDF, mostrate a schermo intero o rimaste in uso almeno un’ora prima di un nuovo mescolamento. I mescolamenti provati e poi scartati non vengono conservati. Al massimo 20 piantine per classe.</li>
-          <li>Pulsante <b>Cronologia</b>: la data e l’uso di ogni piantina. <b>Vedi</b> mostra la piantina, <b>Riprendi questa piantina</b> rimette gli alunni a quei posti (Annulla torna indietro), la croce la toglie dalla cronologia. <b>Conserva la piantina attuale</b> la aggiunge a mano.</li>
-          <li>Se nel frattempo l’aula è cambiata, gli alunni il cui banco non esiste più restano senza posto quando riprendi una piantina.</li>
-          <li><b>Cambiare vicini</b> (pannello a sinistra): quando mescoli, PLASS evita di rimettere vicini due alunni che lo erano già nell’ultima piantina (o nelle ultime 2 o 3, a scelta). Le regole «chi accanto a chi», i posti per mancini e «mai due posti vuoti vicini» hanno la precedenza; «accanto a» è sempre rispettata.</li>
-          <li>La barra di stato indica quante coppie di vicini erano già insieme nella piantina precedente.</li>
+          <li><b>Menu accanto al nome</b>: Davanti, In fondo, Finestra o Cattedra.</li>
+          <li><b>Lucchetto</b>: l’alunno mantiene il suo posto. <b>Mano</b>: mancino. <b>Banchetto</b>: banco da solo, senza vicini.</li>
+          <li><b>Chi accanto a chi</b>: «non accanto a», «non allo stesso banco» o «accanto a». Una regola non rispettata appare in arancione.</li>
+          <li><b>Fantasmi</b>: clicca su un posto libero per bloccarlo. Scegli «Fantasma» in una regola per imporre un posto vuoto accanto a un alunno.</li>
+          <li><b>Criterio</b> (es. Chiacchierone): clicca sulla lettera accanto agli alunni interessati; «alterna» mette un «sì» accanto a un «no».</li>
+          <li><b>Livelli</b> da 1 a 4: livelli vicini, diversi, o sostegno (es. ogni L1 accanto a un L4).</li>
+          <li><b>Cambiare vicini</b>: evita di rimettere insieme i vicini delle ultime piantine.</li>
+          <li>Regole e posti desiderati valgono per ogni aula separatamente.</li>
         </ul>
       </section>
       <section id="h-room">
-        <h3>Allestire l’aula (scheda Aula)</h3>
+        <h3>Aula</h3>
         <ul>
-          <li><b>Posiziona</b>: scegli un banco singolo, un banco doppio o un’isola da 4 (pulsanti), oppure un altro elemento nel menu <b>Altri elementi…</b> (banco da tre, banco da quattro, isola da 6, cattedra, bancone di laboratorio, armadio, porta, finestra, posto per mancini), poi clicca nell’aula. Il bancone di laboratorio è lungo 4 caselle; ruotalo per metterlo lungo una parete.</li>
-          <li><b>Posto per mancini</b> (menu Altri elementi): scegli questo strumento, poi clicca sui posti attrezzati per i mancini (sedia o ribaltina a sinistra); clicca di nuovo per togliere il segno. Una piccola ribaltina viola li segnala, anche a schermo intero e in stampa. Come i banchi, questi posti valgono per tutte le classi dell’aula.</li>
-          <li><b>Porte e finestre</b>: scegli Porta o Finestra nel menu Altri elementi, poi clicca direttamente sul bordo dell’aula, nel punto voluto: si posiziona sulla parete più vicina al clic (linea marrone per una porta, azzurra per una finestra). Trascinala lungo una parete o verso un’altra parete; «Più lunga / Più corta» ne regola la dimensione.</li>
-          <li><b>Spostare</b>: trascina un banco. Durante il trascinamento il banco resta fermo e una cornice tratteggiata mostra esattamente dove verrà posato; se è rossa, lo spazio è occupato e il banco non si muove. Puoi anche selezionarlo e usare le frecce della tastiera.</li>
-          <li><b>Elemento scelto</b>: ruotare, inclinare a passi di 15° (fino a 45°), raddrizzare, duplicare, rimuovere.</li>
-          <li><b>Modello</b> (menu a tendina): coppie, banchi da tre, banchi singoli, isole da 4, a spina di pesce, a ferro di cavallo, ad autobus, oppure svuota l’aula. Sostituisce i banchi dell’aula; gli alunni già seduti occupano i nuovi posti in ordine. In caso di errore, <b>Annulla</b>.</li>
-          <li><b>Nome del banco</b> (lavoro di gruppo): clicca su un banco dove siedono alunni (singolo, doppio, da tre, da quattro, isola da 4 o da 6), poi scrivi il suo nome nella casella <b>Nome del banco</b> (a destra del menu Modello) e conferma con Invio (al massimo 24 caratteri, per esempio «Squadra 1» o «Le Linci»). Il nome compare sull’angolo del banco. Lascia la casella vuota per togliere il nome; <b>Cancella i nomi</b> li toglie tutti. A differenza dei banchi stessi, i nomi <b>valgono per ogni classe</b>: due classi che condividono l’aula hanno ciascuna i propri nomi di squadra. Non influiscono sul mescolamento.</li>
-          <li><b>Dimensioni</b>: numero di colonne e di file.</li>
-          <li>Le piccole <b>sedie</b> mostrano dove siedono gli alunni; la loro linea scura è lo schienale.</li>
+          <li><b>Dimensioni</b> (in alto): numero di colonne e di file.</li>
+          <li><b>Posiziona</b>: scegli un banco (o un elemento in <b>Altri elementi</b>: cattedra, bancone, porta, finestra, posto per mancini…), poi clicca nell’aula. Trascina un banco per spostarlo.</li>
+          <li>Menu <b>Elemento scelto</b>: ruotare, inclinare, raddrizzare, duplicare, rimuovere, con le loro scorciatoie da tastiera.</li>
+          <li><b>Modello</b>: coppie, isole, a U, ad autobus… (sostituisce i banchi).</li>
+          <li><b>Nome del banco</b>: clicca su un banco, poi scrivi il nome di una squadra.</li>
+          <li>Un’aula vale per tutte le classi che vi fanno lezione.</li>
         </ul>
       </section>
       <section id="h-show">
-        <h3>Schermo intero e stampa</h3>
+        <h3>Mostrare, stampare, salvare</h3>
         <ul>
-          <li><b>Schermo intero</b>: solo la piantina, a tutto schermo, con i nomi il più grandi possibile, da proiettare. Posti preferiti, lucchetti, criterio e regole non compaiono; fantasmi, porte, finestre e nomi dei banchi sì.</li>
-          <li>In questa vista, <b>Mescola</b> (o il tasto M) crea una nuova disposizione davanti agli alunni, rispettando con discrezione tutte le regole, senza nessun messaggio.</li>
-          <li><b>Nascondi l’elenco</b> (o il tasto L): nasconde il pannello a sinistra (alunni, regole, fantasmi, criterio), i segni sui posti (lucchetto, lettera del criterio, mano dei mancini, Davanti / In fondo / Finestra / Cattedra) e la barra di stato. La piantina occupa tutta la larghezza: puoi mostrare lo schermo alla classe senza svelare le tue consegne, anche prima dello schermo intero. La scelta resta se ricarichi la pagina; <b>Mostra l’elenco</b> fa ricomparire tutto.</li>
-          <li>Menu <b>Backup, PDF, stampa</b> (in alto a destra sopra la piantina):
-            <ul>
-              <li><b>Esporta in PDF</b>: un file PDF pronto da inviare, stampare o caricare sulla piattaforma della scuola, una pagina A4 orizzontale con la classe, l’aula, la data e la piantina (in vista alunni o vista insegnante, come sullo schermo). Come lo schermo intero, non mostra lucchetti, criterio né posti preferiti; i nomi dei banchi sono inclusi. Il file viene salvato di solito nella cartella Download; se non compare, consenti il download nel browser oppure usa <b>Stampa</b> e poi «Salva come PDF».</li>
-              <li><b>Stampa</b>: una pagina orizzontale con la classe, l’aula e la piantina. I banchi occupano tutto il foglio per lasciare spazio per scrivere: ogni posto ha la stessa casella, resta poco spazio tra i banchi, le sedie non vengono stampate e ogni nome è scritto in piccolo in alto a sinistra del suo posto. I banchi inclinati o ruotati vengono raddrizzati.</li>
-              <li><b>Backup</b>: apre il pannello dei backup (vedi più sotto).</li>
-            </ul>
-          </li>
-          <li>Una piantina esportata, stampata o mostrata a schermo intero viene aggiunta alla cronologia della classe.</li>
-        </ul>
-      </section>
-      <section id="h-save">
-        <h3>Backup e cambio di computer</h3>
-        <ul>
-          <li>Tutto viene salvato automaticamente <b>nel browser di questo computer</b>. Un altro computer o un altro browser non vede le tue classi.</li>
-          <li>Menu <b>Backup, PDF, stampa → Backup</b>, poi <b>Salva il backup</b>: crea un file con tutte le tue classi, aule, regole e cronologie. Fallo dopo ogni modifica importante e prima di installare una nuova versione dell’app.</li>
-          <li>Se hai fatto modifiche e il tuo ultimo backup su file ha più di una settimana, un avviso te lo ricorda, con un pulsante <b>Salva ora</b>. <b>Più tardi</b> lo nasconde fino alla prossima modifica.</li>
-          <li>Sull’altro computer, apri l’app e poi <b>Backup → Apri un backup</b> (stesso menu). Una classe già presente viene aggiornata, senza doppioni.</li>
-          <li><b>Copia la piantina come testo</b> permette di incollarla in un foglio di calcolo o in un documento. Se alcuni banchi hanno un nome, l’elenco degli alunni di ogni banco con nome segue la piantina.</li>
+          <li><b>Schermo intero</b>: solo la piantina, a schermo intero, da proiettare (tasto <kbd>M</kbd> per mescolare). <b>Nascondi l’elenco</b> nasconde le tue impostazioni.</li>
+          <li>Menu <b>Backup, PDF, stampa</b>: <b>Esporta in PDF</b>, <b>Stampa</b> (con spazio per scrivere) o <b>Backup</b>.</li>
+          <li>Tutto resta <b>in questo browser</b>. Per cambiare computer: <b>Salva il backup</b> qui, poi <b>Apri un backup</b> sull’altro.</li>
         </ul>
       </section>
       <section id="h-keys">
         <h3>Scorciatoie da tastiera</h3>
         <table class="help-keys">
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Invio</kbd></td><td>Aggiungi gli alunni scritti nella casella</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Deseleziona, smetti di posizionare banchi, chiudi una finestra o lo schermo intero</td></tr>
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Annulla l’ultima azione (⌘ + Z su Mac)</td></tr>
-          <tr><td><kbd>L</kbd></td><td>Nascondi / mostra l’elenco degli alunni e le regole</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Annulla l’ultima azione</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Deseleziona, chiudi</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Nascondi / mostra l’elenco</td></tr>
           <tr><td><kbd>M</kbd></td><td>Mescola, a schermo intero</td></tr>
-          <tr><td>Frecce</td><td>Sposta il banco, la porta o la finestra scelti (scheda Aula)</td></tr>
+          <tr><td>Frecce</td><td>Sposta l’elemento scelto (scheda Aula)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Maiusc</kbd> + <kbd>R</kbd></td><td>Ruota a destra / a sinistra</td></tr>
-          <tr><td><kbd>T</kbd> / <kbd>Maiusc</kbd> + <kbd>T</kbd></td><td>Inclina di 15° a destra / a sinistra</td></tr>
+          <tr><td><kbd>T</kbd> / <kbd>Maiusc</kbd> + <kbd>T</kbd></td><td>Inclina a destra / a sinistra</td></tr>
+          <tr><td><kbd>0</kbd></td><td>Raddrizza</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Duplica</td></tr>
+          <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Porta o finestra più lunga / più corta</td></tr>
           <tr><td><kbd>Canc</kbd></td><td>Rimuovi l’elemento scelto</td></tr>
         </table>
       </section>
       <section id="h-faq">
-        <h3>Domande frequenti</h3>
+        <h3>Domande</h3>
         <dl>
-          <dt>Le mie classi sono sparite.</dt><dd>Probabilmente sei su un altro computer o un altro browser, oppure la cronologia del browser è stata cancellata. Apri il tuo ultimo backup.</dd>
-          <dt>«Mancano posti».</dt><dd>Ci sono più alunni che posti: aggiungi banchi nella scheda Aula.</dd>
-          <dt>Una regola resta «non rispettata».</dt><dd>L’aula non permette di rispettare tutto. Distanzia i banchi, aggiungine altri o togli una regola.</dd>
-          <dt>Dov’è finita la porta?</dt><dd>Ora si posiziona lungo una parete, come le finestre: scheda Aula, menu Altri elementi → Porta, poi clicca vicino alla parete. Le vecchie porte quadrate delle aule esistenti restano visibili; puoi rimuoverle.</dd>
-          <dt>Un alunno «Cattedra» non è vicino alla cattedra.</dt><dd>La scelta conta solo se l’aula ha una cattedra o un bancone di laboratorio. Si applica al prossimo Mescola; le regole «chi accanto a chi» hanno la precedenza.</dd>
-          <dt>Come rivedo la classe di esempio?</dt><dd>Pulsante <b>Vedi l’esempio</b>, in alto. L’esempio compare al posto delle tue classi e puoi provarlo liberamente: non viene salvato nulla. <b>Torna alle mie classi</b> (o ricaricare la pagina) ti riporta alle tue classi, intatte.</dd>
-          <dt>Gli alunni si ritrovano spesso con gli stessi vicini.</dt><dd>Spunta <b>Cambiare vicini</b> nel pannello a sinistra. Serve almeno una piantina nella cronologia: se ne aggiunge una appena stampi, esporti in PDF o mostri una piantina a schermo intero.</dd>
-          <dt>Il PDF non si scarica.</dt><dd>Guarda prima nella cartella Download: il file viene spesso salvato lì senza finestra di conferma. Se il browser blocca il download, consentilo (icona nella barra degli indirizzi), oppure usa <b>Stampa</b> con «Salva come PDF» come stampante.</dd>
-          <dt>Gli alunni notano che un compagno non si sposta mai.</dt><dd>È l’effetto del lucchetto: toglilo prima di mescolare davanti alla classe.</dd>
-          <dt>Come condivido l’app con un collega?</dt><dd>Mandagli il file HTML: si apre con un doppio clic, senza installazione né account. Nella versione online, il pulsante <b>Scarica l’app</b>, in alto, salva questo file.</dd>
+          <dt>Le mie classi sono sparite.</dt><dd>Un altro computer o un altro browser? Apri il tuo ultimo backup.</dd>
+          <dt>Una regola resta arancione.</dt><dd>L’aula non permette di rispettare tutto: aggiungi o distanzia dei banchi, o togli una regola.</dd>
+          <dt>Il PDF non si scarica.</dt><dd>Guarda nei Download, o usa Stampa e poi «Salva come PDF».</dd>
+          <dt>Condividere con un collega?</dt><dd><b>Scarica l’app</b> (in alto) fornisce un file che si apre con un doppio clic, senza account.</dd>
         </dl>
       </section>
     </div>
@@ -937,7 +879,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <h2 id="histTitle">Cronologia delle piantine</h2>
       <button class="btn" id="histClose" type="button">Chiudi (Esc)</button>
     </div>
-    <p class="hint">PLASS conserva da solo le piantine usate con questa classe: stampate, esportate in PDF, mostrate a schermo intero o rimaste in uso almeno un’ora prima di un nuovo mescolamento (al massimo 20 piantine per classe). «Riprendi questa piantina» rimette gli alunni a quei posti; Annulla torna indietro.</p>
+    <p class="hint">PLASS conserva da solo le piantine usate con questa classe: stampate, esportate in PDF, mostrate a schermo intero o rimaste in uso almeno un’ora prima di un nuovo mescolamento (al massimo 20 piantine per classe). «Riprendi questa piantina» rimette gli alunni a quei posti; la freccia indietro torna indietro.</p>
     <div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="histAdd" type="button">Conserva la piantina attuale nella cronologia</button></div>
     <ul class="hist-list" id="histList"></ul>
   </div>
@@ -2456,6 +2398,7 @@ function renderRoom(){
   $('modeLayout').setAttribute('aria-pressed',layout);
   $('seatTools').hidden=layout;
   $('layoutTools').hidden=!layout;
+  $('sizeTools').hidden=!layout;
   renderLayoutControls();
   if(ui.refocus){var el=g.querySelector('.tbl.tsel,.wall.wsel');if(el)el.focus({preventScroll:true});ui.refocus=false}
 }
@@ -2469,6 +2412,7 @@ function renderLayoutControls(){
   $('btnTDel').disabled=!(hasSel||hasW);
   $('btnWLong').hidden=$('btnWShort').hidden=!hasW;
   var st=tableById(p,ui.selT);$('btnTiltZ').disabled=!(st&&st.tilt);
+  var smOn=hasSel||hasW||!!KINDS[ui.tool];$('selMenu').classList.toggle('off',!smOn);$('selMenu').classList.toggle('on',hasSel||hasW);
   var ne=$('tnameEdit');
   ne.disabled=!(st&&hasSeats(st));
   if(document.activeElement!==ne)ne.value=ne.disabled?'':tname(p,st);
@@ -2728,6 +2672,8 @@ $('lvlMode').addEventListener('change',function(e){
   if(v)flash('Livelli attivi: clicca su Mescola per applicarlo.');
 });
 document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
+/* Menu « Élément choisi » : il reste ouvert pour enchaîner les actions ; un clic ailleurs le ferme. */
+document.addEventListener('click',function(e){var d=$('selMenu');if(d.open&&!d.contains(e.target)&&!e.target.closest('.tbl,.wall'))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
@@ -2822,7 +2768,7 @@ $('presetSelect').addEventListener('change',function(e){
   var lab=e.target.selectedOptions[0].textContent;
   applyPreset(v);
   $('presetSelect').value='';
-  flash('Modello «'+lab+'» applicato. Annulla (o Ctrl + Z) per tornare indietro.');
+  flash('Modello «'+lab+'» applicato. Freccia indietro (o Ctrl + Z) per tornare indietro.');
 });
 /* Nom de la table choisie (propre à la classe ouverte). La table visée est retenue à l'entrée dans la case. */
 function commitTname(){
@@ -2842,6 +2788,9 @@ $('tnameEdit').addEventListener('keydown',function(e){
 $('btnTnClear').addEventListener('click',function(){
   mutate(function(p){p.tnames={}});
   flash('Nomi dei banchi tolti per questa classe.');
+});
+$('sizeTools').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(b&&b.dataset.dim)resize(b.dataset.dim,+b.dataset.d);
 });
 $('layoutTools').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -3166,6 +3115,7 @@ document.addEventListener('keydown',function(e){
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;
     render();return;
@@ -3174,6 +3124,8 @@ document.addEventListener('keydown',function(e){
     var wm={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(wm){e.preventDefault();moveWall(V()?-wm[0]:wm[0],V()?-wm[1]:wm[1]);return}
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();resizeWall(1)}
+    else if(e.key==='-'||e.key==='_'){e.preventDefault();resizeWall(-1)}
     return;
   }
   if(ui.mode!=='layout'||!ui.selT)return;
@@ -3181,6 +3133,8 @@ document.addEventListener('keydown',function(e){
   if(mv){e.preventDefault();moveSelected(V()?-mv[0]:mv[0],V()?-mv[1]:mv[1]);return}
   if(e.key==='r'||e.key==='R'){e.preventDefault();ui.refocus=true;rotateSelected(e.shiftKey?-1:1);return}
   if(e.key==='t'||e.key==='T'){e.preventDefault();tiltSelected(e.shiftKey?-1:1);return}
+  if(e.key==='0'){e.preventDefault();tiltSelected(0);return}
+  if(e.key==='d'||e.key==='D'){e.preventDefault();dupSelected();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
 });
 
@@ -3824,7 +3778,7 @@ $('histDlg').addEventListener('click',function(e){
     var r=histSeats(p,h),when=fmtDate(h.date);
     mutate(function(q){q.seats=r.seats});
     closeHist();
-    flash('Piantina di '+when.toLowerCase()+' ripresa'+(r.miss?': '+r.miss+' alunn'+(r.miss>1?'i':'o')+' senza posto (l’aula è cambiata)':'')+'. Annulla per tornare indietro.');
+    flash('Piantina di '+when.toLowerCase()+' ripresa'+(r.miss?': '+r.miss+' alunn'+(r.miss>1?'i':'o')+' senza posto (l’aula è cambiata)':'')+'. Freccia indietro (o Ctrl + Z) per tornare indietro.');
   }else if(act==='del'){
     mutate(function(q){q.history=q.history.filter(function(x){return x.id!==hid})});
   }

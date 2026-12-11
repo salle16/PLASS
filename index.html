@@ -448,6 +448,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
+/* Bouton icône seule (retour en arrière) */
+.btn.icon-only{padding:7px 9px}
+/* Menu « Élément choisi » (onglet Salle) */
+.selmenu{position:relative}
+.selmenu>summary{list-style:none;cursor:pointer;font:600 .85rem var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
+.selmenu>summary::-webkit-details-marker{display:none}
+.selmenu>summary::after{content:" ▾";color:var(--muted)}
+.selmenu>summary:hover,.selmenu[open]>summary{border-color:var(--accent)}
+.selmenu.off>summary{color:var(--muted)}
+.selmenu.on>summary{background:var(--accent-soft);border-color:var(--accent)}
+.sel-menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:250px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.sel-menu .btn{border-color:transparent;justify-content:flex-start;width:100%;white-space:nowrap}
+.sel-menu .btn:hover:not(:disabled){border-color:var(--accent)}
+.sel-menu .btn[hidden]{display:none}
+.sel-menu .btn[data-kbd]::after{content:attr(data-kbd);margin-left:auto;padding-left:18px;font-weight:500;font-size:.75rem;color:var(--muted)}
 /* Menu Sauvegarde / PDF / impression */
 .file-menu{font:600 .85rem var(--font-body);padding:7px 10px;cursor:pointer}
 /* Historique des plans */
@@ -626,6 +641,18 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnClear" type="button" title="Les élèves avec un cadenas gardent leur place">Vider les places</button>
           <button class="btn" id="btnHist" type="button" title="Les plans déjà utilisés avec cette classe">Historique</button>
         </div>
+        <div class="group" id="sizeTools" hidden><span class="tools-label">Taille</span>
+          <span class="stepper"><span>Colonnes</span>
+            <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Retirer une colonne">−</button>
+            <output id="colsVal"></output>
+            <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Ajouter une colonne">+</button>
+          </span>
+          <span class="stepper"><span>Rangées</span>
+            <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Retirer une rangée">−</button>
+            <output id="rowsVal"></output>
+            <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Ajouter une rangée">+</button>
+          </span>
+        </div>
         <div class="tools end">
           <button class="btn" id="btnSide" type="button" aria-pressed="false" aria-controls="side" title="Cacher la liste des élèves, les règles et les repères du plan, pour montrer l’écran à la classe (touche L)">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16" stroke="currentColor" stroke-width="2"/></svg>
@@ -633,9 +660,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnPresent" type="button" title="Le plan seul, en plein écran, pour le projeter">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Afficher en grand</button>
-          <button class="btn" id="btnUndo" type="button" title="Revenir en arrière, une action à la fois (Ctrl + Z)">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Annuler l’action</button>
+          <button class="btn icon-only" id="btnUndo" type="button" title="Revenir en arrière, une action à la fois (Ctrl + Z)" aria-label="Annuler l’action">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <label class="sr" for="fileMenu">Sauvegarde, export en PDF ou impression</label>
           <select id="fileMenu" class="file-menu" title="Sauvegarder les classes, exporter le plan en PDF ou l’imprimer">
             <option value="">Sauvegarde, PDF, impression…</option>
@@ -646,27 +672,27 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         </div>
         <div class="tools" id="layoutTools" hidden>
           <div class="group"><span class="tools-label">Poser</span><span class="palette" id="palette"></span></div>
-          <div class="group"><span class="tools-label">Élément choisi</span>
-            <button class="btn" id="btnRotL" type="button" title="Pivoter à gauche (Maj + R)">
+          <details class="selmenu" id="selMenu"><summary title="Pivoter, incliner, dupliquer ou retirer la table ou l’élément choisi dans la salle">Élément choisi</summary><div class="sel-menu" id="selMenuList">
+            <button class="btn" data-kbd="Maj + R" id="btnRotL" type="button" title="Pivoter à gauche (Maj + R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
               Pivoter à gauche</button>
-            <button class="btn" id="btnRotR" type="button" title="Pivoter à droite (R)">
+            <button class="btn" data-kbd="R" id="btnRotR" type="button" title="Pivoter à droite (R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Pivoter à droite</button>
-            <button class="btn" id="btnTiltL" type="button" title="Incliner de 15° vers la gauche (Maj + T)">
+            <button class="btn" data-kbd="Maj + T" id="btnTiltL" type="button" title="Incliner de 15° vers la gauche (Maj + T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Incliner ↺</button>
-            <button class="btn" id="btnTiltR" type="button" title="Incliner de 15° vers la droite (T)">
+            <button class="btn" data-kbd="T" id="btnTiltR" type="button" title="Incliner de 15° vers la droite (T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
               Incliner ↻</button>
-            <button class="btn" id="btnTiltZ" type="button" title="Remettre la table droite">Redresser</button>
-            <button class="btn" id="btnTDup" type="button">Dupliquer</button>
-            <button class="btn" id="btnWLong" type="button" hidden>Plus longue</button>
-            <button class="btn" id="btnWShort" type="button" hidden>Plus courte</button>
-            <button class="btn" id="btnTDel" type="button" title="Supprimer (touche Suppr)">Retirer</button>
-          </div>
+            <button class="btn" data-kbd="0" id="btnTiltZ" type="button" title="Remettre la table droite">Redresser</button>
+            <button class="btn" data-kbd="D" id="btnTDup" type="button">Dupliquer</button>
+            <button class="btn" data-kbd="+" id="btnWLong" type="button" hidden>Plus longue</button>
+            <button class="btn" data-kbd="−" id="btnWShort" type="button" hidden>Plus courte</button>
+            <button class="btn" data-kbd="Suppr" id="btnTDel" type="button" title="Supprimer (touche Suppr)">Retirer</button>
+          </div></details>
           <div class="group"><label class="tools-label" for="presetSelect">Modèle</label>
-            <select id="presetSelect" title="Remplace les tables de la salle par un modèle (Annuler l’action pour revenir en arrière)">
+            <select id="presetSelect" title="Remplace les tables de la salle par un modèle (flèche de retour ou Ctrl + Z pour revenir en arrière)">
               <option value="">Choisir un modèle…</option>
               <option value="pairs">Binômes</option>
               <option value="trios">Tables à trois</option>
@@ -680,18 +706,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <span class="tname-tools group"><label class="tools-label" for="tnameEdit">Nom de la table</label>
             <input type="text" id="tnameEdit" maxlength="24" placeholder="ex. Équipe 1" autocomplete="off" title="Pour le travail en groupe : cliquez sur une table, puis tapez son nom (Entrée pour valider). Laissez vide pour retirer le nom. Les noms sont propres à la classe ouverte.">
             <button class="btn" id="btnTnClear" type="button" title="Retire les noms de toutes les tables, pour cette classe seulement">Effacer les noms</button></span>
-          </div>
-          <div class="group"><span class="tools-label">Taille</span>
-            <span class="stepper"><span>Colonnes</span>
-              <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Retirer une colonne">−</button>
-              <output id="colsVal"></output>
-              <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Ajouter une colonne">+</button>
-            </span>
-            <span class="stepper"><span>Rangées</span>
-              <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Retirer une rangée">−</button>
-              <output id="rowsVal"></output>
-              <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Ajouter une rangée">+</button>
-            </span>
           </div>
         </div>
       </div>
@@ -765,166 +779,94 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <button class="btn" id="helpClose" type="button">Fermer (Échap)</button>
     </div>
     <nav class="help-nav" aria-label="Sommaire">
-      <a href="#h-start">Démarrer</a><a href="#h-class">Classes et salles</a><a href="#h-add">Ajouter les élèves</a>
-      <a href="#h-seat">Placer</a><a href="#h-rules">Places, cadenas, règles</a><a href="#h-ghost">Fantômes et critère</a><a href="#h-hist">Historique et voisins</a><a href="#h-room">Disposer la salle</a>
-      <a href="#h-show">Afficher et imprimer</a><a href="#h-save">Sauvegarder</a><a href="#h-keys">Raccourcis</a><a href="#h-faq">Questions</a>
+      <a href="#h-start">Démarrer</a><a href="#h-add">Élèves</a><a href="#h-seat">Placer</a>
+      <a href="#h-rules">Règles du mélange</a><a href="#h-room">Salle</a>
+      <a href="#h-show">Afficher, imprimer, sauvegarder</a><a href="#h-keys">Raccourcis</a><a href="#h-faq">Questions</a>
     </nav>
     <div class="help-body" id="helpBody">
       <section id="h-start">
-        <h3>Démarrer en quatre étapes</h3>
+        <h3>Démarrer</h3>
         <ol>
-          <li><b>Choisissez la classe</b> dans la liste <b>Classe</b> en haut, ou « + Nouvelle classe ».</li>
-          <li><b>Ajoutez les élèves</b> : collez la liste dans la case de gauche, ou importez un fichier Pronote ou un tableur.</li>
-          <li><b>Choisissez la salle</b> dans la liste <b>Salle</b>, ou « + Nouvelle salle », puis disposez les tables, le bureau ou la paillasse, les portes et les fenêtres dans l’onglet <b>Salle</b>.</li>
-          <li><b>Cliquez sur Mélanger</b> : tout le monde est placé, en respectant vos règles.</li>
+          <li><b>Classe</b> (en haut) : choisissez la classe, ou « + Nouvelle classe ».</li>
+          <li><b>Élèves</b> : collez la liste dans la case de gauche, ou <b>Importer une liste</b> (Pronote, tableur).</li>
+          <li><b>Salle</b> : choisissez la salle, ou « + Nouvelle salle », puis disposez les tables dans l’onglet <b>Salle</b>.</li>
+          <li><b>Mélanger</b> : tout le monde est placé, selon vos règles.</li>
         </ol>
-        <p>Au premier lancement, l’application s’ouvre avec un exemple : la classe « 4e Sortilèges » en « Salle Hantée », 27 élèves fictifs et un fantôme sur 30 places (tables à deux en épi sur les côtés, trois tables à trois au centre, paillasse et bureau du prof, fenêtres à droite, chaque table nommée comme une équipe : les Farfadets, les Lutins, les Fantômes…), avec des consignes d’exemple : des élèves devant, près d’une fenêtre ou du bureau, des bavards (lettre B) en alternance, et quelques règles « qui à côté de qui », dont Zoé à côté d’un fantôme, et deux plans des semaines passées dans l’historique, avec « Changer de voisins » coché. Servez-vous-en pour essayer, puis supprimez-la avec la corbeille. Vous pourrez la revoir à tout moment avec le bouton <b>Voir l’exemple</b>, en haut, sans toucher à vos classes.</p>
-      </section>
-      <section id="h-class">
-        <h3>Classes et salles</h3>
-        <ul>
-          <li><b>Classe</b> : la liste de vos classes. « + Nouvelle classe » en crée une, vide, dans la salle ouverte. Tapez son nom puis Entrée.</li>
-          <li><b>Salle</b> : la liste de vos salles. Choisir une salle y installe la classe ouverte, et les élèves sont replacés dans l’ordre. « + Nouvelle salle » en crée une et ouvre l’onglet Salle pour disposer les tables.</li>
-          <li>Le <b>crayon</b> renomme, la <b>corbeille</b> supprime (cliquez deux fois pour confirmer).</li>
-          <li>Une salle sert à toutes les classes qui y ont cours : si vous déplacez une table, elle bouge pour toutes ces classes. Chaque classe garde ses élèves et ses places.</li>
-          <li>Une même classe peut avoir des <b>règles différentes selon la salle</b> (« qui à côté de qui » et places souhaitées). La première fois qu’elle va dans une salle, elle y reprend les règles de la salle précédente ; ce que vous changez ensuite ne vaut que pour cette salle. En revenant dans l’ancienne salle, vous retrouvez ses règles.</li>
-          <li>Une salle encore utilisée par une autre classe ne peut pas être supprimée.</li>
-        </ul>
+        <p><b>Voir l’exemple</b> (en haut) ouvre une classe fictive pour tout essayer, sans toucher à vos classes. Le <b>crayon</b> renomme une classe ou une salle, la <b>corbeille</b> la supprime.</p>
       </section>
       <section id="h-add">
-        <h3>Ajouter les élèves</h3>
+        <h3>Élèves</h3>
         <ul>
-          <li><b>À la main</b> : un nom par ligne, ou séparés par des virgules, puis <b>Ajouter à la liste</b> (ou Ctrl + Entrée).</li>
-          <li><b>Depuis Pronote ou un tableur</b> : <b>Importer une liste…</b> lit les fichiers .csv, .xlsx et .ods. Vous pouvez aussi coller des lignes copiées depuis Pronote ou Excel dans la case.</li>
-          <li>Une fenêtre montre les colonnes trouvées (nom, prénom) : corrigez-les si besoin et vérifiez l’aperçu.</li>
-          <li>Choisissez l’affichage des noms : prénom seul (l’initiale du nom est ajoutée quand deux prénoms sont identiques), prénom et initiale, prénom et nom, ou NOM et prénom.</li>
-          <li>La liste est prise telle quelle, dans la classe ouverte : une colonne « Classe » éventuelle est ignorée. Un groupe d’élèves issus de plusieurs classes (option, demi-groupe…) est donc importé en entier.</li>
-          <li>Les élèves déjà dans la liste sont ignorés. Cochez « Remplacer » pour repartir de zéro.</li>
-          <li>Les anciens fichiers .xls ne sont pas lus : enregistrez-les en .xlsx ou en .csv.</li>
+          <li>Un nom par ligne (ou séparés par des virgules), puis <b>Ajouter à la liste</b>. <b>Importer une liste</b> lit les fichiers .csv, .xlsx et .ods : vérifiez les colonnes et choisissez l’affichage des noms.</li>
+          <li>Double-cliquez sur un nom pour le renommer. La case devant le nom marque un élève <b>absent</b> : il n’est pas placé.</li>
+          <li><b>Rubriques</b> (en haut de la liste) : cochez seulement les réglages qui vous servent. Une rubrique décochée est cachée et ignorée au mélange, sans rien effacer.</li>
         </ul>
       </section>
       <section id="h-seat">
-        <h3>Placer les élèves</h3>
+        <h3>Placer</h3>
         <ul>
-          <li>Cliquez sur un élève (dans la liste ou sur le plan), puis sur une place. Si la place est prise, les deux élèves échangent. Le glisser-déposer fonctionne aussi.</li>
-          <li>Pour remettre un élève sans place : glissez-le vers la liste de gauche, ou sélectionnez-le puis « Remettre dans la liste ».</li>
-          <li><b>Mélanger</b> place tout le monde au hasard, en respectant places souhaitées, cadenas, règles et alternance. Il utilise toute la salle et ne met jamais deux places vides (fantômes) côte à côte, même au fond ; quand c’est possible sans cela, il laisse les places libres plutôt vers le fond. Les règles « qui à côté de qui » passent en premier. Avec <b>Changer de voisins</b> coché, il évite aussi les voisins des derniers plans. <b>Ordre alphabétique</b> place par ordre des prénoms.</li>
-          <li><b>Vider les places</b> remet tout le monde dans la liste, sauf les élèves avec un cadenas.</li>
-          <li><b>Historique</b> : les plans déjà utilisés avec la classe, pour en reprendre un (voir plus bas).</li>
-          <li><b>Annuler l’action</b> (ou <kbd>Ctrl</kbd> + <kbd>Z</kbd>) revient en arrière en cas de fausse manœuvre, une action à la fois (jusqu’à 40) : placement, mélange, tables, modèle, portes et fenêtres, règles…</li>
-          <li><b>Vue élève / Vue prof</b> : la salle vue depuis le fond, ou retournée, vue depuis le tableau.</li>
+          <li>Cliquez sur un élève puis sur une place (ou glissez-le). Si la place est prise, les deux échangent.</li>
+          <li><b>Mélanger</b> place tout le monde au hasard en respectant vos règles. <b>Ordre alphabétique</b> et <b>Vider les places</b> font ce qu’ils disent.</li>
+          <li>La <b>flèche de retour</b> (ou <kbd>Ctrl</kbd> + <kbd>Z</kbd>) annule la dernière action.</li>
+          <li><b>Vue élève / Vue prof</b> : la salle vue du fond ou du tableau.</li>
+          <li><b>Historique</b> : les plans déjà utilisés (imprimés, exportés, affichés en grand ou gardés une heure). <b>Reprendre ce plan</b> remet les élèves à ces places.</li>
         </ul>
       </section>
       <section id="h-rules">
-        <h3>Place souhaitée, cadenas et règles</h3>
+        <h3>Règles du mélange</h3>
         <ul>
-          <li><b>Menu à côté du nom</b> (— / Devant / Fond / Fenêtre / Bureau) : lors d’un mélange, l’élève est placé dans les premières rangées, dans les derniers rangs, près d’une fenêtre ou près du bureau (ou de la paillasse) du prof. Une petite icône le rappelle sur sa place. Fenêtre et Bureau ne comptent que si la salle a une fenêtre, un bureau ou une paillasse du prof.</li>
-          <li><b>Renommer un élève</b> : double-cliquez sur son nom dans la liste (ou sélectionnez-le puis « Renommer » dans la barre d’état, ou touche <kbd>F2</kbd>), tapez le nouveau nom puis Entrée. Échap annule. Sa place, ses règles et l’historique sont gardés.</li>
-          <li><b>Case à cocher</b> devant le nom : l’élève est <b>absent</b> pour la séance. Il reste dans la classe, mais son nom disparaît du plan (à l’écran, en grand, à l’impression et en PDF) et le mélange ne le place pas. Décochez la case à son retour.</li>
-          <li><b>Cadenas</b> (élèves placés) : l’élève garde sa place lors d’un mélange.</li>
-          <li><b>Main</b> à côté du nom : l’élève est gaucher (une petite main le rappelle sur sa place). Au mélange, les gauchers vont d’abord sur les <b>places pour gauchers</b> (voir l’onglet Salle) ; un droitier n’en prend une que s’il ne reste plus d’autre place pour lui. Le mélange évite aussi de mettre un gaucher juste à droite d’un droitier, pour que leurs coudes ne se gênent pas en écrivant (gauche et droite vues depuis la place de l’élève).</li>
-          <li><b>Qui à côté de qui</b> : choisissez deux élèves et le type de règle :
-            <ul>
-              <li><b>pas à côté de</b> : deux élèves sont voisins dès qu’aucun élève n’est assis entre eux, côte à côte, devant, derrière ou en diagonale. Une place vide ou une allée ne les sépare pas : il faut un autre élève entre eux (ou plus de 3 cases d’écart) ;</li>
-              <li><b>pas à la même table / îlot que</b> : à des tables ou îlots différents ;</li>
-              <li><b>à côté de</b> : assis côte à côte, y compris sur une table posée en long ou de part et d’autre d’un angle (le bout d’un côté du U et le début du fond) ; deux voisins au plus par élève.</li>
-            </ul>
-          </li>
-          <li>Règles et places souhaitées sont <b>propres à la salle ouverte</b> : la même classe peut en avoir d’autres dans une autre salle (voir « Classes et salles »).</li>
-          <li>Une règle non respectée est signalée en orange dans la liste. Si le mélange n’arrive pas à tout respecter, ajoutez ou espacez des tables, ou assouplissez une règle.</li>
-        </ul>
-      </section>
-      <section id="h-ghost">
-        <h3>Fantômes et critère oui / non</h3>
-        <ul>
-          <li><b>Fantômes</b> : toute place libre montre un petit fantôme. Pour imposer une place vide à côté d’un élève (ou loin de lui), créez une règle « Qui à côté de qui » avec <b>Fantôme (place vide)</b> comme second élève : un fantôme est créé pour cette règle. Il se place et se fixe avec le cadenas comme un élève. Supprimer la règle le retire.</li>
-          <li><b>Bloquer une place</b> : sans élève sélectionné, cliquez sur une place libre du plan. Un fantôme avec un cadenas s’y installe et la garde vide à chaque mélange (place cassée, trop près du radiateur…). Recliquez dessus pour la débloquer, ou retirez son cadenas dans la liste à gauche. Une place bloquée est propre à la salle.</li>
-          <li><b>Table seule</b> : le bouton en forme de petit bureau, à côté du nom d’un élève, lui donne une table pour lui seul au mélange : aucun autre élève sur sa table, ni juste à côté de lui sur une table qui touche la sienne. La règle apparaît dans « Qui à côté de qui », avec un avertissement si la salle ne permet pas de la respecter (il faut assez de tables, ou des tables à deux avec une place libre). Elle se combine avec Devant, Fond, Fenêtre ou Bureau.</li>
-          <li>Toutes les places libres montrent aussi un fantôme, exactement le même : sur le plan, en grand ou imprimé, les élèves ne peuvent pas savoir quelles places vides ont été imposées. Vous, vous les retrouvez dans la liste à gauche (seuls les fantômes imposés y figurent) et dans l’infobulle de la place.</li>
-          <li>Exemple : « Léo à côté de Fantôme » garde toujours une place vide à côté de Léo, sur sa table, et aucun élève juste à côté de lui : Léo se retrouve seul (de l’autre côté, s’il y en a un, il n’y a qu’une place libre). Un fantôme imposé ne compte pas dans le nombre d’élèves, mais il occupe une place.</li>
-          <li><b>Critère oui / non</b> : donnez-lui un nom (Bavard, Fille…), puis cliquez sur la lettre à côté du nom de chaque élève concerné. La lettre apparaît aussi sur sa place.</li>
-          <li>Cochez <b>alterner</b> pour que le mélange asseye côte à côte un « oui » et un « non » (un bavard avec un calme, une fille avec un garçon), autant que la salle le permet. Les règles « qui à côté de qui » passent avant.</li>
-          <li><b>Niveaux</b> (à activer dans <b>Rubriques</b>) : le petit menu à côté du nom donne à l’élève un niveau de 1 à 4 (vous décidez ce que veut dire 1 ou 4 ; « – » : pas de niveau). Dans l’encadré <b>Niveaux</b>, choisissez « niveaux proches » (côte à côte, des élèves de même niveau ou à un niveau d’écart) ou « niveaux différents » (tutorat), ou « soutien (2 niveaux) » : par exemple N1 avec N4, chaque élève N1 est assis à côté d’un N4 (et inversement), tandis que les N2 et N3 restent entre eux. Cliquez ensuite sur Mélanger ; la barre d’état indique combien d’élèves restent sans partenaire (s’il n’y a pas autant de N1 que de N4, certains en auront deux ou aucun). Les règles « qui à côté de qui » passent avant. Le niveau apparaît en petit (N1 à N4) sur la place dans votre vue de travail, jamais en affichage en grand, à l’impression ni en PDF.</li>
-          <li><b>Rubriques</b> : le bouton en haut de la liste des élèves permet de cocher seulement les rubriques qui vous servent (place souhaitée, gauchers, table seule, qui à côté de qui, critère, niveaux, changer de voisins). Une rubrique décochée disparaît de l’écran et ne compte plus au mélange, mais rien n’est effacé : recochez-la et tout revient. Ce choix est gardé par l’ordinateur, pour toutes les classes.</li>
-        </ul>
-      </section>
-      <section id="h-hist">
-        <h3>Historique des plans et changer de voisins</h3>
-        <ul>
-          <li>PLASS garde tout seul, pour chaque classe, les plans <b>utilisés</b> : imprimés, exportés en PDF, affichés en grand, ou restés en place au moins une heure avant un nouveau mélange. Les mélanges essayés puis abandonnés ne sont pas gardés. 20 plans au plus par classe.</li>
-          <li>Bouton <b>Historique</b> : la date et l’usage de chaque plan. <b>Voir</b> montre le plan, <b>Reprendre ce plan</b> remet les élèves à ces places (Annuler l’action revient en arrière), la croix le retire de l’historique. <b>Garder le plan actuel</b> l’ajoute à la main.</li>
-          <li>Si la salle a changé depuis, les élèves dont la table n’existe plus restent sans place quand vous reprenez un plan.</li>
-          <li><b>Changer de voisins</b> (panneau de gauche) : au mélange, PLASS évite de rasseoir côte à côte deux élèves déjà voisins au dernier plan (ou aux 2 ou 3 derniers, au choix). Les règles « qui à côté de qui », les places pour gauchers et « jamais deux places vides côte à côte » passent avant ; « à côté de » est toujours respectée.</li>
-          <li>La barre d’état indique combien de paires de voisins étaient déjà ensemble au plan précédent.</li>
+          <li><b>Menu à côté du nom</b> : Devant, Fond, Fenêtre ou Bureau.</li>
+          <li><b>Cadenas</b> : l’élève garde sa place. <b>Main</b> : gaucher. <b>Petit bureau</b> : table seule, sans voisin.</li>
+          <li><b>Qui à côté de qui</b> : « pas à côté de », « pas à la même table » ou « à côté de ». Une règle non respectée s’affiche en orange.</li>
+          <li><b>Fantômes</b> : cliquez sur une place libre pour la bloquer. Choisissez « Fantôme » dans une règle pour imposer une place vide à côté d’un élève.</li>
+          <li><b>Critère</b> (ex. Bavard) : cliquez sur la lettre à côté des élèves concernés ; « alterner » assoit un « oui » à côté d’un « non ».</li>
+          <li><b>Niveaux</b> 1 à 4 : niveaux proches, différents, ou soutien (ex. chaque N1 à côté d’un N4).</li>
+          <li><b>Changer de voisins</b> : évite de rasseoir ensemble les voisins des derniers plans.</li>
+          <li>Règles et places souhaitées sont propres à chaque salle.</li>
         </ul>
       </section>
       <section id="h-room">
-        <h3>Disposer la salle (onglet Salle)</h3>
+        <h3>Salle</h3>
         <ul>
-          <li><b>Poser</b> : choisissez une table seule, à deux ou un îlot de 4 (boutons), ou un autre élément dans le menu <b>Autres éléments…</b> (table à trois, table à quatre, îlot de 6, bureau du prof, paillasse du prof, meuble, porte, fenêtre, place gaucher), puis cliquez dans la salle. La paillasse fait 4 cases de long ; pivotez-la pour la mettre le long d’un mur.</li>
-          <li><b>Place gaucher</b> (menu Autres éléments) : choisissez cet outil puis cliquez sur les places équipées pour les gauchers (chaise ou tablette à gauche) ; recliquez pour enlever la marque. Une petite tablette violette les signale, aussi en affichage en grand et à l’impression. Comme les tables, ces places valent pour toutes les classes de la salle.</li>
-          <li><b>Portes et fenêtres</b> : choisissez Porte ou Fenêtre dans le menu Autres éléments, puis cliquez directement sur le bord de la salle, à l’endroit voulu : elle se pose sur le mur le plus proche du clic (trait marron pour une porte, bleu clair pour une fenêtre). Glissez-la le long d’un mur ou vers un autre mur ; « Plus longue / Plus courte » règle sa taille.</li>
-          <li><b>Déplacer</b> : glissez une table. Pendant le glissement, la table reste en place et un cadre en pointillés montre exactement où elle sera posée ; s’il est rouge, la place est prise et la table ne bouge pas. Vous pouvez aussi la sélectionner et utiliser les flèches du clavier.</li>
-          <li><b>Élément choisi</b> : pivoter, incliner par pas de 15° (jusqu’à 45°), redresser, dupliquer, retirer.</li>
-          <li><b>Modèle</b> (menu déroulant) : binômes, tables à trois, tables seules, îlots de 4, en épi, en U, en autobus, ou vider la salle. Il remplace les tables de la salle ; les élèves déjà placés reprennent les nouvelles places dans l’ordre. En cas d’erreur, <b>Annuler l’action</b>.</li>
-          <li><b>Nom de la table</b> (travail en groupe) : cliquez sur une table où s’assoient des élèves (seule, à deux, à trois, à quatre, îlot de 4 ou de 6), puis tapez son nom dans la case <b>Nom de la table</b> (à droite du menu Modèle) et validez avec Entrée (24 caractères au plus, par exemple « Équipe 1 » ou « Les Lynx »). Le nom s’affiche sur le coin de la table. Laissez la case vide pour retirer le nom ; <b>Effacer les noms</b> les retire tous. Contrairement aux tables elles-mêmes, les noms sont <b>propres à chaque classe</b> : deux classes qui partagent la salle ont chacune leurs noms d’équipes. Ils ne comptent pas dans le mélange.</li>
-          <li><b>Taille</b> : nombre de colonnes et de rangées.</li>
-          <li>Les petites <b>chaises</b> montrent où s’assoient les élèves ; leur trait foncé est le dossier.</li>
+          <li><b>Taille</b> (en haut) : nombre de colonnes et de rangées.</li>
+          <li><b>Poser</b> : choisissez une table (ou un élément dans <b>Autres éléments</b> : bureau, paillasse, porte, fenêtre, place gaucher…), puis cliquez dans la salle. Glissez une table pour la déplacer.</li>
+          <li>Menu <b>Élément choisi</b> : pivoter, incliner, redresser, dupliquer, retirer, avec leurs raccourcis clavier.</li>
+          <li><b>Modèle</b> : binômes, îlots, en U, en autobus… (remplace les tables).</li>
+          <li><b>Nom de la table</b> : cliquez sur une table puis tapez un nom d’équipe.</li>
+          <li>Une salle sert à toutes les classes qui y ont cours.</li>
         </ul>
       </section>
       <section id="h-show">
-        <h3>Afficher en grand et imprimer</h3>
+        <h3>Afficher, imprimer, sauvegarder</h3>
         <ul>
-          <li><b>Afficher en grand</b> : le plan seul, en plein écran, avec des prénoms aussi grands que possible, pour le projeter. Places souhaitées, cadenas, critère et règles n’y apparaissent pas ; fantômes, portes, fenêtres et noms des tables, oui.</li>
-          <li>Dans cet affichage, <b>Mélanger</b> (ou la touche M) fait un nouveau placement devant les élèves, en respectant discrètement toutes les règles, sans aucun message.</li>
-          <li><b>Masquer la liste</b> (ou la touche L) : cache le panneau de gauche (élèves, règles, fantômes, critère), les repères sur les places (cadenas, lettre du critère, main des gauchers, Devant / Fond / Fenêtre / Bureau) et la barre d’état. Le plan prend toute la largeur : vous pouvez montrer votre écran à la classe sans dévoiler vos consignes, même avant l’affichage en grand. Le choix est gardé si vous rechargez la page ; <b>Afficher la liste</b> fait tout réapparaître.</li>
-          <li>Menu <b>Sauvegarde, PDF, impression</b> (en haut à droite du plan) :
-            <ul>
-              <li><b>Export en PDF</b> : un fichier PDF prêt à envoyer, à imprimer ou à déposer dans l’ENT, une page A4 en paysage avec la classe, la salle, la date et le plan (en vue élève ou en vue prof, comme à l’écran). Comme l’affichage en grand, il ne montre ni cadenas, ni critère, ni places souhaitées ; les noms des tables y figurent. Le fichier s’enregistre en général dans le dossier Téléchargements ; s’il n’apparaît pas, autorisez le téléchargement dans le navigateur ou passez par <b>Impression</b> puis « Enregistrer en PDF ».</li>
-              <li><b>Impression</b> : une page en paysage avec la classe, la salle et le plan. Les tables y prennent toute la feuille pour laisser de la place pour écrire : toutes les places ont la même case, il reste peu d’espace entre les tables, les chaises ne sont pas imprimées et chaque prénom est écrit en petit en haut à gauche de sa place. Les tables en épi ou tournées y sont redressées.</li>
-              <li><b>Sauvegarde</b> : ouvre le panneau de sauvegarde (voir plus bas).</li>
-            </ul>
-          </li>
-          <li>Un plan exporté, imprimé ou affiché en grand est ajouté à l’historique de la classe.</li>
-        </ul>
-      </section>
-      <section id="h-save">
-        <h3>Sauvegarder et changer d’ordinateur</h3>
-        <ul>
-          <li>Tout est enregistré automatiquement <b>dans le navigateur de cet ordinateur</b>. Un autre ordinateur ou un autre navigateur ne voit pas vos classes.</li>
-          <li>Menu <b>Sauvegarde, PDF, impression → Sauvegarde</b>, puis <b>Enregistrer la sauvegarde</b> : crée un fichier avec toutes vos classes, salles, règles et historiques. Faites-le après chaque modification importante, et avant d’installer une nouvelle version de l’application.</li>
-          <li>Si vous avez fait des changements et que votre dernière sauvegarde en fichier date de plus d’une semaine, un bandeau vous le rappelle, avec un bouton <b>Enregistrer maintenant</b>. <b>Plus tard</b> le cache jusqu’au prochain changement.</li>
-          <li>Sur l’autre ordinateur, ouvrez l’application puis <b>Sauvegarde → Ouvrir une sauvegarde</b> (même menu). Une classe déjà présente est mise à jour, sans doublon.</li>
-          <li><b>Copier le plan en texte</b> permet de le coller dans un tableur ou un document. Si des tables ont un nom, la liste des élèves de chaque table nommée suit le plan.</li>
+          <li><b>Afficher en grand</b> : le plan seul, en plein écran, pour le projeter (touche <kbd>M</kbd> pour mélanger). <b>Masquer la liste</b> cache vos réglages.</li>
+          <li>Menu <b>Sauvegarde, PDF, impression</b> : <b>Export en PDF</b>, <b>Impression</b> (avec de la place pour écrire) ou <b>Sauvegarde</b>.</li>
+          <li>Tout reste <b>dans ce navigateur</b>. Pour changer d’ordinateur : <b>Enregistrer la sauvegarde</b> ici, puis <b>Ouvrir une sauvegarde</b> sur l’autre.</li>
         </ul>
       </section>
       <section id="h-keys">
         <h3>Raccourcis clavier</h3>
         <table class="help-keys">
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Entrée</kbd></td><td>Ajouter les élèves tapés dans la case</td></tr>
-          <tr><td><kbd>Échap</kbd></td><td>Désélectionner, arrêter de poser des tables, fermer une fenêtre ou l’affichage en grand</td></tr>
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Annuler la dernière action (⌘ + Z sur Mac)</td></tr>
-          <tr><td><kbd>L</kbd></td><td>Masquer / afficher la liste des élèves et les règles</td></tr>
-          <tr><td><kbd>M</kbd></td><td>Mélanger, dans l’affichage en grand</td></tr>
-          <tr><td>Flèches</td><td>Déplacer la table, la porte ou la fenêtre choisie (onglet Salle)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Annuler la dernière action</td></tr>
+          <tr><td><kbd>Échap</kbd></td><td>Désélectionner, fermer</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Masquer / afficher la liste</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Mélanger, en affichage en grand</td></tr>
+          <tr><td>Flèches</td><td>Déplacer l’élément choisi (onglet Salle)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Maj</kbd> + <kbd>R</kbd></td><td>Pivoter à droite / à gauche</td></tr>
-          <tr><td><kbd>T</kbd> / <kbd>Maj</kbd> + <kbd>T</kbd></td><td>Incliner de 15° à droite / à gauche</td></tr>
+          <tr><td><kbd>T</kbd> / <kbd>Maj</kbd> + <kbd>T</kbd></td><td>Incliner à droite / à gauche</td></tr>
+          <tr><td><kbd>0</kbd></td><td>Redresser</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Dupliquer</td></tr>
+          <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Porte ou fenêtre plus longue / plus courte</td></tr>
           <tr><td><kbd>Suppr</kbd></td><td>Retirer l’élément choisi</td></tr>
         </table>
       </section>
       <section id="h-faq">
-        <h3>Questions fréquentes</h3>
+        <h3>Questions</h3>
         <dl>
-          <dt>Mes classes ont disparu.</dt><dd>Vous êtes sans doute sur un autre ordinateur ou un autre navigateur, ou l’historique du navigateur a été effacé. Ouvrez votre dernière sauvegarde.</dd>
-          <dt>« Il manque des places ».</dt><dd>Il y a plus d’élèves que de places : ajoutez des tables dans l’onglet Salle.</dd>
-          <dt>Une règle reste « pas respectée ».</dt><dd>La salle ne permet pas de tout respecter. Espacez les tables, ajoutez-en, ou retirez une règle.</dd>
-          <dt>Où est passée la porte ?</dt><dd>Elle se pose maintenant le long d’un mur, comme les fenêtres : onglet Salle, menu Autres éléments → Porte, puis cliquez près du mur. Les anciennes portes carrées des salles existantes restent affichées ; vous pouvez les retirer.</dd>
-          <dt>Un élève « Bureau » n’est pas près du bureau.</dt><dd>Le choix ne compte que si la salle contient un bureau ou une paillasse du prof. Il s’applique au prochain Mélanger ; les règles « qui à côté de qui » passent avant.</dd>
-          <dt>Comment revoir la classe d’exemple ?</dt><dd>Bouton <b>Voir l’exemple</b>, en haut. L’exemple s’affiche à la place de vos classes, que vous pouvez essayer librement : rien n’est enregistré. <b>Revenir à mes classes</b> (ou recharger la page) vous ramène à vos classes, intactes.</dd>
-          <dt>Les élèves se retrouvent souvent avec les mêmes voisins.</dt><dd>Cochez <b>Changer de voisins</b> dans le panneau de gauche. Il faut au moins un plan dans l’historique : il s’en ajoute un dès que vous imprimez, exportez en PDF ou affichez un plan en grand.</dd>
-          <dt>Le PDF ne se télécharge pas.</dt><dd>Regardez d’abord dans le dossier Téléchargements : le fichier s’y enregistre souvent sans fenêtre de confirmation. Si le navigateur bloque le téléchargement, autorisez-le (icône dans la barre d’adresse), ou utilisez <b>Impression</b> puis « Enregistrer en PDF » comme imprimante.</dd>
-          <dt>Les élèves remarquent qu’un camarade ne bouge jamais.</dt><dd>C’est l’effet du cadenas : retirez-le avant de mélanger devant la classe.</dd>
-          <dt>Comment partager l’application avec un collègue ?</dt><dd>Envoyez-lui le fichier HTML : il s’ouvre par un double-clic, sans installation ni compte. Sur la version en ligne, le bouton <b>Télécharger l’application</b>, en haut, enregistre ce fichier.</dd>
+          <dt>Mes classes ont disparu.</dt><dd>Autre ordinateur ou autre navigateur ? Ouvrez votre dernière sauvegarde.</dd>
+          <dt>Une règle reste en orange.</dt><dd>La salle ne permet pas de tout respecter : ajoutez ou espacez des tables, ou retirez une règle.</dd>
+          <dt>Le PDF ne se télécharge pas.</dt><dd>Regardez dans Téléchargements, ou passez par Impression puis « Enregistrer en PDF ».</dd>
+          <dt>Partager avec un collègue ?</dt><dd><b>Télécharger l’application</b> (en haut) donne un fichier qui s’ouvre d’un double-clic, sans compte.</dd>
         </dl>
       </section>
     </div>
@@ -937,7 +879,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <h2 id="histTitle">Historique des plans</h2>
       <button class="btn" id="histClose" type="button">Fermer (Échap)</button>
     </div>
-    <p class="hint">PLASS garde tout seul les plans utilisés avec cette classe : imprimés, exportés en PDF, affichés en grand, ou restés en place au moins une heure avant un nouveau mélange (20 plans au plus par classe). « Reprendre ce plan » remet les élèves à ces places ; Annuler l’action revient en arrière.</p>
+    <p class="hint">PLASS garde tout seul les plans utilisés avec cette classe : imprimés, exportés en PDF, affichés en grand, ou restés en place au moins une heure avant un nouveau mélange (20 plans au plus par classe). « Reprendre ce plan » remet les élèves à ces places ; la flèche de retour revient en arrière.</p>
     <div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="histAdd" type="button">Garder le plan actuel dans l’historique</button></div>
     <ul class="hist-list" id="histList"></ul>
   </div>
@@ -2456,6 +2398,7 @@ function renderRoom(){
   $('modeLayout').setAttribute('aria-pressed',layout);
   $('seatTools').hidden=layout;
   $('layoutTools').hidden=!layout;
+  $('sizeTools').hidden=!layout;
   renderLayoutControls();
   if(ui.refocus){var el=g.querySelector('.tbl.tsel,.wall.wsel');if(el)el.focus({preventScroll:true});ui.refocus=false}
 }
@@ -2469,6 +2412,7 @@ function renderLayoutControls(){
   $('btnTDel').disabled=!(hasSel||hasW);
   $('btnWLong').hidden=$('btnWShort').hidden=!hasW;
   var st=tableById(p,ui.selT);$('btnTiltZ').disabled=!(st&&st.tilt);
+  var smOn=hasSel||hasW||!!KINDS[ui.tool];$('selMenu').classList.toggle('off',!smOn);$('selMenu').classList.toggle('on',hasSel||hasW);
   var ne=$('tnameEdit');
   ne.disabled=!(st&&hasSeats(st));
   if(document.activeElement!==ne)ne.value=ne.disabled?'':tname(p,st);
@@ -2728,6 +2672,8 @@ $('lvlMode').addEventListener('change',function(e){
   if(v)flash('Niveaux pris en compte : cliquez sur Mélanger pour l’appliquer.');
 });
 document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
+/* Menu « Élément choisi » : il reste ouvert pour enchaîner les actions ; un clic ailleurs le ferme. */
+document.addEventListener('click',function(e){var d=$('selMenu');if(d.open&&!d.contains(e.target)&&!e.target.closest('.tbl,.wall'))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
@@ -2822,7 +2768,7 @@ $('presetSelect').addEventListener('change',function(e){
   var lab=e.target.selectedOptions[0].textContent;
   applyPreset(v);
   $('presetSelect').value='';
-  flash('Modèle « '+lab+' » appliqué. Annuler l’action (ou Ctrl + Z) pour revenir en arrière.');
+  flash('Modèle « '+lab+' » appliqué. Flèche de retour (ou Ctrl + Z) pour revenir en arrière.');
 });
 /* Nom de la table choisie (propre à la classe ouverte). La table visée est retenue à l'entrée dans la case. */
 function commitTname(){
@@ -2842,6 +2788,9 @@ $('tnameEdit').addEventListener('keydown',function(e){
 $('btnTnClear').addEventListener('click',function(){
   mutate(function(p){p.tnames={}});
   flash('Noms des tables retirés pour cette classe.');
+});
+$('sizeTools').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(b&&b.dataset.dim)resize(b.dataset.dim,+b.dataset.d);
 });
 $('layoutTools').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -3166,6 +3115,7 @@ document.addEventListener('keydown',function(e){
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;
     render();return;
@@ -3174,6 +3124,8 @@ document.addEventListener('keydown',function(e){
     var wm={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(wm){e.preventDefault();moveWall(V()?-wm[0]:wm[0],V()?-wm[1]:wm[1]);return}
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();resizeWall(1)}
+    else if(e.key==='-'||e.key==='_'){e.preventDefault();resizeWall(-1)}
     return;
   }
   if(ui.mode!=='layout'||!ui.selT)return;
@@ -3181,6 +3133,8 @@ document.addEventListener('keydown',function(e){
   if(mv){e.preventDefault();moveSelected(V()?-mv[0]:mv[0],V()?-mv[1]:mv[1]);return}
   if(e.key==='r'||e.key==='R'){e.preventDefault();ui.refocus=true;rotateSelected(e.shiftKey?-1:1);return}
   if(e.key==='t'||e.key==='T'){e.preventDefault();tiltSelected(e.shiftKey?-1:1);return}
+  if(e.key==='0'){e.preventDefault();tiltSelected(0);return}
+  if(e.key==='d'||e.key==='D'){e.preventDefault();dupSelected();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
 });
 
@@ -3824,7 +3778,7 @@ $('histDlg').addEventListener('click',function(e){
     var r=histSeats(p,h),when=fmtDate(h.date);
     mutate(function(q){q.seats=r.seats});
     closeHist();
-    flash('Plan du '+when.toLowerCase()+' repris'+(r.miss?' : '+r.miss+' élève'+(r.miss>1?'s':'')+' sans place (la salle a changé)':'')+'. Annuler l’action pour revenir en arrière.');
+    flash('Plan du '+when.toLowerCase()+' repris'+(r.miss?' : '+r.miss+' élève'+(r.miss>1?'s':'')+' sans place (la salle a changé)':'')+'. Flèche de retour (ou Ctrl + Z) pour revenir en arrière.');
   }else if(act==='del'){
     mutate(function(q){q.history=q.history.filter(function(x){return x.id!==hid})});
   }

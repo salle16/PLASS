@@ -448,6 +448,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
+/* Bouton icône seule (retour en arrière) */
+.btn.icon-only{padding:7px 9px}
+/* Menu « Élément choisi » (onglet Salle) */
+.selmenu{position:relative}
+.selmenu>summary{list-style:none;cursor:pointer;font:600 .85rem var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
+.selmenu>summary::-webkit-details-marker{display:none}
+.selmenu>summary::after{content:" ▾";color:var(--muted)}
+.selmenu>summary:hover,.selmenu[open]>summary{border-color:var(--accent)}
+.selmenu.off>summary{color:var(--muted)}
+.selmenu.on>summary{background:var(--accent-soft);border-color:var(--accent)}
+.sel-menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:250px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.sel-menu .btn{border-color:transparent;justify-content:flex-start;width:100%;white-space:nowrap}
+.sel-menu .btn:hover:not(:disabled){border-color:var(--accent)}
+.sel-menu .btn[hidden]{display:none}
+.sel-menu .btn[data-kbd]::after{content:attr(data-kbd);margin-left:auto;padding-left:18px;font-weight:500;font-size:.75rem;color:var(--muted)}
 /* Menu Sauvegarde / PDF / impression */
 .file-menu{font:600 .85rem var(--font-body);padding:7px 10px;cursor:pointer}
 /* Historique des plans */
@@ -626,6 +641,18 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnClear" type="button" title="Students with a lock keep their seat">Clear seats</button>
           <button class="btn" id="btnHist" type="button" title="Plans already used with this class">History</button>
         </div>
+        <div class="group" id="sizeTools" hidden><span class="tools-label">Size</span>
+          <span class="stepper"><span>Columns</span>
+            <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Remove a column">−</button>
+            <output id="colsVal"></output>
+            <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Add a column">+</button>
+          </span>
+          <span class="stepper"><span>Rows</span>
+            <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Remove a row">−</button>
+            <output id="rowsVal"></output>
+            <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Add a row">+</button>
+          </span>
+        </div>
         <div class="tools end">
           <button class="btn" id="btnSide" type="button" aria-pressed="false" aria-controls="side" title="Hide the student list, rules and plan markers so you can show your screen to the class (L key)">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16" stroke="currentColor" stroke-width="2"/></svg>
@@ -633,9 +660,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnPresent" type="button" title="The plan alone, full screen, for projecting">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Show full screen</button>
-          <button class="btn" id="btnUndo" type="button" title="Go back one action at a time (Ctrl + Z)">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Undo</button>
+          <button class="btn icon-only" id="btnUndo" type="button" title="Go back one action at a time (Ctrl + Z)" aria-label="Undo">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <label class="sr" for="fileMenu">Backup, PDF export or printing</label>
           <select id="fileMenu" class="file-menu" title="Back up your classes, export the plan as PDF or print it">
             <option value="">Backup, PDF, print…</option>
@@ -646,27 +672,27 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         </div>
         <div class="tools" id="layoutTools" hidden>
           <div class="group"><span class="tools-label">Place</span><span class="palette" id="palette"></span></div>
-          <div class="group"><span class="tools-label">Selected item</span>
-            <button class="btn" id="btnRotL" type="button" title="Rotate left (Shift + R)">
+          <details class="selmenu" id="selMenu"><summary title="Rotate, tilt, duplicate or remove the desk or item selected in the room">Selected item</summary><div class="sel-menu" id="selMenuList">
+            <button class="btn" data-kbd="Shift + R" id="btnRotL" type="button" title="Rotate left (Shift + R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
               Rotate left</button>
-            <button class="btn" id="btnRotR" type="button" title="Rotate right (R)">
+            <button class="btn" data-kbd="R" id="btnRotR" type="button" title="Rotate right (R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Rotate right</button>
-            <button class="btn" id="btnTiltL" type="button" title="Tilt 15° to the left (Shift + T)">
+            <button class="btn" data-kbd="Shift + T" id="btnTiltL" type="button" title="Tilt 15° to the left (Shift + T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Tilt ↺</button>
-            <button class="btn" id="btnTiltR" type="button" title="Tilt 15° to the right (T)">
+            <button class="btn" data-kbd="T" id="btnTiltR" type="button" title="Tilt 15° to the right (T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
               Tilt ↻</button>
-            <button class="btn" id="btnTiltZ" type="button" title="Put the desk straight again">Straighten</button>
-            <button class="btn" id="btnTDup" type="button">Duplicate</button>
-            <button class="btn" id="btnWLong" type="button" hidden>Longer</button>
-            <button class="btn" id="btnWShort" type="button" hidden>Shorter</button>
-            <button class="btn" id="btnTDel" type="button" title="Delete (Delete key)">Remove</button>
-          </div>
+            <button class="btn" data-kbd="0" id="btnTiltZ" type="button" title="Put the desk straight again">Straighten</button>
+            <button class="btn" data-kbd="D" id="btnTDup" type="button">Duplicate</button>
+            <button class="btn" data-kbd="+" id="btnWLong" type="button" hidden>Longer</button>
+            <button class="btn" data-kbd="−" id="btnWShort" type="button" hidden>Shorter</button>
+            <button class="btn" data-kbd="Del" id="btnTDel" type="button" title="Delete (Delete key)">Remove</button>
+          </div></details>
           <div class="group"><label class="tools-label" for="presetSelect">Layout</label>
-            <select id="presetSelect" title="Replaces the room’s desks with a layout (Undo to go back)">
+            <select id="presetSelect" title="Replaces the room’s desks with a layout (back arrow or Ctrl + Z to go back)">
               <option value="">Choose a layout…</option>
               <option value="pairs">Pairs</option>
               <option value="trios">Desks for three</option>
@@ -680,18 +706,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <span class="tname-tools group"><label class="tools-label" for="tnameEdit">Desk name</label>
             <input type="text" id="tnameEdit" maxlength="24" placeholder="e.g. Team 1" autocomplete="off" title="For group work: click a desk, then type its name (Enter to confirm). Leave empty to remove the name. Names belong to the open class.">
             <button class="btn" id="btnTnClear" type="button" title="Removes the names of all desks, for this class only">Clear names</button></span>
-          </div>
-          <div class="group"><span class="tools-label">Size</span>
-            <span class="stepper"><span>Columns</span>
-              <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Remove a column">−</button>
-              <output id="colsVal"></output>
-              <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Add a column">+</button>
-            </span>
-            <span class="stepper"><span>Rows</span>
-              <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Remove a row">−</button>
-              <output id="rowsVal"></output>
-              <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Add a row">+</button>
-            </span>
           </div>
         </div>
       </div>
@@ -765,166 +779,94 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <button class="btn" id="helpClose" type="button">Close (Esc)</button>
     </div>
     <nav class="help-nav" aria-label="Contents">
-      <a href="#h-start">Getting started</a><a href="#h-class">Classes and rooms</a><a href="#h-add">Adding students</a>
-      <a href="#h-seat">Seating</a><a href="#h-rules">Seats, locks, rules</a><a href="#h-ghost">Ghosts and criterion</a><a href="#h-hist">History and neighbours</a><a href="#h-room">Arranging the room</a>
-      <a href="#h-show">Display and print</a><a href="#h-save">Backup</a><a href="#h-keys">Shortcuts</a><a href="#h-faq">FAQ</a>
+      <a href="#h-start">Getting started</a><a href="#h-add">Students</a><a href="#h-seat">Seating</a>
+      <a href="#h-rules">Shuffle rules</a><a href="#h-room">Room</a>
+      <a href="#h-show">Display, print, back up</a><a href="#h-keys">Shortcuts</a><a href="#h-faq">FAQ</a>
     </nav>
     <div class="help-body" id="helpBody">
       <section id="h-start">
-        <h3>Get started in four steps</h3>
+        <h3>Getting started</h3>
         <ol>
-          <li><b>Choose the class</b> in the <b>Class</b> list at the top, or “+ New class”.</li>
-          <li><b>Add the students</b>: paste the list into the box on the left, or import a file from your school management system or a spreadsheet.</li>
-          <li><b>Choose the room</b> in the <b>Room</b> list, or “+ New room”, then arrange the desks, the teacher’s desk or lab bench, the doors and the windows in the <b>Room</b> tab.</li>
-          <li><b>Click Shuffle</b>: everyone is seated, following your rules.</li>
+          <li><b>Class</b> (at the top): choose the class, or “+ New class”.</li>
+          <li><b>Students</b>: paste the list into the box on the left, or <b>Import a list</b> (spreadsheet, CSV).</li>
+          <li><b>Room</b>: choose the room, or “+ New room”, then arrange the desks in the <b>Room</b> tab.</li>
+          <li><b>Shuffle</b>: everyone is seated, following your rules.</li>
         </ol>
-        <p>The first time you open it, the app shows a sample: the class “Year 9 Spells” in the “Haunted Room”, 27 fictional students and one ghost on 30 seats (double desks in a herringbone along the sides, three desks for three in the middle, the teacher’s lab bench and desk, windows on the right, each desk named like a team: the Pixies, the Imps, the Ghosts…), with sample instructions: students at the front, near a window or the desk, talkative students (letter T) alternating, a few “who sits next to whom” rules including Zoé next to a ghost, and two plans from past weeks in the history, with “Change neighbours” ticked. Use it to try things out, then delete it with the bin. You can see it again at any time with the <b>View sample</b> button at the top, without touching your classes.</p>
-      </section>
-      <section id="h-class">
-        <h3>Classes and rooms</h3>
-        <ul>
-          <li><b>Class</b>: the list of your classes. “+ New class” creates an empty one in the open room. Type its name, then press Enter.</li>
-          <li><b>Room</b>: the list of your rooms. Choosing a room moves the open class into it, and the students are re-seated in order. “+ New room” creates one and opens the Room tab so you can arrange the desks.</li>
-          <li>The <b>pencil</b> renames, the <b>bin</b> deletes (click twice to confirm).</li>
-          <li>A room is shared by every class taught in it: if you move a desk, it moves for all those classes. Each class keeps its own students and seats.</li>
-          <li>The same class can have <b>different rules in each room</b> (“who sits next to whom” and preferred seats). The first time it goes into a room, it takes the rules from the previous room; whatever you change afterwards applies only to that room. When you go back to the old room, you find its rules again.</li>
-          <li>A room still used by another class cannot be deleted.</li>
-        </ul>
+        <p><b>View sample</b> (at the top) opens a made-up class so you can try everything without touching your classes. The <b>pencil</b> renames a class or a room, the <b>bin</b> deletes it.</p>
       </section>
       <section id="h-add">
-        <h3>Adding students</h3>
+        <h3>Students</h3>
         <ul>
-          <li><b>By hand</b>: one name per line, or separated by commas, then <b>Add to the list</b> (or Ctrl + Enter).</li>
-          <li><b>From a spreadsheet or your school management system</b>: <b>Import a list…</b> reads .csv, .xlsx and .ods files. You can also paste rows copied from Excel or another program into the box.</li>
-          <li>A window shows the columns found (surname, first name): correct them if needed and check the preview.</li>
-          <li>Choose how names are shown: first name only (the surname initial is added when two first names are the same), first name and initial, first name and surname, or SURNAME and first name.</li>
-          <li>The list is taken as it is, into the open class: any “Class” column is ignored. A group of students from several classes (option, half-group…) is therefore imported in full.</li>
-          <li>Students already in the list are skipped. Tick “Replace” to start from scratch.</li>
-          <li>Old .xls files cannot be read: save them as .xlsx or .csv.</li>
+          <li>One name per line (or separated by commas), then <b>Add to the list</b>. <b>Import a list</b> reads .csv, .xlsx and .ods files: check the columns and choose how names are shown.</li>
+          <li>Double-click a name to rename it. The box in front of the name marks a student as <b>absent</b>: they are not seated.</li>
+          <li><b>Sections</b> (at the top of the list): tick only the settings you use. An unticked section is hidden and ignored when shuffling, without deleting anything.</li>
         </ul>
       </section>
       <section id="h-seat">
-        <h3>Seating students</h3>
+        <h3>Seating</h3>
         <ul>
-          <li>Click a student (in the list or on the plan), then a seat. If the seat is taken, the two students swap. Drag and drop works too.</li>
-          <li>To make a student unseated again: drag them to the list on the left, or select them and click “Put back in the list”.</li>
-          <li><b>Shuffle</b> seats everyone at random, respecting preferred seats, locks, rules and alternation. It uses the whole room and never puts two empty seats (ghosts) side by side, even at the back; when that is possible, it leaves the free seats towards the back. “Who sits next to whom” rules come first. With <b>Change neighbours</b> ticked, it also avoids the neighbours from the latest plans. <b>Alphabetical order</b> seats students by first name.</li>
-          <li><b>Clear seats</b> puts everyone back in the list, except students with a lock.</li>
-          <li><b>History</b>: the plans already used with the class, so you can reuse one (see below).</li>
-          <li><b>Undo</b> (or <kbd>Ctrl</kbd> + <kbd>Z</kbd>) goes back after a mistake, one action at a time (up to 40): seating, shuffle, desks, layout, doors and windows, rules…</li>
-          <li><b>Student view / Teacher view</b>: the room seen from the back, or turned round, seen from the board.</li>
+          <li>Click a student, then a seat (or drag them). If the seat is taken, the two swap.</li>
+          <li><b>Shuffle</b> seats everyone at random, following your rules. <b>Alphabetical order</b> and <b>Clear seats</b> do what they say.</li>
+          <li>The <b>back arrow</b> (or <kbd>Ctrl</kbd> + <kbd>Z</kbd>) undoes the last action.</li>
+          <li><b>Student view / Teacher view</b>: the room seen from the back or from the board.</li>
+          <li><b>History</b>: the plans already used (printed, exported, shown full screen or kept for an hour). <b>Use this plan</b> puts the students back in those seats.</li>
         </ul>
       </section>
       <section id="h-rules">
-        <h3>Preferred seat, lock and rules</h3>
+        <h3>Shuffle rules</h3>
         <ul>
-          <li><b>Menu next to the name</b> (— / Front / Back / Window / Desk): when shuffling, the student is seated in the first rows, in the last rows, near a window or near the teacher’s desk (or lab bench). A small icon shows it on their seat. Window and Desk only count if the room has a window, a teacher’s desk or a lab bench.</li>
-          <li><b>Rename a student</b>: double-click their name in the list (or select them, then “Rename” in the status bar, or press <kbd>F2</kbd>), type the new name, then press Enter. Esc cancels. Their seat, rules and history are kept.</li>
-          <li><b>Checkbox</b> in front of the name: the student is <b>absent</b> for the lesson. They stay in the class, but their name disappears from the plan (on screen, full screen, printed and in the PDF) and the shuffle does not seat them. Untick the box when they are back.</li>
-          <li><b>Lock</b> (seated students): the student keeps their seat when shuffling.</li>
-          <li><b>Hand</b> next to the name: the student is left-handed (a small hand shows it on their seat). When shuffling, left-handers go first to the <b>left-handed seats</b> (see the Room tab); a right-hander only takes one if there is no other seat left for them. The shuffle also avoids seating a left-hander directly to the right of a right-hander, so their elbows do not bump while writing (left and right as seen from the student’s seat).</li>
-          <li><b>Who sits next to whom</b>: choose two students and the type of rule:
-            <ul>
-              <li><b>not next to</b>: two students count as neighbours as long as no student sits between them, side by side, in front, behind or diagonally. An empty seat or an aisle does not separate them: there must be another student between them (or more than 3 squares apart);</li>
-              <li><b>not at the same desk / group as</b>: at different desks or groups;</li>
-              <li><b>next to</b>: sitting side by side, including on a desk placed lengthwise or on either side of a corner (the end of one side of the U and the start of the back); at most two neighbours per student.</li>
-            </ul>
-          </li>
-          <li>Rules and preferred seats <b>belong to the open room</b>: the same class can have others in another room (see “Classes and rooms”).</li>
-          <li>A rule that is not respected is shown in orange in the list. If the shuffle cannot respect everything, add desks or space them out, or relax a rule.</li>
-        </ul>
-      </section>
-      <section id="h-ghost">
-        <h3>Ghosts and yes / no criterion</h3>
-        <ul>
-          <li><b>Ghosts</b>: every free seat shows a small ghost. To force an empty seat next to a student (or away from them), create a “Who sits next to whom” rule with <b>Ghost (empty seat)</b> as the second student: a ghost is created for that rule. It can be seated and locked like a student. Deleting the rule removes it.</li>
-          <li><b>Block a seat</b>: with no student selected, click a free seat on the plan. A ghost with a lock sits there and keeps it empty at every shuffle (broken chair, too close to the radiator…). Click it again to unblock it, or remove its lock in the list on the left. A blocked seat belongs to the room.</li>
-          <li><b>Single desk</b>: the small desk button next to a student’s name gives them a desk of their own when shuffling: no other student at their desk, nor right next to them at a desk touching theirs. The rule appears in “Who sits next to whom”, with a warning if the room cannot respect it (you need enough desks, or double desks with a free seat). It can be combined with Front, Back, Window or Desk.</li>
-          <li>Every free seat also shows a ghost, exactly the same one: on the plan, full screen or printed, students cannot tell which empty seats were forced. You can find them in the list on the left (only forced ghosts are listed) and in the seat’s tooltip.</li>
-          <li>Example: “Leo next to Ghost” always keeps an empty seat next to Leo, at his desk, and no student right next to him: Leo ends up on his own (on the other side, if there is one, there is only a free seat). A forced ghost does not count in the number of students, but it takes up a seat.</li>
-          <li><b>Yes / no criterion</b>: give it a name (Talkative, Girl…), then click the letter next to the name of each student concerned. The letter also appears on their seat.</li>
-          <li>Tick <b>alternate</b> so the shuffle seats a “yes” next to a “no” (a talkative student with a quiet one, a girl with a boy), as far as the room allows. “Who sits next to whom” rules come first.</li>
-          <li><b>Levels</b> (turn on under <b>Sections</b>): the small menu next to the name gives the student a level from 1 to 4 (L1 to L4; you decide what 1 or 4 means; “–”: no level). In the <b>Levels</b> box, choose “similar levels” (side by side, students of the same level or one level apart), “different levels” (tutoring) or “support (2 levels)”: for example L1 with L4, each L1 sits next to an L4 (and vice versa) while L2 and L3 stay together. Then click Shuffle; the status bar shows how many students are left without a partner. “Who sits next to whom” rules come first. The level shows in small print on the seat in your working view, never in full screen, on paper or in the PDF.</li>
-          <li><b>Sections</b>: the button at the top of the student list lets you tick only the features you use (preferred seat, left-handed, single desk, who sits next to whom, criterion, levels, change neighbours). An unticked section disappears from the screen and is ignored when shuffling, but nothing is deleted: tick it again and everything comes back. This choice is kept on this computer, for all classes.</li>
-        </ul>
-      </section>
-      <section id="h-hist">
-        <h3>Plan history and changing neighbours</h3>
-        <ul>
-          <li>PLASS automatically keeps, for each class, the plans you have <b>used</b>: printed, exported as PDF, shown full screen, or left in place for at least an hour before a new shuffle. Shuffles you tried and then dropped are not kept. Up to 20 plans per class.</li>
-          <li><b>History</b> button: the date and use of each plan. <b>View</b> shows the plan, <b>Use this plan</b> puts the students back in those seats (Undo goes back), the cross removes it from the history. <b>Keep the current plan</b> adds it by hand.</li>
-          <li>If the room has changed since, students whose desk no longer exists stay unseated when you reuse a plan.</li>
-          <li><b>Change neighbours</b> (left panel): when shuffling, PLASS avoids seating side by side two students who were already neighbours in the last plan (or the last 2 or 3, as you choose). “Who sits next to whom” rules, left-handed seats and “never two empty seats side by side” come first; “next to” is always respected.</li>
-          <li>The status bar shows how many pairs of neighbours were already together in the previous plan.</li>
+          <li><b>Menu next to the name</b>: Front, Back, Window or Desk.</li>
+          <li><b>Lock</b>: the student keeps their seat. <b>Hand</b>: left-handed. <b>Small desk</b>: single desk, no neighbour.</li>
+          <li><b>Who sits next to whom</b>: “not next to”, “not at the same desk” or “next to”. A rule that is not met is shown in orange.</li>
+          <li><b>Ghosts</b>: click a free seat to block it. Choose “Ghost” in a rule to force an empty seat next to a student.</li>
+          <li><b>Criterion</b> (e.g. Talkative): click the letter next to the students concerned; “alternate” seats a “yes” next to a “no”.</li>
+          <li><b>Levels</b> 1 to 4: similar levels, different levels, or support (e.g. each L1 next to an L4).</li>
+          <li><b>Change neighbours</b>: avoids seating the neighbours from the last plans together again.</li>
+          <li>Rules and preferred seats belong to each room.</li>
         </ul>
       </section>
       <section id="h-room">
-        <h3>Arranging the room (Room tab)</h3>
+        <h3>Room</h3>
         <ul>
-          <li><b>Place</b>: choose a single desk, a double desk or a group of 4 (buttons), or another item in the <b>Other items…</b> menu (desk for three, desk for four, group of 6, teacher’s desk, teacher’s lab bench, cupboard, door, window, left-handed seat), then click in the room. The lab bench is 4 squares long; rotate it to put it along a wall.</li>
-          <li><b>Left-handed seat</b> (Other items menu): choose this tool, then click the seats equipped for left-handers (chair or writing tablet on the left); click again to remove the mark. A small purple tablet shows them, also full screen and when printed. Like the desks, these seats apply to every class in the room.</li>
-          <li><b>Doors and windows</b>: choose Door or Window in the Other items menu, then click directly on the edge of the room, where you want it: it is placed on the wall nearest the click (brown line for a door, light blue for a window). Drag it along a wall or to another wall; “Longer / Shorter” sets its size.</li>
-          <li><b>Move</b>: drag a desk. While dragging, the desk stays put and a dotted frame shows exactly where it will go; if the frame is red, the space is taken and the desk does not move. You can also select it and use the arrow keys.</li>
-          <li><b>Selected item</b>: rotate, tilt in 15° steps (up to 45°), straighten, duplicate, remove.</li>
-          <li><b>Layout</b> (drop-down menu): pairs, desks for three, single desks, groups of 4, herringbone, U-shape, bus rows, or empty the room. It replaces the desks in the room; students already seated take the new seats in order. If you make a mistake, <b>Undo</b>.</li>
-          <li><b>Desk name</b> (group work): click a desk where students sit (single, double, for three, for four, group of 4 or 6), then type its name in the <b>Desk name</b> box (to the right of the Layout menu) and press Enter (24 characters at most, for example “Team 1” or “The Lynxes”). The name appears on the corner of the desk. Leave the box empty to remove the name; <b>Clear names</b> removes them all. Unlike the desks themselves, names <b>belong to each class</b>: two classes sharing the room each have their own team names. They do not affect the shuffle.</li>
-          <li><b>Size</b>: number of columns and rows.</li>
-          <li>The small <b>chairs</b> show where the students sit; their dark line is the backrest.</li>
+          <li><b>Size</b> (at the top): number of columns and rows.</li>
+          <li><b>Place</b>: choose a desk (or an item in <b>Other items</b>: teacher’s desk, lab bench, door, window, left-handed seat…), then click in the room. Drag a desk to move it.</li>
+          <li><b>Selected item</b> menu: rotate, tilt, straighten, duplicate, remove, with their keyboard shortcuts.</li>
+          <li><b>Layout</b>: pairs, islands, U shape, bus rows… (replaces the desks).</li>
+          <li><b>Desk name</b>: click a desk, then type a team name.</li>
+          <li>A room is shared by every class taught in it.</li>
         </ul>
       </section>
       <section id="h-show">
-        <h3>Full screen and printing</h3>
+        <h3>Display, print, back up</h3>
         <ul>
-          <li><b>Show full screen</b>: the plan alone, full screen, with first names as large as possible, for projecting. Preferred seats, locks, criterion and rules are not shown; ghosts, doors, windows and desk names are.</li>
-          <li>In this view, <b>Shuffle</b> (or the M key) makes a new seating plan in front of the students, quietly respecting all the rules, with no message.</li>
-          <li><b>Hide list</b> (or the L key): hides the left panel (students, rules, ghosts, criterion), the markers on the seats (lock, criterion letter, left-handers’ hand, Front / Back / Window / Desk) and the status bar. The plan takes the full width: you can show your screen to the class without revealing your instructions, even before going full screen. The choice is kept if you reload the page; <b>Show list</b> brings everything back.</li>
-          <li><b>Backup, PDF, print</b> menu (top right of the plan):
-            <ul>
-              <li><b>Export as PDF</b>: a PDF file ready to send, print or upload to your school platform, one landscape A4 page with the class, room, date and plan (in student view or teacher view, as on screen). Like the full-screen view, it shows no locks, criterion or preferred seats; desk names are included. The file is usually saved in the Downloads folder; if it does not appear, allow the download in the browser or use <b>Print</b>, then “Save as PDF”.</li>
-              <li><b>Print</b>: one landscape page with the class, room and plan. The desks fill the whole sheet to leave room for writing: every seat gets the same box, there is little space between desks, chairs are not printed and each name is written small in the top-left corner of its seat. Angled or turned desks are straightened.</li>
-              <li><b>Backup</b>: opens the backup panel (see below).</li>
-            </ul>
-          </li>
-          <li>A plan that is exported, printed or shown full screen is added to the class history.</li>
-        </ul>
-      </section>
-      <section id="h-save">
-        <h3>Backing up and changing computers</h3>
-        <ul>
-          <li>Everything is saved automatically <b>in this computer’s browser</b>. Another computer or another browser does not see your classes.</li>
-          <li><b>Backup, PDF, print → Backup</b> menu, then <b>Save backup</b>: creates a file with all your classes, rooms, rules and histories. Do it after every important change, and before installing a new version of the app.</li>
-          <li>If you have made changes and your last file backup is more than a week old, a banner reminds you, with a <b>Save now</b> button. <b>Later</b> hides it until the next change.</li>
-          <li>On the other computer, open the app, then <b>Backup → Open a backup</b> (same menu). A class that already exists is updated, without duplicates.</li>
-          <li><b>Copy plan as text</b> lets you paste it into a spreadsheet or a document. If some desks have a name, the list of students at each named desk follows the plan.</li>
+          <li><b>Show full screen</b>: the plan alone, full screen, to project it (<kbd>M</kbd> key to shuffle). <b>Hide list</b> hides your settings.</li>
+          <li><b>Backup, PDF, print</b> menu: <b>Export as PDF</b>, <b>Print</b> (with room to write) or <b>Backup</b>.</li>
+          <li>Everything stays <b>in this browser</b>. To change computer: <b>Save backup</b> here, then <b>Open a backup</b> on the other one.</li>
         </ul>
       </section>
       <section id="h-keys">
         <h3>Keyboard shortcuts</h3>
         <table class="help-keys">
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Add the students typed in the box</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Deselect, stop placing desks, close a window or the full-screen view</td></tr>
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo the last action (⌘ + Z on Mac)</td></tr>
-          <tr><td><kbd>L</kbd></td><td>Hide / show the student list and the rules</td></tr>
-          <tr><td><kbd>M</kbd></td><td>Shuffle, in the full-screen view</td></tr>
-          <tr><td>Arrow keys</td><td>Move the selected desk, door or window (Room tab)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo the last action</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Deselect, close</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Hide / show the list</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Shuffle, in full screen</td></tr>
+          <tr><td>Arrows</td><td>Move the selected item (Room tab)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Shift</kbd> + <kbd>R</kbd></td><td>Rotate right / left</td></tr>
-          <tr><td><kbd>T</kbd> / <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Tilt 15° right / left</td></tr>
-          <tr><td><kbd>Delete</kbd></td><td>Remove the selected item</td></tr>
+          <tr><td><kbd>T</kbd> / <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Tilt right / left</td></tr>
+          <tr><td><kbd>0</kbd></td><td>Straighten</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Duplicate</td></tr>
+          <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Longer / shorter door or window</td></tr>
+          <tr><td><kbd>Del</kbd></td><td>Remove the selected item</td></tr>
         </table>
       </section>
       <section id="h-faq">
-        <h3>Frequently asked questions</h3>
+        <h3>FAQ</h3>
         <dl>
-          <dt>My classes have disappeared.</dt><dd>You are probably on another computer or another browser, or the browser history has been cleared. Open your latest backup.</dd>
-          <dt>“Seats missing”.</dt><dd>There are more students than seats: add desks in the Room tab.</dd>
-          <dt>A rule stays “not respected”.</dt><dd>The room does not allow everything to be respected. Space the desks out, add some, or remove a rule.</dd>
-          <dt>Where has the door gone?</dt><dd>It now goes along a wall, like the windows: Room tab, Other items menu → Door, then click near the wall. Old square doors in existing rooms are still shown; you can remove them.</dd>
-          <dt>A “Desk” student is not near the desk.</dt><dd>The choice only counts if the room has a teacher’s desk or lab bench. It applies at the next Shuffle; “who sits next to whom” rules come first.</dd>
-          <dt>How do I see the sample class again?</dt><dd><b>View sample</b> button, at the top. The sample is shown instead of your classes, and you can try it freely: nothing is saved. <b>Back to my classes</b> (or reloading the page) takes you back to your classes, untouched.</dd>
-          <dt>Students often end up with the same neighbours.</dt><dd>Tick <b>Change neighbours</b> in the left panel. There must be at least one plan in the history: one is added as soon as you print, export as PDF or show a plan full screen.</dd>
-          <dt>The PDF does not download.</dt><dd>First look in the Downloads folder: the file is often saved there without a confirmation window. If the browser blocks the download, allow it (icon in the address bar), or use <b>Print</b> with “Save as PDF” as the printer.</dd>
-          <dt>Students notice that one classmate never moves.</dt><dd>That is the lock: remove it before shuffling in front of the class.</dd>
-          <dt>How do I share the app with a colleague?</dt><dd>Send them the HTML file: it opens with a double-click, with no installation or account. On the online version, the <b>Download the app</b> button at the top saves that file.</dd>
+          <dt>My classes have disappeared.</dt><dd>Another computer or another browser? Open your latest backup.</dd>
+          <dt>A rule stays orange.</dt><dd>The room cannot meet every rule: add or space out desks, or remove a rule.</dd>
+          <dt>The PDF does not download.</dt><dd>Look in Downloads, or use Print and then “Save as PDF”.</dd>
+          <dt>Share with a colleague?</dt><dd><b>Download the app</b> (at the top) gives a file that opens with a double-click, no account needed.</dd>
         </dl>
       </section>
     </div>
@@ -937,7 +879,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <h2 id="histTitle">Plan history</h2>
       <button class="btn" id="histClose" type="button">Close (Esc)</button>
     </div>
-    <p class="hint">PLASS automatically keeps the plans used with this class: printed, exported as PDF, shown full screen, or left in place for at least an hour before a new shuffle (up to 20 plans per class). “Use this plan” puts the students back in those seats; Undo goes back.</p>
+    <p class="hint">PLASS automatically keeps the plans used with this class: printed, exported as PDF, shown full screen, or left in place for at least an hour before a new shuffle (up to 20 plans per class). “Use this plan” puts the students back in those seats; the back arrow goes back.</p>
     <div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="histAdd" type="button">Keep the current plan in the history</button></div>
     <ul class="hist-list" id="histList"></ul>
   </div>
@@ -2456,6 +2398,7 @@ function renderRoom(){
   $('modeLayout').setAttribute('aria-pressed',layout);
   $('seatTools').hidden=layout;
   $('layoutTools').hidden=!layout;
+  $('sizeTools').hidden=!layout;
   renderLayoutControls();
   if(ui.refocus){var el=g.querySelector('.tbl.tsel,.wall.wsel');if(el)el.focus({preventScroll:true});ui.refocus=false}
 }
@@ -2469,6 +2412,7 @@ function renderLayoutControls(){
   $('btnTDel').disabled=!(hasSel||hasW);
   $('btnWLong').hidden=$('btnWShort').hidden=!hasW;
   var st=tableById(p,ui.selT);$('btnTiltZ').disabled=!(st&&st.tilt);
+  var smOn=hasSel||hasW||!!KINDS[ui.tool];$('selMenu').classList.toggle('off',!smOn);$('selMenu').classList.toggle('on',hasSel||hasW);
   var ne=$('tnameEdit');
   ne.disabled=!(st&&hasSeats(st));
   if(document.activeElement!==ne)ne.value=ne.disabled?'':tname(p,st);
@@ -2728,6 +2672,8 @@ $('lvlMode').addEventListener('change',function(e){
   if(v)flash('Levels on: click Shuffle to apply.');
 });
 document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
+/* Menu « Élément choisi » : il reste ouvert pour enchaîner les actions ; un clic ailleurs le ferme. */
+document.addEventListener('click',function(e){var d=$('selMenu');if(d.open&&!d.contains(e.target)&&!e.target.closest('.tbl,.wall'))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
@@ -2822,7 +2768,7 @@ $('presetSelect').addEventListener('change',function(e){
   var lab=e.target.selectedOptions[0].textContent;
   applyPreset(v);
   $('presetSelect').value='';
-  flash('Layout “'+lab+'” applied. Undo (or Ctrl + Z) to go back.');
+  flash('Layout “'+lab+'” applied. Back arrow (or Ctrl + Z) to go back.');
 });
 /* Nom de la table choisie (propre à la classe ouverte). La table visée est retenue à l'entrée dans la case. */
 function commitTname(){
@@ -2842,6 +2788,9 @@ $('tnameEdit').addEventListener('keydown',function(e){
 $('btnTnClear').addEventListener('click',function(){
   mutate(function(p){p.tnames={}});
   flash('Desk names removed for this class.');
+});
+$('sizeTools').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(b&&b.dataset.dim)resize(b.dataset.dim,+b.dataset.d);
 });
 $('layoutTools').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -3166,6 +3115,7 @@ document.addEventListener('keydown',function(e){
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;
     render();return;
@@ -3174,6 +3124,8 @@ document.addEventListener('keydown',function(e){
     var wm={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(wm){e.preventDefault();moveWall(V()?-wm[0]:wm[0],V()?-wm[1]:wm[1]);return}
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();resizeWall(1)}
+    else if(e.key==='-'||e.key==='_'){e.preventDefault();resizeWall(-1)}
     return;
   }
   if(ui.mode!=='layout'||!ui.selT)return;
@@ -3181,6 +3133,8 @@ document.addEventListener('keydown',function(e){
   if(mv){e.preventDefault();moveSelected(V()?-mv[0]:mv[0],V()?-mv[1]:mv[1]);return}
   if(e.key==='r'||e.key==='R'){e.preventDefault();ui.refocus=true;rotateSelected(e.shiftKey?-1:1);return}
   if(e.key==='t'||e.key==='T'){e.preventDefault();tiltSelected(e.shiftKey?-1:1);return}
+  if(e.key==='0'){e.preventDefault();tiltSelected(0);return}
+  if(e.key==='d'||e.key==='D'){e.preventDefault();dupSelected();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
 });
 
@@ -3824,7 +3778,7 @@ $('histDlg').addEventListener('click',function(e){
     var r=histSeats(p,h),when=fmtDate(h.date);
     mutate(function(q){q.seats=r.seats});
     closeHist();
-    flash('Plan from '+when+' restored'+(r.miss?': '+r.miss+' student'+(r.miss>1?'s':'')+' without a seat (the room has changed)':'')+'. Undo to go back.');
+    flash('Plan from '+when+' restored'+(r.miss?': '+r.miss+' student'+(r.miss>1?'s':'')+' without a seat (the room has changed)':'')+'. Back arrow (or Ctrl + Z) to go back.');
   }else if(act==='del'){
     mutate(function(q){q.history=q.history.filter(function(x){return x.id!==hid})});
   }
