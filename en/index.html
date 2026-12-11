@@ -342,7 +342,13 @@ textarea{width:100%;resize:vertical}
   html.print-notes .chair{display:none}
   html.print-notes .seat{place-items:start;padding:.8mm 1.3mm;text-align:left}
   html.print-notes .tbl:has(.tnum) .seat{padding-top:3mm}
-  html.print-notes .tbl[style*="--tilt"] .seat{place-items:center;padding:.8mm}
+  /* Tables en épi ou tournées : redressées, chaque place garde sa case. */
+  html.print-notes .tbl,html.print-notes .tbl.vt .vbox{transform:none}
+  html.print-notes .tbl.vt .vbox{position:static;width:100%;height:100%}
+  html.print-notes .tbl.vt{box-shadow:0 2px 0 var(--desk-edge)}
+  html.print-notes .tbl .seat .nm,html.print-notes .tbl .seat .gh,html.print-notes .tbl .tdesk span{transform:none!important}
+  html.print-notes .tnbox{width:100%;height:100%;transform:translate(-50%,-50%)}
+  html.print-notes .tnbox.tilted .tnum{transform:translate(-8px,-50%)}
   html.print-notes .seat .nm{font-size:8pt;line-height:1.1;-webkit-line-clamp:2}
   html.print-notes .seat .gh svg{width:4mm;height:4mm}
   html.print-notes .print-brand{margin-top:2mm}
@@ -2975,34 +2981,33 @@ function doPrint(){
   try{window.print()}catch(err){flash('Printing is not available here: use Ctrl+P (or ⌘P).')}
 }
 /* Impression avec place pour écrire : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
-   Les rangées et colonnes sans aucune table (allées) sont réduites à rien. Puis chaque table à places (sauf en épi ou tournée)
-   descend sur les cases libres des rangées gardées : les tables prennent toute la feuille. Une rangée sans place d'élève reste basse. */
+   Toutes les places ont la même case : les tables en épi ou tournées sont redressées (chaque place reprend sa case de la grille),
+   les rangées et colonnes sans table (allées) sont réduites à rien, les rangées sans place d'élève (bureau du prof…) restent basses. */
 function doPrintNotes(){
-  var g=$('grid'),p=plan(),R=p.rows,C=p.cols,occ=[],seatR=[],r,c,any=false,els=[];
-  for(r=0;r<R;r++){occ[r]=[];for(c=0;c<C;c++)occ[r][c]=false}
+  var g=$('grid'),p=plan(),R=p.rows,C=p.cols,keepR=[],keepC=[],seatR=[],k,any=false;
+  for(k=0;k<R;k++){keepR[k]=false;seatR[k]=false}
+  for(k=0;k<C;k++)keepC[k]=false;
   var span=function(st,en){var a=parseInt(st,10)-1,m=/span\s*(\d+)/.exec(en||''),b=m?a+(+m[1]):(parseInt(en,10)-1||a+1);return [Math.max(0,a),b]};
-  var free=function(row,c0,c1){if(row<0||row>=R)return false;for(var k=c0;k<c1&&k<C;k++)if(occ[row][k])return false;return true};
-  var fill=function(r0,r1,c0,c1,v){for(var y=r0;y<r1&&y<R;y++)for(var x=c0;x<c1&&x<C;x++)occ[y][x]=v};
   g.querySelectorAll(':scope>.tbl').forEach(function(el){
     if(!el.style.gridRowStart)return;any=true;
-    var a=span(el.style.gridRowStart,el.style.gridRowEnd),b=span(el.style.gridColumnStart,el.style.gridColumnEnd);
-    var o={el:el,r0:a[0],r1:a[1],c0:b[0],c1:b[1],e:a[1],grow:!!el.querySelector('.tin')&&!el.classList.contains('vt')&&!el.style.getPropertyValue('--tilt')};
-    fill(o.r0,o.r1,o.c0,o.c1,true);els.push(o);
-    if(el.querySelector('.tin'))for(var y=o.r0;y<o.r1&&y<R;y++)seatR[y]=true;
+    var a=span(el.style.gridRowStart,el.style.gridRowEnd),b=span(el.style.gridColumnStart,el.style.gridColumnEnd),y,x;
+    var tin=el.querySelector('.tin');
+    for(y=a[0];y<a[1]&&y<R;y++){keepR[y]=true;if(tin)seatR[y]=true}
+    for(x=b[0];x<b[1]&&x<C;x++)keepC[x]=true;
+    /* Table tournée : ses places sont reposées directement dans le sens de la feuille. */
+    if(tin&&el.classList.contains('vt')){
+      var rr=((Math.round((parseFloat(el.style.getPropertyValue('--ang'))||0)/90)%4)+4)%4;
+      var w=+tin.style.getPropertyValue('--tw'),h=+tin.style.getPropertyValue('--th');
+      tin.dataset.st=tin.getAttribute('style');
+      if(rr%2){tin.style.setProperty('--tw',h);tin.style.setProperty('--th',w)}
+      tin.querySelectorAll(':scope>.seat').forEach(function(se){
+        var lx=parseInt(se.style.gridColumnStart,10)-1,ly=parseInt(se.style.gridRowStart,10)-1,nx=lx,ny=ly;
+        if(rr===1){nx=h-1-ly;ny=lx}else if(rr===2){nx=w-1-lx;ny=h-1-ly}else if(rr===3){nx=ly;ny=w-1-lx}
+        se.dataset.st=se.getAttribute('style');se.style.gridArea=(ny+1)+' / '+(nx+1);
+      });
+    }
   });
-  els.sort(function(x,y){return x.r0-y.r0||x.c0-y.c0});
-  var keepR=occ.map(function(row){return row.some(Boolean)}),keepC=[];
-  for(c=0;c<C;c++){keepC[c]=false;for(r=0;r<R;r++)if(occ[r][c])keepC[c]=true}
-  els.forEach(function(o){if(!o.grow)return;while(free(o.r1,o.c0,o.c1)){fill(o.r1,o.r1+1,o.c0,o.c1,true);o.r1++}});
-  els.forEach(function(o){
-    if(!o.grow)return;
-    while(o.r1>o.e&&!keepR[o.r1-1])o.r1--;
-    if(o.r1===o.e)return;
-    o.el.dataset.ga=o.el.style.gridArea;
-    o.el.style.gridRow=(o.r0+1)+' / span '+(o.r1-o.r0);
-  });
-  /* Rangée sans place d'élève (bureau du prof, paillasse, armoire…) : juste assez haute pour son étiquette. */
-  var used=function(n,f,small){var out=[];for(var k=0;k<n;k++)out.push(!f(k)?'0px':small&&small(k)?'9mm':'minmax(0,1fr)');return out.join(' ')};
+  var used=function(n,f,small){var out=[];for(var i=0;i<n;i++)out.push(!f(i)?'0px':small&&small(i)?'9mm':'minmax(0,1fr)');return out.join(' ')};
   if(any){
     g.style.setProperty('--nrows',used(R,function(y){return keepR[y]},function(y){return !seatR[y]}));
     g.style.setProperty('--ncols',used(C,function(x){return keepC[x]}));
@@ -3014,7 +3019,7 @@ window.addEventListener('afterprint',function(){
   if(!document.documentElement.classList.contains('print-notes'))return;
   document.documentElement.classList.remove('print-notes');
   var g=$('grid');g.style.removeProperty('--nrows');g.style.removeProperty('--ncols');
-  g.querySelectorAll(':scope>.tbl[data-ga]').forEach(function(el){el.style.gridArea=el.dataset.ga;delete el.dataset.ga});
+  g.querySelectorAll('[data-st]').forEach(function(el){el.setAttribute('style',el.dataset.st);delete el.dataset.st});
 });
 /* Un plan imprimé (bouton ou Ctrl + P) va dans l'historique. */
 window.addEventListener('beforeprint',function(){if(pres.hidden)recordUsed('print')});
