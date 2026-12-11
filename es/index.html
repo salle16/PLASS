@@ -332,6 +332,19 @@ textarea{width:100%;resize:vertical}
   .seat .nm{font-size:11pt}
   .board,.chair,.tdesk,.seat,.tin,.wall,.tnum{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tnum{max-width:none;padding:.3mm 1.6mm;font-size:8pt;border-width:.5mm;box-shadow:none}
+  /* Impression avec place pour écrire : tables aussi grandes que possible, peu d'espace entre elles,
+     prénom en petit en haut à gauche de la place. */
+  html.print-notes .floor{gap:2.5mm}
+  html.print-notes .board{padding:1.2mm;font-size:7pt;border-bottom-width:1.5mm}
+  html.print-notes .grid{height:150mm;gap:2mm;
+    grid-template-rows:var(--nrows,repeat(var(--rows),minmax(0,1fr)));grid-template-columns:var(--ncols,repeat(var(--cols),minmax(0,1fr)))}
+  html.print-notes .chair{display:none}
+  html.print-notes .seat{place-items:start;padding:.8mm 1.3mm;text-align:left}
+  html.print-notes .tbl:has(.tnum) .seat{padding-top:3mm}
+  html.print-notes .tbl[style*="--tilt"] .seat{place-items:center;padding:.8mm}
+  html.print-notes .seat .nm{font-size:8pt;line-height:1.1;-webkit-line-clamp:2}
+  html.print-notes .seat .gh svg{width:4mm;height:4mm}
+  html.print-notes .print-brand{margin-top:2mm}
 }
 
 .picker{display:flex;align-items:center;gap:4px}
@@ -589,6 +602,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <option value="data">Copia de seguridad</option>
             <option value="pdf">Exportar en PDF</option>
             <option value="print">Imprimir</option>
+            <option value="printNotes">Imprimir con espacio para escribir</option>
           </select>
         </div>
         <div class="tools" id="layoutTools" hidden>
@@ -827,6 +841,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <ul>
               <li><b>Exportar en PDF</b>: un archivo PDF listo para enviar, imprimir o subir a la plataforma educativa, una página A4 apaisada con la clase, el aula, la fecha y el plano (en vista alumno o vista profesor, como en pantalla). Como la vista en grande, no muestra candados, criterio ni asientos preferidos; sí incluye los nombres de las mesas. El archivo se guarda normalmente en la carpeta Descargas; si no aparece, autorice la descarga en el navegador o use <b>Imprimir</b> y después «Guardar como PDF».</li>
               <li><b>Imprimir</b>: una página apaisada con la clase, el aula y el plano.</li>
+              <li><b>Imprimir con espacio para escribir</b>: la misma página, pero las mesas ocupan toda la hoja (menos espacio entre ellas, sin sillas) y cada nombre aparece en pequeño arriba a la izquierda de su sitio. Práctico para tomar notas a mano en el plano en papel.</li>
               <li><b>Copia de seguridad</b>: abre el panel de copias de seguridad (vea más abajo).</li>
             </ul>
           </li>
@@ -2958,6 +2973,29 @@ window.addEventListener('afterprint',function(){sizeVert($('grid'))});
 function doPrint(){
   try{window.print()}catch(err){flash('La impresión no está disponible aquí: use Ctrl+P (o ⌘P).')}
 }
+/* Impression avec place pour écrire : la classe print-notes ne change que la page imprimée, puis elle est retirée.
+   Les rangées et colonnes sans aucune table (allées) sont réduites à rien, pour laisser toute la place aux tables. */
+function doPrintNotes(){
+  var g=$('grid'),p=plan(),R=[],C=[],i,any=false;
+  for(i=0;i<p.rows;i++)R[i]=false;
+  for(i=0;i<p.cols;i++)C[i]=false;
+  var mark=function(A,st,en){
+    var a=parseInt(st,10)-1,m=/span\s*(\d+)/.exec(en||''),b=m?a+(+m[1]):(parseInt(en,10)-1||a+1);
+    for(var k=Math.max(0,a);k<Math.min(A.length,b);k++)A[k]=true;
+  };
+  g.querySelectorAll(':scope>.tbl').forEach(function(el){
+    if(!el.style.gridRowStart)return;any=true;
+    mark(R,el.style.gridRowStart,el.style.gridRowEnd);mark(C,el.style.gridColumnStart,el.style.gridColumnEnd);
+  });
+  var tr=function(A){return A.map(function(o){return o?'minmax(0,1fr)':'0px'}).join(' ')};
+  if(any){g.style.setProperty('--nrows',tr(R));g.style.setProperty('--ncols',tr(C))}
+  document.documentElement.classList.add('print-notes');
+  doPrint();
+}
+window.addEventListener('afterprint',function(){
+  document.documentElement.classList.remove('print-notes');
+  $('grid').style.removeProperty('--nrows');$('grid').style.removeProperty('--ncols');
+});
 /* Un plan imprimé (bouton ou Ctrl + P) va dans l'historique. */
 window.addEventListener('beforeprint',function(){if(pres.hidden)recordUsed('print')});
 
@@ -3670,6 +3708,7 @@ $('fileMenu').addEventListener('change',function(e){
   if(v==='data'){var h=$('dataPanel');h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});$('btnSaveFile').focus({preventScroll:true})}
   else if(v==='pdf')exportPdf();
   else if(v==='print')doPrint();
+  else if(v==='printNotes')doPrintNotes();
 });
 $('dataClose').addEventListener('click',function(){$('dataPanel').hidden=true;$('fileMenu').focus({preventScroll:true})});
 $('btnText').addEventListener('click',function(){
