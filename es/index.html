@@ -212,7 +212,6 @@ textarea{width:100%;resize:vertical}
 .room{display:flex;flex-direction:column;gap:12px;min-width:0}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tools.end{margin-left:auto}
 #layoutTools{flex:1 1 100%;gap:10px 24px;padding-top:4px}
 .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .palette{display:flex;flex-wrap:wrap;gap:8px}
@@ -448,6 +447,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
+/* Bouton icône seule (retour en arrière) */
+.btn.icon-only{padding:7px 9px}
+/* Menu « Élément choisi » (onglet Salle) */
+.selmenu{position:relative}
+.selmenu>summary{list-style:none;cursor:pointer;font:600 .85rem var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
+.selmenu>summary::-webkit-details-marker{display:none}
+.selmenu>summary::after{content:" ▾";color:var(--muted)}
+.selmenu>summary:hover,.selmenu[open]>summary{border-color:var(--accent)}
+.selmenu.off>summary{color:var(--muted)}
+.selmenu.on>summary{background:var(--accent-soft);border-color:var(--accent)}
+.sel-menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:250px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.sel-menu .btn{border-color:transparent;justify-content:flex-start;width:100%;white-space:nowrap}
+.sel-menu .btn:hover:not(:disabled){border-color:var(--accent)}
+.sel-menu .btn[hidden]{display:none}
+.sel-menu .btn[data-kbd]::after{content:attr(data-kbd);margin-left:auto;padding-left:18px;font-weight:500;font-size:.75rem;color:var(--muted)}
 /* Menu Sauvegarde / PDF / impression */
 .file-menu{font:600 .85rem var(--font-body);padding:7px 10px;cursor:pointer}
 /* Historique des plans */
@@ -626,6 +640,18 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnClear" type="button" title="Los alumnos con candado conservan su asiento">Vaciar asientos</button>
           <button class="btn" id="btnHist" type="button" title="Planos ya utilizados con esta clase">Historial</button>
         </div>
+        <div class="group" id="sizeTools" hidden><span class="tools-label">Tamaño</span>
+          <span class="stepper"><span>Columnas</span>
+            <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Quitar una columna">−</button>
+            <output id="colsVal"></output>
+            <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Añadir una columna">+</button>
+          </span>
+          <span class="stepper"><span>Filas</span>
+            <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Quitar una fila">−</button>
+            <output id="rowsVal"></output>
+            <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Añadir una fila">+</button>
+          </span>
+        </div>
         <div class="tools end">
           <button class="btn" id="btnSide" type="button" aria-pressed="false" aria-controls="side" title="Ocultar la lista de alumnos, las reglas y las marcas del plano para mostrar la pantalla a la clase (tecla L)">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16" stroke="currentColor" stroke-width="2"/></svg>
@@ -633,9 +659,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnPresent" type="button" title="Solo el plano, a pantalla completa, para proyectarlo">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Mostrar en grande</button>
-          <button class="btn" id="btnUndo" type="button" title="Volver atrás, una acción cada vez (Ctrl + Z)">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Deshacer</button>
+          <button class="btn icon-only" id="btnUndo" type="button" title="Volver atrás, una acción cada vez (Ctrl + Z)" aria-label="Deshacer">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <label class="sr" for="fileMenu">Copia de seguridad, exportar a PDF o imprimir</label>
           <select id="fileMenu" class="file-menu" title="Guardar una copia de las clases, exportar el plano en PDF o imprimirlo">
             <option value="">Copia, PDF, imprimir…</option>
@@ -646,27 +671,27 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         </div>
         <div class="tools" id="layoutTools" hidden>
           <div class="group"><span class="tools-label">Colocar</span><span class="palette" id="palette"></span></div>
-          <div class="group"><span class="tools-label">Elemento elegido</span>
-            <button class="btn" id="btnRotL" type="button" title="Girar a la izquierda (Mayús + R)">
+          <details class="selmenu" id="selMenu"><summary title="Girar, inclinar, duplicar o quitar la mesa o el elemento elegido en el aula">Elemento elegido</summary><div class="sel-menu" id="selMenuList">
+            <button class="btn" data-kbd="Mayús + R" id="btnRotL" type="button" title="Girar a la izquierda (Mayús + R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
               Girar a la izquierda</button>
-            <button class="btn" id="btnRotR" type="button" title="Girar a la derecha (R)">
+            <button class="btn" data-kbd="R" id="btnRotR" type="button" title="Girar a la derecha (R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Girar a la derecha</button>
-            <button class="btn" id="btnTiltL" type="button" title="Inclinar 15° a la izquierda (Mayús + T)">
+            <button class="btn" data-kbd="Mayús + T" id="btnTiltL" type="button" title="Inclinar 15° a la izquierda (Mayús + T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Inclinar ↺</button>
-            <button class="btn" id="btnTiltR" type="button" title="Inclinar 15° a la derecha (T)">
+            <button class="btn" data-kbd="T" id="btnTiltR" type="button" title="Inclinar 15° a la derecha (T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
               Inclinar ↻</button>
-            <button class="btn" id="btnTiltZ" type="button" title="Volver a poner la mesa recta">Enderezar</button>
-            <button class="btn" id="btnTDup" type="button">Duplicar</button>
-            <button class="btn" id="btnWLong" type="button" hidden>Más larga</button>
-            <button class="btn" id="btnWShort" type="button" hidden>Más corta</button>
-            <button class="btn" id="btnTDel" type="button" title="Eliminar (tecla Supr)">Quitar</button>
-          </div>
+            <button class="btn" data-kbd="0" id="btnTiltZ" type="button" title="Volver a poner la mesa recta">Enderezar</button>
+            <button class="btn" data-kbd="D" id="btnTDup" type="button">Duplicar</button>
+            <button class="btn" data-kbd="+" id="btnWLong" type="button" hidden>Más larga</button>
+            <button class="btn" data-kbd="−" id="btnWShort" type="button" hidden>Más corta</button>
+            <button class="btn" data-kbd="Supr" id="btnTDel" type="button" title="Eliminar (tecla Supr)">Quitar</button>
+          </div></details>
           <div class="group"><label class="tools-label" for="presetSelect">Modelo</label>
-            <select id="presetSelect" title="Sustituye las mesas del aula por un modelo (Deshacer para volver atrás)">
+            <select id="presetSelect" title="Sustituye las mesas del aula por un modelo (flecha de volver o Ctrl + Z para volver atrás)">
               <option value="">Elegir un modelo…</option>
               <option value="pairs">Parejas</option>
               <option value="trios">Mesas de tres</option>
@@ -680,18 +705,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <span class="tname-tools group"><label class="tools-label" for="tnameEdit">Nombre de la mesa</label>
             <input type="text" id="tnameEdit" maxlength="24" placeholder="p. ej. Equipo 1" autocomplete="off" title="Para el trabajo en grupo: haga clic en una mesa y escriba su nombre (Intro para validar). Déjelo vacío para quitar el nombre. Los nombres son propios de la clase abierta.">
             <button class="btn" id="btnTnClear" type="button" title="Quita los nombres de todas las mesas, solo para esta clase">Borrar los nombres</button></span>
-          </div>
-          <div class="group"><span class="tools-label">Tamaño</span>
-            <span class="stepper"><span>Columnas</span>
-              <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Quitar una columna">−</button>
-              <output id="colsVal"></output>
-              <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Añadir una columna">+</button>
-            </span>
-            <span class="stepper"><span>Filas</span>
-              <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Quitar una fila">−</button>
-              <output id="rowsVal"></output>
-              <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Añadir una fila">+</button>
-            </span>
           </div>
         </div>
       </div>
@@ -765,166 +778,94 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <button class="btn" id="helpClose" type="button">Cerrar (Esc)</button>
     </div>
     <nav class="help-nav" aria-label="Índice">
-      <a href="#h-start">Empezar</a><a href="#h-class">Clases y aulas</a><a href="#h-add">Añadir alumnos</a>
-      <a href="#h-seat">Sentar</a><a href="#h-rules">Asientos, candados, reglas</a><a href="#h-ghost">Fantasmas y criterio</a><a href="#h-hist">Historial y vecinos</a><a href="#h-room">Organizar el aula</a>
-      <a href="#h-show">Mostrar e imprimir</a><a href="#h-save">Copia de seguridad</a><a href="#h-keys">Atajos</a><a href="#h-faq">Preguntas</a>
+      <a href="#h-start">Empezar</a><a href="#h-add">Alumnos</a><a href="#h-seat">Sentar</a>
+      <a href="#h-rules">Reglas de la mezcla</a><a href="#h-room">Aula</a>
+      <a href="#h-show">Mostrar, imprimir, guardar</a><a href="#h-keys">Atajos</a><a href="#h-faq">Preguntas</a>
     </nav>
     <div class="help-body" id="helpBody">
       <section id="h-start">
-        <h3>Empezar en cuatro pasos</h3>
+        <h3>Empezar</h3>
         <ol>
-          <li><b>Elija la clase</b> en la lista <b>Clase</b>, arriba, o «+ Nueva clase».</li>
-          <li><b>Añada los alumnos</b>: pegue la lista en el cuadro de la izquierda o importe un archivo de la plataforma del centro o de una hoja de cálculo.</li>
-          <li><b>Elija el aula</b> en la lista <b>Aula</b>, o «+ Nueva aula», y coloque las mesas, la mesa del profesor o de laboratorio, las puertas y las ventanas en la pestaña <b>Aula</b>.</li>
-          <li><b>Haga clic en Mezclar</b>: todos quedan sentados, respetando sus reglas.</li>
+          <li><b>Clase</b> (arriba): elija la clase, o «+ Nueva clase».</li>
+          <li><b>Alumnos</b>: pegue la lista en el recuadro de la izquierda, o use <b>Importar una lista</b> (Excel, CSV).</li>
+          <li><b>Aula</b>: elija el aula, o «+ Nueva aula», y después coloque las mesas en la pestaña <b>Aula</b>.</li>
+          <li><b>Mezclar</b>: todos quedan sentados, según sus reglas.</li>
         </ol>
-        <p>La primera vez, la aplicación se abre con un ejemplo: la clase «2.º ESO Hechizos» en el «Aula Encantada», 27 alumnos ficticios y un fantasma en 30 asientos (mesas dobles en espiga a los lados, tres mesas de tres en el centro, mesa de laboratorio y mesa del profesor, ventanas a la derecha, cada mesa con nombre de equipo: los Duendes, los Trasgos, los Fantasmas…), con consignas de ejemplo: alumnos delante, cerca de una ventana o de la mesa del profesor, habladores (letra H) alternados y algunas reglas «quién al lado de quién», entre ellas Zoé al lado de un fantasma, además de dos planos de semanas anteriores en el historial, con «Cambiar de vecinos» marcado. Úselo para probar y después elimínelo con la papelera. Puede volver a verlo en cualquier momento con el botón <b>Ver el ejemplo</b>, arriba, sin tocar sus clases.</p>
-      </section>
-      <section id="h-class">
-        <h3>Clases y aulas</h3>
-        <ul>
-          <li><b>Clase</b>: la lista de sus clases. «+ Nueva clase» crea una vacía en el aula abierta. Escriba su nombre y pulse Intro.</li>
-          <li><b>Aula</b>: la lista de sus aulas. Al elegir un aula, la clase abierta pasa a ella y los alumnos se vuelven a sentar en orden. «+ Nueva aula» crea una y abre la pestaña Aula para colocar las mesas.</li>
-          <li>El <b>lápiz</b> cambia el nombre, la <b>papelera</b> elimina (haga clic dos veces para confirmar).</li>
-          <li>Un aula sirve para todas las clases que tienen clase en ella: si mueve una mesa, se mueve para todas esas clases. Cada clase conserva sus alumnos y sus asientos.</li>
-          <li>Una misma clase puede tener <b>reglas distintas según el aula</b> («quién al lado de quién» y asientos preferidos). La primera vez que va a un aula, recupera las reglas del aula anterior; lo que cambie después solo vale para esa aula. Al volver al aula anterior, encontrará sus reglas.</li>
-          <li>Un aula que todavía usa otra clase no se puede eliminar.</li>
-        </ul>
+        <p><b>Ver el ejemplo</b> (arriba) abre una clase inventada para probarlo todo sin tocar sus clases. El <b>lápiz</b> cambia el nombre de una clase o un aula, la <b>papelera</b> la elimina.</p>
       </section>
       <section id="h-add">
-        <h3>Añadir alumnos</h3>
+        <h3>Alumnos</h3>
         <ul>
-          <li><b>A mano</b>: un nombre por línea, o separados por comas, y después <b>Añadir a la lista</b> (o Ctrl + Intro).</li>
-          <li><b>Desde una hoja de cálculo o la plataforma del centro</b>: <b>Importar una lista…</b> lee archivos .csv, .xlsx y .ods. También puede pegar en el cuadro filas copiadas de Excel o de otro programa.</li>
-          <li>Una ventana muestra las columnas encontradas (apellidos, nombre): corríjalas si hace falta y compruebe la vista previa.</li>
-          <li>Elija cómo se muestran los nombres: solo el nombre (se añade la inicial del apellido cuando dos nombres coinciden), nombre e inicial, nombre y apellido, o APELLIDO y nombre.</li>
-          <li>La lista se toma tal cual, en la clase abierta: una posible columna «Clase» se ignora. Un grupo de alumnos de varias clases (optativa, desdoble…) se importa, por tanto, completo.</li>
-          <li>Los alumnos que ya están en la lista se omiten. Marque «Sustituir» para empezar de cero.</li>
-          <li>Los archivos .xls antiguos no se leen: guárdelos en .xlsx o .csv.</li>
+          <li>Un nombre por línea (o separados por comas) y después <b>Añadir a la lista</b>. <b>Importar una lista</b> lee archivos .csv, .xlsx y .ods: compruebe las columnas y elija cómo se muestran los nombres.</li>
+          <li>Haga doble clic en un nombre para cambiarlo. La casilla delante del nombre marca a un alumno como <b>ausente</b>: no se le sienta.</li>
+          <li><b>Secciones</b> (arriba de la lista): marque solo los ajustes que use. Una sección desmarcada se oculta y no cuenta al mezclar, sin borrar nada.</li>
         </ul>
       </section>
       <section id="h-seat">
-        <h3>Sentar a los alumnos</h3>
+        <h3>Sentar</h3>
         <ul>
-          <li>Haga clic en un alumno (en la lista o en el plano) y después en un asiento. Si el asiento está ocupado, los dos alumnos se intercambian. También puede arrastrar y soltar.</li>
-          <li>Para dejar a un alumno sin asiento: arrástrelo a la lista de la izquierda, o selecciónelo y haga clic en «Devolver a la lista».</li>
-          <li><b>Mezclar</b> sienta a todos al azar, respetando asientos preferidos, candados, reglas y alternancia. Usa toda el aula y nunca deja dos asientos vacíos (fantasmas) juntos, ni siquiera al fondo; cuando es posible sin eso, deja los asientos libres más bien hacia el fondo. Las reglas «quién al lado de quién» van primero. Con <b>Cambiar de vecinos</b> marcado, evita también los vecinos de los últimos planos. <b>Orden alfabético</b> sienta por orden de nombre.</li>
-          <li><b>Vaciar asientos</b> devuelve a todos a la lista, salvo a los alumnos con candado.</li>
-          <li><b>Historial</b>: los planos ya utilizados con la clase, para recuperar uno (vea más abajo).</li>
-          <li><b>Deshacer</b> (o <kbd>Ctrl</kbd> + <kbd>Z</kbd>) vuelve atrás tras un error, una acción cada vez (hasta 40): colocación, mezcla, mesas, modelo, puertas y ventanas, reglas…</li>
-          <li><b>Vista alumno / Vista profesor</b>: el aula vista desde el fondo o, al revés, desde la pizarra.</li>
+          <li>Haga clic en un alumno y después en un asiento (o arrástrelo). Si el asiento está ocupado, los dos se intercambian.</li>
+          <li><b>Mezclar</b> sienta a todos al azar, respetando sus reglas. <b>Orden alfabético</b> y <b>Vaciar asientos</b> hacen lo que dicen.</li>
+          <li>La <b>flecha de volver</b> (o <kbd>Ctrl</kbd> + <kbd>Z</kbd>) deshace la última acción.</li>
+          <li><b>Vista alumno / Vista profesor</b>: el aula vista desde el fondo o desde la pizarra.</li>
+          <li><b>Historial</b>: los planos ya utilizados (impresos, exportados, mostrados en grande o mantenidos una hora). <b>Recuperar este plano</b> vuelve a sentar a los alumnos en esos asientos.</li>
         </ul>
       </section>
       <section id="h-rules">
-        <h3>Asiento preferido, candado y reglas</h3>
+        <h3>Reglas de la mezcla</h3>
         <ul>
-          <li><b>Menú junto al nombre</b> (— / Delante / Al fondo / Ventana / Mesa prof.): al mezclar, el alumno se sienta en las primeras filas, en las últimas, cerca de una ventana o cerca de la mesa del profesor (o de laboratorio). Un pequeño icono lo recuerda en su asiento. Ventana y Mesa prof. solo cuentan si el aula tiene una ventana, una mesa del profesor o una mesa de laboratorio.</li>
-          <li><b>Cambiar el nombre de un alumno</b>: haga doble clic en su nombre en la lista (o selecciónelo y pulse «Cambiar nombre» en la barra de estado, o la tecla <kbd>F2</kbd>), escriba el nuevo nombre y pulse Intro. Esc cancela. Se conservan su asiento, sus reglas y el historial.</li>
-          <li><b>Casilla</b> delante del nombre: el alumno está <b>ausente</b> en la sesión. Sigue en la clase, pero su nombre desaparece del plano (en pantalla, en grande, impreso y en PDF) y la mezcla no lo sienta. Desmarque la casilla cuando vuelva.</li>
-          <li><b>Candado</b> (alumnos sentados): el alumno conserva su asiento al mezclar.</li>
-          <li><b>Mano</b> junto al nombre: el alumno es zurdo (una manita lo recuerda en su asiento). Al mezclar, los zurdos van primero a los <b>asientos para zurdos</b> (vea la pestaña Aula); un diestro solo ocupa uno si no le queda otro asiento. La mezcla evita también sentar a un zurdo justo a la derecha de un diestro, para que sus codos no choquen al escribir (izquierda y derecha vistas desde el asiento del alumno).</li>
-          <li><b>Quién al lado de quién</b>: elija dos alumnos y el tipo de regla:
-            <ul>
-              <li><b>no al lado de</b>: dos alumnos son vecinos mientras ningún alumno se siente entre ellos, al lado, delante, detrás o en diagonal. Un asiento vacío o un pasillo no los separa: tiene que haber otro alumno entre ellos (o más de 3 casillas de distancia);</li>
-              <li><b>no en la misma mesa / isla que</b>: en mesas o islas distintas;</li>
-              <li><b>al lado de</b>: sentados juntos, también en una mesa colocada a lo largo o a ambos lados de una esquina (el final de un lado de la U y el principio del fondo); como máximo dos vecinos por alumno.</li>
-            </ul>
-          </li>
-          <li>Las reglas y los asientos preferidos son <b>propios del aula abierta</b>: la misma clase puede tener otros en otra aula (vea «Clases y aulas»).</li>
-          <li>Una regla no respetada aparece en naranja en la lista. Si la mezcla no consigue respetarlo todo, añada o separe mesas, o flexibilice una regla.</li>
-        </ul>
-      </section>
-      <section id="h-ghost">
-        <h3>Fantasmas y criterio sí / no</h3>
-        <ul>
-          <li><b>Fantasmas</b>: todo asiento libre muestra un pequeño fantasma. Para imponer un asiento vacío junto a un alumno (o lejos de él), cree una regla «Quién al lado de quién» con <b>Fantasma (asiento vacío)</b> como segundo alumno: se crea un fantasma para esa regla. Se sienta y se fija con el candado como un alumno. Al eliminar la regla, desaparece.</li>
-          <li><b>Bloquear un asiento</b>: sin ningún alumno seleccionado, haga clic en un asiento libre del plano. Un fantasma con candado se instala en él y lo mantiene vacío en cada mezcla (silla rota, demasiado cerca del radiador…). Vuelva a hacer clic para desbloquearlo, o quite su candado en la lista de la izquierda. Un asiento bloqueado es propio del aula.</li>
-          <li><b>Mesa individual</b>: el botón con forma de mesita, junto al nombre de un alumno, le da una mesa para él solo al mezclar: ningún otro alumno en su mesa ni justo a su lado en una mesa que toque la suya. La regla aparece en «Quién al lado de quién», con un aviso si el aula no permite respetarla (hacen falta suficientes mesas, o mesas dobles con un asiento libre). Se combina con Delante, Al fondo, Ventana o Mesa prof.</li>
-          <li>Todos los asientos libres muestran también un fantasma, exactamente igual: en el plano, en grande o impreso, los alumnos no pueden saber qué asientos vacíos se han impuesto. Usted los encuentra en la lista de la izquierda (solo aparecen los fantasmas impuestos) y en la información emergente del asiento.</li>
-          <li>Ejemplo: «Leo al lado de Fantasma» mantiene siempre un asiento vacío junto a Leo, en su mesa, y ningún alumno justo a su lado: Leo queda solo (al otro lado, si lo hay, solo hay un asiento libre). Un fantasma impuesto no cuenta en el número de alumnos, pero ocupa un asiento.</li>
-          <li><b>Criterio sí / no</b>: dele un nombre (Hablador, Chica…) y haga clic en la letra junto al nombre de cada alumno afectado. La letra aparece también en su asiento.</li>
-          <li>Marque <b>alternar</b> para que la mezcla siente juntos a un «sí» y a un «no» (un hablador con uno tranquilo, una chica con un chico), en la medida en que el aula lo permita. Las reglas «quién al lado de quién» van primero.</li>
-          <li><b>Niveles</b> (actívelos en <b>Secciones</b>): el pequeño menú junto al nombre da al alumno un nivel de 1 a 4 (usted decide qué significa 1 o 4; «–»: sin nivel). En el recuadro <b>Niveles</b>, elija «niveles parecidos» (juntos, alumnos del mismo nivel o con un nivel de diferencia), «niveles distintos» (tutoría) o «apoyo (2 niveles)»: por ejemplo N1 con N4, cada N1 se sienta junto a un N4 (y al revés) y los N2 y N3 quedan entre ellos. Luego haga clic en Mezclar; la barra de estado indica cuántos alumnos quedan sin pareja. Las reglas «quién al lado de quién» tienen prioridad. El nivel aparece en pequeño en el asiento en su vista de trabajo, nunca en pantalla grande, al imprimir ni en PDF.</li>
-          <li><b>Secciones</b>: el botón en la parte superior de la lista de alumnos permite marcar solo las funciones que usa (sitio deseado, zurdos, mesa individual, quién al lado de quién, criterio, niveles, cambiar de vecinos). Una sección desmarcada desaparece de la pantalla y no cuenta al mezclar, pero no se borra nada: márquela de nuevo y todo vuelve. Esta elección se guarda en este ordenador, para todas las clases.</li>
-        </ul>
-      </section>
-      <section id="h-hist">
-        <h3>Historial de planos y cambiar de vecinos</h3>
-        <ul>
-          <li>PLASS guarda automáticamente, para cada clase, los planos <b>utilizados</b>: impresos, exportados en PDF, mostrados en grande o mantenidos al menos una hora antes de una nueva mezcla. Las mezclas probadas y luego descartadas no se guardan. Como máximo 20 planos por clase.</li>
-          <li>Botón <b>Historial</b>: la fecha y el uso de cada plano. <b>Ver</b> muestra el plano, <b>Recuperar este plano</b> vuelve a sentar a los alumnos en esos asientos (Deshacer vuelve atrás) y la cruz lo quita del historial. <b>Guardar el plano actual</b> lo añade a mano.</li>
-          <li>Si el aula ha cambiado desde entonces, los alumnos cuya mesa ya no existe se quedan sin asiento al recuperar un plano.</li>
-          <li><b>Cambiar de vecinos</b> (panel izquierdo): al mezclar, PLASS evita volver a sentar juntos a dos alumnos que ya eran vecinos en el último plano (o en los 2 o 3 últimos, a elegir). Las reglas «quién al lado de quién», los asientos para zurdos y «nunca dos asientos vacíos juntos» van primero; «al lado de» se respeta siempre.</li>
-          <li>La barra de estado indica cuántas parejas de vecinos ya estaban juntas en el plano anterior.</li>
+          <li><b>Menú junto al nombre</b>: Delante, Al fondo, Ventana o Mesa prof.</li>
+          <li><b>Candado</b>: el alumno conserva su asiento. <b>Mano</b>: zurdo. <b>Mesita</b>: mesa individual, sin vecino.</li>
+          <li><b>Quién al lado de quién</b>: «no al lado de», «no en la misma mesa» o «al lado de». Una regla no respetada aparece en naranja.</li>
+          <li><b>Fantasmas</b>: haga clic en un asiento libre para bloquearlo. Elija «Fantasma» en una regla para imponer un asiento vacío junto a un alumno.</li>
+          <li><b>Criterio</b> (p. ej. Hablador): haga clic en la letra junto a los alumnos afectados; «alternar» sienta un «sí» junto a un «no».</li>
+          <li><b>Niveles</b> 1 a 4: niveles parecidos, distintos, o apoyo (p. ej. cada N1 junto a un N4).</li>
+          <li><b>Cambiar de vecinos</b>: evita volver a sentar juntos a los vecinos de los últimos planos.</li>
+          <li>Las reglas y los sitios deseados son propios de cada aula.</li>
         </ul>
       </section>
       <section id="h-room">
-        <h3>Organizar el aula (pestaña Aula)</h3>
+        <h3>Aula</h3>
         <ul>
-          <li><b>Colocar</b>: elija una mesa individual, una mesa doble o una isla de 4 (botones), u otro elemento del menú <b>Otros elementos…</b> (mesa de tres, mesa de cuatro, isla de 6, mesa del profesor, mesa de laboratorio, mueble, puerta, ventana, asiento para zurdos), y haga clic en el aula. La mesa de laboratorio mide 4 casillas; gírela para ponerla junto a una pared.</li>
-          <li><b>Asiento para zurdos</b> (menú Otros elementos): elija esta herramienta y haga clic en los asientos preparados para zurdos (silla o pala a la izquierda); vuelva a hacer clic para quitar la marca. Una pequeña pala violeta los señala, también en grande y al imprimir. Como las mesas, estos asientos valen para todas las clases del aula.</li>
-          <li><b>Puertas y ventanas</b>: elija Puerta o Ventana en el menú Otros elementos y haga clic directamente en el borde del aula, donde la quiera: se coloca en la pared más cercana al clic (línea marrón para una puerta, azul claro para una ventana). Arrástrela a lo largo de una pared o hacia otra pared; «Más larga / Más corta» ajusta su tamaño.</li>
-          <li><b>Mover</b>: arrastre una mesa. Mientras la arrastra, la mesa se queda en su sitio y un marco punteado muestra exactamente dónde quedará; si es rojo, el sitio está ocupado y la mesa no se mueve. También puede seleccionarla y usar las flechas del teclado.</li>
-          <li><b>Elemento elegido</b>: girar, inclinar de 15° en 15° (hasta 45°), enderezar, duplicar, quitar.</li>
-          <li><b>Modelo</b> (menú desplegable): parejas, mesas de tres, mesas individuales, islas de 4, en espiga, en U, en autobús o vaciar el aula. Sustituye las mesas del aula; los alumnos ya sentados ocupan los nuevos asientos en orden. Si se equivoca, <b>Deshacer</b>.</li>
-          <li><b>Nombre de la mesa</b> (trabajo en grupo): haga clic en una mesa donde se sienten alumnos (individual, doble, de tres, de cuatro, isla de 4 o de 6), escriba su nombre en el cuadro <b>Nombre de la mesa</b> (a la derecha del menú Modelo) y valide con Intro (24 caracteres como máximo, por ejemplo «Equipo 1» o «Los Linces»). El nombre aparece en la esquina de la mesa. Deje el cuadro vacío para quitar el nombre; <b>Borrar los nombres</b> los quita todos. A diferencia de las mesas, los nombres son <b>propios de cada clase</b>: dos clases que comparten el aula tienen cada una sus nombres de equipo. No influyen en la mezcla.</li>
-          <li><b>Tamaño</b>: número de columnas y de filas.</li>
-          <li>Las pequeñas <b>sillas</b> muestran dónde se sientan los alumnos; su línea oscura es el respaldo.</li>
+          <li><b>Tamaño</b> (arriba): número de columnas y de filas.</li>
+          <li><b>Colocar</b>: elija una mesa (o un elemento en <b>Otros elementos</b>: mesa del profesor, mesa de laboratorio, puerta, ventana, asiento para zurdos…) y después haga clic en el aula. Arrastre una mesa para moverla.</li>
+          <li>Menú <b>Elemento elegido</b>: girar, inclinar, enderezar, duplicar, quitar, con sus atajos de teclado.</li>
+          <li><b>Modelo</b>: parejas, islas, en U, en autobús… (sustituye las mesas).</li>
+          <li><b>Nombre de la mesa</b>: haga clic en una mesa y escriba un nombre de equipo.</li>
+          <li>Un aula sirve para todas las clases que tienen clase en ella.</li>
         </ul>
       </section>
       <section id="h-show">
-        <h3>Mostrar en grande e imprimir</h3>
+        <h3>Mostrar, imprimir, guardar</h3>
         <ul>
-          <li><b>Mostrar en grande</b>: solo el plano, a pantalla completa, con los nombres lo más grandes posible, para proyectarlo. No aparecen asientos preferidos, candados, criterio ni reglas; sí los fantasmas, las puertas, las ventanas y los nombres de las mesas.</li>
-          <li>En esta vista, <b>Mezclar</b> (o la tecla M) hace una nueva distribución delante de los alumnos, respetando discretamente todas las reglas, sin ningún mensaje.</li>
-          <li><b>Ocultar la lista</b> (o la tecla L): oculta el panel izquierdo (alumnos, reglas, fantasmas, criterio), las marcas de los asientos (candado, letra del criterio, mano de los zurdos, Delante / Al fondo / Ventana / Mesa prof.) y la barra de estado. El plano ocupa todo el ancho: puede mostrar su pantalla a la clase sin desvelar sus consignas, incluso antes de mostrarlo en grande. La opción se conserva si recarga la página; <b>Mostrar la lista</b> lo hace reaparecer todo.</li>
-          <li>Menú <b>Copia, PDF, imprimir</b> (arriba a la derecha del plano):
-            <ul>
-              <li><b>Exportar en PDF</b>: un archivo PDF listo para enviar, imprimir o subir a la plataforma educativa, una página A4 apaisada con la clase, el aula, la fecha y el plano (en vista alumno o vista profesor, como en pantalla). Como la vista en grande, no muestra candados, criterio ni asientos preferidos; sí incluye los nombres de las mesas. El archivo se guarda normalmente en la carpeta Descargas; si no aparece, autorice la descarga en el navegador o use <b>Imprimir</b> y después «Guardar como PDF».</li>
-              <li><b>Imprimir</b>: una página apaisada con la clase, el aula y el plano. Las mesas ocupan toda la hoja para dejar espacio para escribir: todos los sitios tienen la misma casilla, queda poco espacio entre las mesas, las sillas no se imprimen y cada nombre aparece en pequeño arriba a la izquierda de su sitio. Las mesas en espiga o giradas se enderezan.</li>
-              <li><b>Copia de seguridad</b>: abre el panel de copias de seguridad (vea más abajo).</li>
-            </ul>
-          </li>
-          <li>Un plano exportado, impreso o mostrado en grande se añade al historial de la clase.</li>
-        </ul>
-      </section>
-      <section id="h-save">
-        <h3>Copias de seguridad y cambio de ordenador</h3>
-        <ul>
-          <li>Todo se guarda automáticamente <b>en el navegador de este ordenador</b>. Otro ordenador u otro navegador no ve sus clases.</li>
-          <li>Menú <b>Copia, PDF, imprimir → Copia de seguridad</b> y después <b>Guardar la copia de seguridad</b>: crea un archivo con todas sus clases, aulas, reglas e historiales. Hágalo después de cada cambio importante y antes de instalar una nueva versión de la aplicación.</li>
-          <li>Si ha hecho cambios y su última copia de seguridad en archivo tiene más de una semana, un aviso se lo recuerda, con un botón <b>Guardar ahora</b>. <b>Más tarde</b> lo oculta hasta el próximo cambio.</li>
-          <li>En el otro ordenador, abra la aplicación y después <b>Copia de seguridad → Abrir una copia de seguridad</b> (mismo menú). Una clase que ya existe se actualiza, sin duplicados.</li>
-          <li><b>Copiar el plano como texto</b> permite pegarlo en una hoja de cálculo o un documento. Si algunas mesas tienen nombre, la lista de alumnos de cada mesa con nombre aparece después del plano.</li>
+          <li><b>Mostrar en grande</b>: el plano solo, en pantalla completa, para proyectarlo (tecla <kbd>M</kbd> para mezclar). <b>Ocultar la lista</b> oculta sus ajustes.</li>
+          <li>Menú <b>Copia, PDF, imprimir</b>: <b>Exportar en PDF</b>, <b>Imprimir</b> (con sitio para escribir) o <b>Copia de seguridad</b>.</li>
+          <li>Todo se queda <b>en este navegador</b>. Para cambiar de ordenador: <b>Guardar la copia de seguridad</b> aquí y <b>Abrir una copia de seguridad</b> en el otro.</li>
         </ul>
       </section>
       <section id="h-keys">
         <h3>Atajos de teclado</h3>
         <table class="help-keys">
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Intro</kbd></td><td>Añadir los alumnos escritos en el cuadro</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Quitar la selección, dejar de colocar mesas, cerrar una ventana o la vista en grande</td></tr>
-          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Deshacer la última acción (⌘ + Z en Mac)</td></tr>
-          <tr><td><kbd>L</kbd></td><td>Ocultar / mostrar la lista de alumnos y las reglas</td></tr>
-          <tr><td><kbd>M</kbd></td><td>Mezclar, en la vista en grande</td></tr>
-          <tr><td>Flechas</td><td>Mover la mesa, la puerta o la ventana elegida (pestaña Aula)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Deshacer la última acción</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Deseleccionar, cerrar</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Ocultar / mostrar la lista</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Mezclar, en pantalla grande</td></tr>
+          <tr><td>Flechas</td><td>Mover el elemento elegido (pestaña Aula)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Mayús</kbd> + <kbd>R</kbd></td><td>Girar a la derecha / a la izquierda</td></tr>
-          <tr><td><kbd>T</kbd> / <kbd>Mayús</kbd> + <kbd>T</kbd></td><td>Inclinar 15° a la derecha / a la izquierda</td></tr>
+          <tr><td><kbd>T</kbd> / <kbd>Mayús</kbd> + <kbd>T</kbd></td><td>Inclinar a la derecha / a la izquierda</td></tr>
+          <tr><td><kbd>0</kbd></td><td>Enderezar</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Duplicar</td></tr>
+          <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Puerta o ventana más larga / más corta</td></tr>
           <tr><td><kbd>Supr</kbd></td><td>Quitar el elemento elegido</td></tr>
         </table>
       </section>
       <section id="h-faq">
-        <h3>Preguntas frecuentes</h3>
+        <h3>Preguntas</h3>
         <dl>
-          <dt>Mis clases han desaparecido.</dt><dd>Seguramente está en otro ordenador u otro navegador, o se ha borrado el historial del navegador. Abra su última copia de seguridad.</dd>
-          <dt>«Faltan asientos».</dt><dd>Hay más alumnos que asientos: añada mesas en la pestaña Aula.</dd>
-          <dt>Una regla sigue «no respetada».</dt><dd>El aula no permite respetarlo todo. Separe las mesas, añada más o quite una regla.</dd>
-          <dt>¿Dónde está la puerta?</dt><dd>Ahora se coloca a lo largo de una pared, como las ventanas: pestaña Aula, menú Otros elementos → Puerta, y haga clic cerca de la pared. Las antiguas puertas cuadradas de las aulas existentes siguen apareciendo; puede quitarlas.</dd>
-          <dt>Un alumno con «Mesa prof.» no está cerca de la mesa.</dt><dd>La opción solo cuenta si el aula tiene una mesa del profesor o una mesa de laboratorio. Se aplica en el siguiente Mezclar; las reglas «quién al lado de quién» van primero.</dd>
-          <dt>¿Cómo vuelvo a ver la clase de ejemplo?</dt><dd>Botón <b>Ver el ejemplo</b>, arriba. El ejemplo aparece en lugar de sus clases y puede probarlo libremente: no se guarda nada. <b>Volver a mis clases</b> (o recargar la página) le devuelve a sus clases, intactas.</dd>
-          <dt>Los alumnos acaban a menudo con los mismos vecinos.</dt><dd>Marque <b>Cambiar de vecinos</b> en el panel izquierdo. Tiene que haber al menos un plano en el historial: se añade uno en cuanto imprime, exporta en PDF o muestra un plano en grande.</dd>
-          <dt>El PDF no se descarga.</dt><dd>Mire primero en la carpeta Descargas: el archivo suele guardarse ahí sin ventana de confirmación. Si el navegador bloquea la descarga, autorícela (icono en la barra de direcciones) o use <b>Imprimir</b> con «Guardar como PDF» como impresora.</dd>
-          <dt>Los alumnos se dan cuenta de que un compañero nunca se mueve.</dt><dd>Es por el candado: quítelo antes de mezclar delante de la clase.</dd>
-          <dt>¿Cómo comparto la aplicación con un compañero?</dt><dd>Envíele el archivo HTML: se abre con un doble clic, sin instalación ni cuenta. En la versión en línea, el botón <b>Descargar la aplicación</b>, arriba, guarda ese archivo.</dd>
+          <dt>Mis clases han desaparecido.</dt><dd>¿Otro ordenador u otro navegador? Abra su última copia de seguridad.</dd>
+          <dt>Una regla sigue en naranja.</dt><dd>El aula no permite respetarlo todo: añada o separe mesas, o quite una regla.</dd>
+          <dt>El PDF no se descarga.</dt><dd>Mire en Descargas, o use Imprimir y después «Guardar como PDF».</dd>
+          <dt>¿Compartir con un colega?</dt><dd><b>Descargar la aplicación</b> (arriba) da un archivo que se abre con un doble clic, sin cuenta.</dd>
         </dl>
       </section>
     </div>
@@ -937,7 +878,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <h2 id="histTitle">Historial de planos</h2>
       <button class="btn" id="histClose" type="button">Cerrar (Esc)</button>
     </div>
-    <p class="hint">PLASS guarda automáticamente los planos utilizados con esta clase: impresos, exportados en PDF, mostrados en grande o mantenidos al menos una hora antes de una nueva mezcla (20 planos como máximo por clase). «Recuperar este plano» vuelve a sentar a los alumnos en esos asientos; Deshacer vuelve atrás.</p>
+    <p class="hint">PLASS guarda automáticamente los planos utilizados con esta clase: impresos, exportados en PDF, mostrados en grande o mantenidos al menos una hora antes de una nueva mezcla (20 planos como máximo por clase). «Recuperar este plano» vuelve a sentar a los alumnos en esos asientos; la flecha de volver vuelve atrás.</p>
     <div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="histAdd" type="button">Guardar el plano actual en el historial</button></div>
     <ul class="hist-list" id="histList"></ul>
   </div>
@@ -2456,6 +2397,7 @@ function renderRoom(){
   $('modeLayout').setAttribute('aria-pressed',layout);
   $('seatTools').hidden=layout;
   $('layoutTools').hidden=!layout;
+  $('sizeTools').hidden=!layout;
   renderLayoutControls();
   if(ui.refocus){var el=g.querySelector('.tbl.tsel,.wall.wsel');if(el)el.focus({preventScroll:true});ui.refocus=false}
 }
@@ -2469,6 +2411,7 @@ function renderLayoutControls(){
   $('btnTDel').disabled=!(hasSel||hasW);
   $('btnWLong').hidden=$('btnWShort').hidden=!hasW;
   var st=tableById(p,ui.selT);$('btnTiltZ').disabled=!(st&&st.tilt);
+  var smOn=hasSel||hasW||!!KINDS[ui.tool];$('selMenu').classList.toggle('off',!smOn);$('selMenu').classList.toggle('on',hasSel||hasW);
   var ne=$('tnameEdit');
   ne.disabled=!(st&&hasSeats(st));
   if(document.activeElement!==ne)ne.value=ne.disabled?'':tname(p,st);
@@ -2728,6 +2671,8 @@ $('lvlMode').addEventListener('change',function(e){
   if(v)flash('Niveles activados: haz clic en Mezclar para aplicarlo.');
 });
 document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
+/* Menu « Élément choisi » : il reste ouvert pour enchaîner les actions ; un clic ailleurs le ferme. */
+document.addEventListener('click',function(e){var d=$('selMenu');if(d.open&&!d.contains(e.target)&&!e.target.closest('.tbl,.wall'))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
@@ -2822,7 +2767,7 @@ $('presetSelect').addEventListener('change',function(e){
   var lab=e.target.selectedOptions[0].textContent;
   applyPreset(v);
   $('presetSelect').value='';
-  flash('Modelo «'+lab+'» aplicado. Deshacer (o Ctrl + Z) para volver atrás.');
+  flash('Modelo «'+lab+'» aplicado. Flecha de volver (o Ctrl + Z) para volver atrás.');
 });
 /* Nom de la table choisie (propre à la classe ouverte). La table visée est retenue à l'entrée dans la case. */
 function commitTname(){
@@ -2842,6 +2787,9 @@ $('tnameEdit').addEventListener('keydown',function(e){
 $('btnTnClear').addEventListener('click',function(){
   mutate(function(p){p.tnames={}});
   flash('Nombres de las mesas quitados para esta clase.');
+});
+$('sizeTools').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(b&&b.dataset.dim)resize(b.dataset.dim,+b.dataset.d);
 });
 $('layoutTools').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -3166,6 +3114,7 @@ document.addEventListener('keydown',function(e){
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;
     render();return;
@@ -3174,6 +3123,8 @@ document.addEventListener('keydown',function(e){
     var wm={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(wm){e.preventDefault();moveWall(V()?-wm[0]:wm[0],V()?-wm[1]:wm[1]);return}
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();resizeWall(1)}
+    else if(e.key==='-'||e.key==='_'){e.preventDefault();resizeWall(-1)}
     return;
   }
   if(ui.mode!=='layout'||!ui.selT)return;
@@ -3181,6 +3132,8 @@ document.addEventListener('keydown',function(e){
   if(mv){e.preventDefault();moveSelected(V()?-mv[0]:mv[0],V()?-mv[1]:mv[1]);return}
   if(e.key==='r'||e.key==='R'){e.preventDefault();ui.refocus=true;rotateSelected(e.shiftKey?-1:1);return}
   if(e.key==='t'||e.key==='T'){e.preventDefault();tiltSelected(e.shiftKey?-1:1);return}
+  if(e.key==='0'){e.preventDefault();tiltSelected(0);return}
+  if(e.key==='d'||e.key==='D'){e.preventDefault();dupSelected();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
 });
 
@@ -3824,7 +3777,7 @@ $('histDlg').addEventListener('click',function(e){
     var r=histSeats(p,h),when=fmtDate(h.date);
     mutate(function(q){q.seats=r.seats});
     closeHist();
-    flash('Plano del '+when.toLowerCase()+' recuperado'+(r.miss?': '+r.miss+' alumno'+(r.miss>1?'s':'')+' sin asiento (el aula ha cambiado)':'')+'. Deshacer para volver atrás.');
+    flash('Plano del '+when.toLowerCase()+' recuperado'+(r.miss?': '+r.miss+' alumno'+(r.miss>1?'s':'')+' sin asiento (el aula ha cambiado)':'')+'. Flecha de volver (o Ctrl + Z) para volver atrás.');
   }else if(act==='del'){
     mutate(function(q){q.history=q.history.filter(function(x){return x.id!==hid})});
   }

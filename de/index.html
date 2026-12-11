@@ -212,7 +212,6 @@ textarea{width:100%;resize:vertical}
 .room{display:flex;flex-direction:column;gap:12px;min-width:0}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tools.end{margin-left:auto}
 #layoutTools{flex:1 1 100%;gap:10px 24px;padding-top:4px}
 .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .palette{display:flex;flex-wrap:wrap;gap:8px}
@@ -448,6 +447,21 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
+/* Bouton icône seule (retour en arrière) */
+.btn.icon-only{padding:7px 9px}
+/* Menu « Élément choisi » (onglet Salle) */
+.selmenu{position:relative}
+.selmenu>summary{list-style:none;cursor:pointer;font:600 .85rem var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
+.selmenu>summary::-webkit-details-marker{display:none}
+.selmenu>summary::after{content:" ▾";color:var(--muted)}
+.selmenu>summary:hover,.selmenu[open]>summary{border-color:var(--accent)}
+.selmenu.off>summary{color:var(--muted)}
+.selmenu.on>summary{background:var(--accent-soft);border-color:var(--accent)}
+.sel-menu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;min-width:250px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.sel-menu .btn{border-color:transparent;justify-content:flex-start;width:100%;white-space:nowrap}
+.sel-menu .btn:hover:not(:disabled){border-color:var(--accent)}
+.sel-menu .btn[hidden]{display:none}
+.sel-menu .btn[data-kbd]::after{content:attr(data-kbd);margin-left:auto;padding-left:18px;font-weight:500;font-size:.75rem;color:var(--muted)}
 /* Menu Sauvegarde / PDF / impression */
 .file-menu{font:600 .85rem var(--font-body);padding:7px 10px;cursor:pointer}
 /* Historique des plans */
@@ -626,6 +640,18 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnClear" type="button" title="Schüler mit Schloss behalten ihren Platz">Plätze leeren</button>
           <button class="btn" id="btnHist" type="button" title="Bereits mit dieser Klasse verwendete Pläne">Verlauf</button>
         </div>
+        <div class="group" id="sizeTools" hidden><span class="tools-label">Größe</span>
+          <span class="stepper"><span>Spalten</span>
+            <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Spalte entfernen">−</button>
+            <output id="colsVal"></output>
+            <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Spalte hinzufügen">+</button>
+          </span>
+          <span class="stepper"><span>Reihen</span>
+            <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Reihe entfernen">−</button>
+            <output id="rowsVal"></output>
+            <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Reihe hinzufügen">+</button>
+          </span>
+        </div>
         <div class="tools end">
           <button class="btn" id="btnSide" type="button" aria-pressed="false" aria-controls="side" title="Schülerliste, Regeln und Markierungen im Plan ausblenden, um den Bildschirm der Klasse zu zeigen (Taste L)">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16" stroke="currentColor" stroke-width="2"/></svg>
@@ -633,9 +659,8 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnPresent" type="button" title="Nur der Plan, im Vollbild, zum Projizieren">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Groß anzeigen</button>
-          <button class="btn" id="btnUndo" type="button" title="Schritt für Schritt zurückgehen (Strg + Z)">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Rückgängig</button>
+          <button class="btn icon-only" id="btnUndo" type="button" title="Schritt für Schritt zurückgehen (Strg + Z)" aria-label="Rückgängig">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <label class="sr" for="fileMenu">Sicherung, PDF-Export oder Drucken</label>
           <select id="fileMenu" class="file-menu" title="Klassen sichern, den Plan als PDF exportieren oder drucken">
             <option value="">Sicherung, PDF, Drucken…</option>
@@ -646,27 +671,27 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         </div>
         <div class="tools" id="layoutTools" hidden>
           <div class="group"><span class="tools-label">Setzen</span><span class="palette" id="palette"></span></div>
-          <div class="group"><span class="tools-label">Ausgewähltes Element</span>
-            <button class="btn" id="btnRotL" type="button" title="Nach links drehen (Umschalt + R)">
+          <details class="selmenu" id="selMenu"><summary title="Den im Raum ausgewählten Tisch oder das Element drehen, neigen, duplizieren oder entfernen">Ausgewähltes Element</summary><div class="sel-menu" id="selMenuList">
+            <button class="btn" data-kbd="Umschalt + R" id="btnRotL" type="button" title="Nach links drehen (Umschalt + R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
               Links drehen</button>
-            <button class="btn" id="btnRotR" type="button" title="Nach rechts drehen (R)">
+            <button class="btn" data-kbd="R" id="btnRotR" type="button" title="Nach rechts drehen (R)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Rechts drehen</button>
-            <button class="btn" id="btnTiltL" type="button" title="Um 15° nach links neigen (Umschalt + T)">
+            <button class="btn" data-kbd="Umschalt + T" id="btnTiltL" type="button" title="Um 15° nach links neigen (Umschalt + T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Neigen ↺</button>
-            <button class="btn" id="btnTiltR" type="button" title="Um 15° nach rechts neigen (T)">
+            <button class="btn" data-kbd="T" id="btnTiltR" type="button" title="Um 15° nach rechts neigen (T)">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 20h16M7 17l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4a10 10 0 0 0-9 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
               Neigen ↻</button>
-            <button class="btn" id="btnTiltZ" type="button" title="Den Tisch wieder gerade stellen">Gerade stellen</button>
-            <button class="btn" id="btnTDup" type="button">Duplizieren</button>
-            <button class="btn" id="btnWLong" type="button" hidden>Länger</button>
-            <button class="btn" id="btnWShort" type="button" hidden>Kürzer</button>
-            <button class="btn" id="btnTDel" type="button" title="Löschen (Taste Entf)">Entfernen</button>
-          </div>
+            <button class="btn" data-kbd="0" id="btnTiltZ" type="button" title="Den Tisch wieder gerade stellen">Gerade stellen</button>
+            <button class="btn" data-kbd="D" id="btnTDup" type="button">Duplizieren</button>
+            <button class="btn" data-kbd="+" id="btnWLong" type="button" hidden>Länger</button>
+            <button class="btn" data-kbd="−" id="btnWShort" type="button" hidden>Kürzer</button>
+            <button class="btn" data-kbd="Entf" id="btnTDel" type="button" title="Löschen (Taste Entf)">Entfernen</button>
+          </div></details>
           <div class="group"><label class="tools-label" for="presetSelect">Vorlage</label>
-            <select id="presetSelect" title="Ersetzt die Tische des Raums durch eine Vorlage (Rückgängig zum Zurückgehen)">
+            <select id="presetSelect" title="Ersetzt die Tische des Raums durch eine Vorlage (Zurück-Pfeil oder Strg + Z zum Zurückgehen)">
               <option value="">Vorlage wählen…</option>
               <option value="pairs">Zweiertische</option>
               <option value="trios">Dreiertische</option>
@@ -680,18 +705,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <span class="tname-tools group"><label class="tools-label" for="tnameEdit">Tischname</label>
             <input type="text" id="tnameEdit" maxlength="24" placeholder="z. B. Team 1" autocomplete="off" title="Für Gruppenarbeit: Klicken Sie auf einen Tisch und geben Sie seinen Namen ein (Eingabetaste zum Bestätigen). Leer lassen, um den Namen zu entfernen. Die Namen gehören zur geöffneten Klasse.">
             <button class="btn" id="btnTnClear" type="button" title="Entfernt die Namen aller Tische, nur für diese Klasse">Namen löschen</button></span>
-          </div>
-          <div class="group"><span class="tools-label">Größe</span>
-            <span class="stepper"><span>Spalten</span>
-              <button class="btn" type="button" data-dim="cols" data-d="-1" aria-label="Spalte entfernen">−</button>
-              <output id="colsVal"></output>
-              <button class="btn" type="button" data-dim="cols" data-d="1" aria-label="Spalte hinzufügen">+</button>
-            </span>
-            <span class="stepper"><span>Reihen</span>
-              <button class="btn" type="button" data-dim="rows" data-d="-1" aria-label="Reihe entfernen">−</button>
-              <output id="rowsVal"></output>
-              <button class="btn" type="button" data-dim="rows" data-d="1" aria-label="Reihe hinzufügen">+</button>
-            </span>
           </div>
         </div>
       </div>
@@ -765,166 +778,94 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <button class="btn" id="helpClose" type="button">Schließen (Esc)</button>
     </div>
     <nav class="help-nav" aria-label="Inhalt">
-      <a href="#h-start">Erste Schritte</a><a href="#h-class">Klassen und Räume</a><a href="#h-add">Schüler hinzufügen</a>
-      <a href="#h-seat">Platzieren</a><a href="#h-rules">Plätze, Schloss, Regeln</a><a href="#h-ghost">Geister und Kriterium</a><a href="#h-hist">Verlauf und Nachbarn</a><a href="#h-room">Raum einrichten</a>
-      <a href="#h-show">Anzeigen und drucken</a><a href="#h-save">Sichern</a><a href="#h-keys">Tastenkürzel</a><a href="#h-faq">Fragen</a>
+      <a href="#h-start">Erste Schritte</a><a href="#h-add">Schüler</a><a href="#h-seat">Platzieren</a>
+      <a href="#h-rules">Regeln beim Mischen</a><a href="#h-room">Raum</a>
+      <a href="#h-show">Anzeigen, drucken, sichern</a><a href="#h-keys">Tastenkürzel</a><a href="#h-faq">Fragen</a>
     </nav>
     <div class="help-body" id="helpBody">
       <section id="h-start">
-        <h3>In vier Schritten starten</h3>
+        <h3>Erste Schritte</h3>
         <ol>
-          <li><b>Wählen Sie die Klasse</b> oben in der Liste <b>Klasse</b> oder „+ Neue Klasse“.</li>
-          <li><b>Fügen Sie die Schüler hinzu</b>: Fügen Sie die Liste in das Feld links ein oder importieren Sie eine Datei aus der Schulverwaltung oder einer Tabellenkalkulation.</li>
-          <li><b>Wählen Sie den Raum</b> in der Liste <b>Raum</b> oder „+ Neuer Raum“ und stellen Sie dann im Reiter <b>Raum</b> die Tische, das Lehrerpult oder den Experimentiertisch, die Türen und die Fenster auf.</li>
-          <li><b>Klicken Sie auf Mischen</b>: Alle werden platziert, unter Beachtung Ihrer Regeln.</li>
+          <li><b>Klasse</b> (oben): Wählen Sie die Klasse oder „+ Neue Klasse“.</li>
+          <li><b>Schüler</b>: Fügen Sie die Liste in das Feld links ein oder nutzen Sie <b>Liste importieren</b> (Tabelle, CSV).</li>
+          <li><b>Raum</b>: Wählen Sie den Raum oder „+ Neuer Raum“ und stellen Sie dann die Tische im Reiter <b>Raum</b> auf.</li>
+          <li><b>Mischen</b>: Alle bekommen einen Platz, nach Ihren Regeln.</li>
         </ol>
-        <p>Beim ersten Start öffnet sich die App mit einem Beispiel: die Klasse „8b Zauberlehrlinge“ im „Spukraum“, 27 erfundene Schüler und ein Geist auf 30 Plätzen (Zweiertische im Fischgrätmuster an den Seiten, drei Dreiertische in der Mitte, Experimentiertisch und Lehrerpult, Fenster rechts, jeder Tisch wie ein Team benannt: die Kobolde, die Wichtel, die Geister…), mit Beispielvorgaben: Schüler vorne, am Fenster oder am Pult, Redselige (Buchstabe R) im Wechsel und einige Regeln „wer neben wem“, darunter Zoé neben einem Geist, dazu zwei Pläne der vergangenen Wochen im Verlauf, mit aktiviertem „Sitznachbarn wechseln“. Probieren Sie damit alles aus und löschen Sie es dann mit dem Papierkorb. Sie können es jederzeit mit der Schaltfläche <b>Beispiel ansehen</b> oben wieder aufrufen, ohne Ihre Klassen zu verändern.</p>
-      </section>
-      <section id="h-class">
-        <h3>Klassen und Räume</h3>
-        <ul>
-          <li><b>Klasse</b>: die Liste Ihrer Klassen. „+ Neue Klasse“ legt eine leere Klasse im geöffneten Raum an. Geben Sie ihren Namen ein und drücken Sie die Eingabetaste.</li>
-          <li><b>Raum</b>: die Liste Ihrer Räume. Wenn Sie einen Raum wählen, zieht die geöffnete Klasse dorthin um, und die Schüler werden der Reihe nach neu platziert. „+ Neuer Raum“ legt einen Raum an und öffnet den Reiter Raum, um die Tische aufzustellen.</li>
-          <li>Der <b>Stift</b> benennt um, der <b>Papierkorb</b> löscht (zum Bestätigen zweimal klicken).</li>
-          <li>Ein Raum gilt für alle Klassen, die dort Unterricht haben: Wenn Sie einen Tisch verschieben, ändert er sich für alle diese Klassen. Jede Klasse behält ihre Schüler und ihre Plätze.</li>
-          <li>Dieselbe Klasse kann <b>je nach Raum andere Regeln</b> haben („wer neben wem“ und Wunschplätze). Beim ersten Mal in einem Raum übernimmt sie die Regeln des vorherigen Raums; was Sie danach ändern, gilt nur für diesen Raum. Wenn Sie in den alten Raum zurückkehren, finden Sie dessen Regeln wieder.</li>
-          <li>Ein Raum, der noch von einer anderen Klasse genutzt wird, kann nicht gelöscht werden.</li>
-        </ul>
+        <p><b>Beispiel ansehen</b> (oben) öffnet eine erfundene Klasse zum Ausprobieren, ohne Ihre Klassen zu verändern. Der <b>Stift</b> benennt eine Klasse oder einen Raum um, der <b>Papierkorb</b> löscht sie.</p>
       </section>
       <section id="h-add">
-        <h3>Schüler hinzufügen</h3>
+        <h3>Schüler</h3>
         <ul>
-          <li><b>Von Hand</b>: ein Name pro Zeile oder durch Kommas getrennt, dann <b>Zur Liste hinzufügen</b> (oder Strg + Eingabe).</li>
-          <li><b>Aus einer Tabelle oder der Schulverwaltung</b>: <b>Liste importieren…</b> liest .csv-, .xlsx- und .ods-Dateien. Sie können auch aus Excel oder einem anderen Programm kopierte Zeilen in das Feld einfügen.</li>
-          <li>Ein Fenster zeigt die erkannten Spalten (Nachname, Vorname): Korrigieren Sie sie bei Bedarf und prüfen Sie die Vorschau.</li>
-          <li>Wählen Sie die Anzeige der Namen: nur Vorname (der Anfangsbuchstabe des Nachnamens wird ergänzt, wenn zwei Vornamen gleich sind), Vorname und Anfangsbuchstabe, Vorname und Nachname oder NACHNAME und Vorname.</li>
-          <li>Die Liste wird unverändert in die geöffnete Klasse übernommen: Eine eventuelle Spalte „Klasse“ wird ignoriert. Eine Gruppe von Schülern aus mehreren Klassen (Kurs, Teilgruppe…) wird also vollständig importiert.</li>
-          <li>Schüler, die schon in der Liste sind, werden übersprungen. Aktivieren Sie „Ersetzen“, um neu zu beginnen.</li>
-          <li>Alte .xls-Dateien werden nicht gelesen: Speichern Sie sie als .xlsx oder .csv.</li>
+          <li>Ein Name pro Zeile (oder durch Kommas getrennt), dann <b>Zur Liste hinzufügen</b>. <b>Liste importieren</b> liest .csv-, .xlsx- und .ods-Dateien: Prüfen Sie die Spalten und wählen Sie die Anzeige der Namen.</li>
+          <li>Doppelklick auf einen Namen benennt ihn um. Das Kästchen vor dem Namen markiert einen Schüler als <b>abwesend</b>: Er bekommt keinen Platz.</li>
+          <li><b>Bereiche</b> (oben in der Liste): Haken Sie nur die Einstellungen an, die Sie brauchen. Ein abgewählter Bereich wird ausgeblendet und beim Mischen ignoriert, ohne dass etwas gelöscht wird.</li>
         </ul>
       </section>
       <section id="h-seat">
-        <h3>Schüler platzieren</h3>
+        <h3>Platzieren</h3>
         <ul>
-          <li>Klicken Sie auf einen Schüler (in der Liste oder im Plan) und dann auf einen Platz. Ist der Platz besetzt, tauschen die beiden Schüler. Ziehen und Ablegen funktioniert auch.</li>
-          <li>Um einen Schüler wieder ohne Platz zu haben: Ziehen Sie ihn in die Liste links oder wählen Sie ihn aus und klicken Sie auf „Zurück in die Liste“.</li>
-          <li><b>Mischen</b> verteilt alle zufällig, unter Beachtung von Wunschplätzen, Schlössern, Regeln und Wechsel. Es nutzt den ganzen Raum und setzt nie zwei leere Plätze (Geister) nebeneinander, auch nicht hinten; wenn es ohne das möglich ist, lässt es die freien Plätze eher hinten. Die Regeln „wer neben wem“ haben Vorrang. Mit aktiviertem <b>Sitznachbarn wechseln</b> vermeidet es auch die Nachbarn der letzten Pläne. <b>Alphabetisch</b> setzt die Schüler nach Vornamen.</li>
-          <li><b>Plätze leeren</b> setzt alle zurück in die Liste, außer Schülern mit Schloss.</li>
-          <li><b>Verlauf</b>: die schon mit der Klasse verwendeten Pläne, um einen wieder zu übernehmen (siehe unten).</li>
-          <li><b>Rückgängig</b> (oder <kbd>Strg</kbd> + <kbd>Z</kbd>) macht Fehler rückgängig, eine Aktion nach der anderen (bis zu 40): Platzierung, Mischen, Tische, Vorlage, Türen und Fenster, Regeln…</li>
-          <li><b>Schülersicht / Lehrersicht</b>: der Raum von hinten gesehen oder umgedreht, von der Tafel aus gesehen.</li>
+          <li>Klicken Sie auf einen Schüler, dann auf einen Platz (oder ziehen Sie ihn). Ist der Platz besetzt, tauschen beide.</li>
+          <li><b>Mischen</b> setzt alle zufällig, nach Ihren Regeln. <b>Alphabetisch</b> und <b>Plätze leeren</b> tun, was sie sagen.</li>
+          <li>Der <b>Zurück-Pfeil</b> (oder <kbd>Strg</kbd> + <kbd>Z</kbd>) macht die letzte Aktion rückgängig.</li>
+          <li><b>Schülersicht / Lehrersicht</b>: der Raum von hinten oder von der Tafel aus gesehen.</li>
+          <li><b>Verlauf</b>: die bereits verwendeten Pläne (gedruckt, exportiert, groß angezeigt oder eine Stunde beibehalten). <b>Diesen Plan übernehmen</b> setzt die Schüler wieder auf diese Plätze.</li>
         </ul>
       </section>
       <section id="h-rules">
-        <h3>Wunschplatz, Schloss und Regeln</h3>
+        <h3>Regeln beim Mischen</h3>
         <ul>
-          <li><b>Menü neben dem Namen</b> (— / Vorne / Hinten / Fenster / Pult): Beim Mischen wird der Schüler in die ersten Reihen, in die letzten Reihen, ans Fenster oder in die Nähe des Lehrerpults (oder Experimentiertischs) gesetzt. Ein kleines Symbol zeigt das auf seinem Platz. Fenster und Pult zählen nur, wenn der Raum ein Fenster, ein Lehrerpult oder einen Experimentiertisch hat.</li>
-          <li><b>Schüler umbenennen</b>: Doppelklicken Sie auf seinen Namen in der Liste (oder wählen Sie ihn aus und klicken Sie in der Statusleiste auf „Umbenennen“, oder Taste <kbd>F2</kbd>), geben Sie den neuen Namen ein und drücken Sie die Eingabetaste. Esc bricht ab. Platz, Regeln und Verlauf bleiben erhalten.</li>
-          <li><b>Kästchen</b> vor dem Namen: Der Schüler ist in dieser Stunde <b>abwesend</b>. Er bleibt in der Klasse, aber sein Name verschwindet aus dem Plan (am Bildschirm, groß angezeigt, gedruckt und im PDF), und das Mischen platziert ihn nicht. Entfernen Sie das Häkchen, wenn er wieder da ist.</li>
-          <li><b>Schloss</b> (platzierte Schüler): Der Schüler behält beim Mischen seinen Platz.</li>
-          <li><b>Hand</b> neben dem Namen: Der Schüler ist Linkshänder (eine kleine Hand zeigt das auf seinem Platz). Beim Mischen kommen Linkshänder zuerst auf die <b>Linkshänderplätze</b> (siehe Reiter Raum); ein Rechtshänder bekommt einen nur, wenn kein anderer Platz mehr für ihn frei ist. Das Mischen vermeidet außerdem, einen Linkshänder direkt rechts neben einen Rechtshänder zu setzen, damit sich ihre Ellbogen beim Schreiben nicht stören (links und rechts vom Platz des Schülers aus gesehen).</li>
-          <li><b>Wer neben wem</b>: Wählen Sie zwei Schüler und die Art der Regel:
-            <ul>
-              <li><b>nicht neben</b>: Zwei Schüler gelten als Nachbarn, solange kein Schüler zwischen ihnen sitzt – nebeneinander, vorne, hinten oder schräg. Ein leerer Platz oder ein Gang trennt sie nicht: Es muss ein anderer Schüler zwischen ihnen sitzen (oder mehr als 3 Felder Abstand sein);</li>
-              <li><b>nicht am selben Tisch / Gruppentisch wie</b>: an verschiedenen Tischen oder Gruppentischen;</li>
-              <li><b>neben</b>: nebeneinander, auch an einem längs gestellten Tisch oder über eine Ecke hinweg (das Ende einer Seite der U-Form und der Anfang der Rückseite); höchstens zwei Nachbarn pro Schüler.</li>
-            </ul>
-          </li>
-          <li>Regeln und Wunschplätze <b>gelten für den geöffneten Raum</b>: Dieselbe Klasse kann in einem anderen Raum andere haben (siehe „Klassen und Räume“).</li>
-          <li>Eine nicht eingehaltene Regel wird in der Liste orange markiert. Wenn das Mischen nicht alles einhalten kann, fügen Sie Tische hinzu, stellen Sie sie weiter auseinander oder lockern Sie eine Regel.</li>
-        </ul>
-      </section>
-      <section id="h-ghost">
-        <h3>Geister und Ja/Nein-Kriterium</h3>
-        <ul>
-          <li><b>Geister</b>: Jeder freie Platz zeigt einen kleinen Geist. Um einen leeren Platz neben einem Schüler (oder weit weg von ihm) zu erzwingen, legen Sie eine Regel „Wer neben wem“ mit <b>Geist (leerer Platz)</b> als zweitem Schüler an: Für diese Regel wird ein Geist erstellt. Er wird wie ein Schüler platziert und mit dem Schloss fixiert. Wenn Sie die Regel löschen, verschwindet er.</li>
-          <li><b>Platz sperren</b>: Klicken Sie ohne ausgewählten Schüler auf einen freien Platz im Plan. Ein Geist mit Schloss setzt sich dorthin und hält den Platz bei jedem Mischen frei (kaputter Stuhl, zu nah an der Heizung…). Klicken Sie erneut darauf, um ihn freizugeben, oder entfernen Sie sein Schloss in der Liste links. Ein gesperrter Platz gilt für den Raum.</li>
-          <li><b>Einzeltisch</b>: Die Schaltfläche in Form eines kleinen Pults neben dem Namen eines Schülers gibt ihm beim Mischen einen Tisch für sich allein: kein anderer Schüler an seinem Tisch und niemand direkt neben ihm an einem angrenzenden Tisch. Die Regel erscheint unter „Wer neben wem“, mit einer Warnung, wenn der Raum sie nicht zulässt (es braucht genug Tische oder Zweiertische mit einem freien Platz). Sie lässt sich mit Vorne, Hinten, Fenster oder Pult kombinieren.</li>
-          <li>Alle freien Plätze zeigen ebenfalls einen Geist, genau denselben: Im Plan, groß angezeigt oder gedruckt können die Schüler nicht erkennen, welche leeren Plätze vorgegeben wurden. Sie selbst finden sie in der Liste links (dort stehen nur die vorgegebenen Geister) und im Tooltip des Platzes.</li>
-          <li>Beispiel: „Leo neben Geist“ hält immer einen leeren Platz neben Leo frei, an seinem Tisch, und kein Schüler sitzt direkt neben ihm: Leo sitzt allein (auf der anderen Seite, falls vorhanden, ist nur ein freier Platz). Ein vorgegebener Geist zählt nicht zur Schülerzahl, belegt aber einen Platz.</li>
-          <li><b>Ja/Nein-Kriterium</b>: Geben Sie ihm einen Namen (Redselig, Mädchen…) und klicken Sie dann auf den Buchstaben neben dem Namen jedes betroffenen Schülers. Der Buchstabe erscheint auch auf seinem Platz.</li>
-          <li>Aktivieren Sie <b>abwechseln</b>, damit das Mischen ein „Ja“ neben ein „Nein“ setzt (einen Redseligen neben einen Ruhigen, ein Mädchen neben einen Jungen), soweit der Raum es zulässt. Die Regeln „wer neben wem“ haben Vorrang.</li>
-          <li><b>Niveaus</b> (unter <b>Bereiche</b> einschalten): Das kleine Menü neben dem Namen gibt dem Schüler ein Niveau von 1 bis 4 (Sie legen fest, was 1 oder 4 bedeutet; „–“: kein Niveau). Wählen Sie im Feld <b>Niveaus</b> „ähnliche Niveaus“ (nebeneinander Schüler gleichen Niveaus oder mit einer Stufe Abstand), „verschiedene Niveaus“ (Tutoring) oder „Unterstützung (2 Niveaus)“: z. B. N1 mit N4, jeder N1 sitzt neben einem N4 (und umgekehrt), N2 und N3 bleiben unter sich. Klicken Sie dann auf Mischen; die Statusleiste zeigt, wie viele Schüler ohne Partner bleiben. Die Regeln „Wer neben wem“ haben Vorrang. Das Niveau erscheint klein auf dem Platz in Ihrer Arbeitsansicht, nie in der Großansicht, im Ausdruck oder im PDF.</li>
-          <li><b>Bereiche</b>: Mit der Schaltfläche oben in der Schülerliste haken Sie nur die Funktionen an, die Sie nutzen (Wunschplatz, Linkshänder, Einzeltisch, Wer neben wem, Kriterium, Niveaus, Sitznachbarn wechseln). Ein abgewählter Bereich verschwindet vom Bildschirm und zählt beim Mischen nicht mehr, aber nichts wird gelöscht: Haken Sie ihn wieder an, und alles ist zurück. Die Wahl bleibt auf diesem Computer gespeichert, für alle Klassen.</li>
-        </ul>
-      </section>
-      <section id="h-hist">
-        <h3>Verlauf der Pläne und Sitznachbarn wechseln</h3>
-        <ul>
-          <li>PLASS speichert für jede Klasse automatisch die <b>verwendeten</b> Pläne: gedruckt, als PDF exportiert, groß angezeigt oder mindestens eine Stunde vor einem neuen Mischen beibehalten. Ausprobierte und wieder verworfene Mischungen werden nicht gespeichert. Höchstens 20 Pläne pro Klasse.</li>
-          <li>Schaltfläche <b>Verlauf</b>: Datum und Verwendung jedes Plans. <b>Ansehen</b> zeigt den Plan, <b>Diesen Plan übernehmen</b> setzt die Schüler wieder auf diese Plätze (Rückgängig macht es rückgängig), das Kreuz entfernt ihn aus dem Verlauf. <b>Aktuellen Plan behalten</b> fügt ihn von Hand hinzu.</li>
-          <li>Hat sich der Raum seitdem geändert, bleiben Schüler, deren Tisch nicht mehr existiert, beim Übernehmen eines Plans ohne Platz.</li>
-          <li><b>Sitznachbarn wechseln</b> (linke Leiste): Beim Mischen vermeidet PLASS, zwei Schüler nebeneinanderzusetzen, die im letzten Plan (oder in den letzten 2 oder 3, nach Wahl) schon Nachbarn waren. Die Regeln „wer neben wem“, die Linkshänderplätze und „nie zwei leere Plätze nebeneinander“ haben Vorrang; „neben“ wird immer eingehalten.</li>
-          <li>Die Statusleiste zeigt, wie viele Nachbarpaare schon im vorherigen Plan zusammen saßen.</li>
+          <li><b>Menü neben dem Namen</b>: Vorne, Hinten, Fenster oder Pult.</li>
+          <li><b>Schloss</b>: Der Schüler behält seinen Platz. <b>Hand</b>: Linkshänder. <b>Kleiner Tisch</b>: Einzeltisch, ohne Nachbarn.</li>
+          <li><b>Wer neben wem</b>: „nicht neben“, „nicht am selben Tisch“ oder „neben“. Eine nicht eingehaltene Regel wird orange angezeigt.</li>
+          <li><b>Geister</b>: Klicken Sie auf einen freien Platz, um ihn zu sperren. Wählen Sie „Geist“ in einer Regel, um einen leeren Platz neben einem Schüler zu erzwingen.</li>
+          <li><b>Kriterium</b> (z. B. Redselig): Klicken Sie auf den Buchstaben neben den betroffenen Schülern; „abwechseln“ setzt ein „ja“ neben ein „nein“.</li>
+          <li><b>Niveaus</b> 1 bis 4: ähnliche Niveaus, verschiedene Niveaus oder Unterstützung (z. B. jeder N1 neben einem N4).</li>
+          <li><b>Sitznachbarn wechseln</b>: vermeidet, die Nachbarn der letzten Pläne wieder zusammenzusetzen.</li>
+          <li>Regeln und Wunschplätze gelten für jeden Raum einzeln.</li>
         </ul>
       </section>
       <section id="h-room">
-        <h3>Raum einrichten (Reiter Raum)</h3>
+        <h3>Raum</h3>
         <ul>
-          <li><b>Setzen</b>: Wählen Sie einen Einzeltisch, einen Zweiertisch oder einen Gruppentisch (4) (Schaltflächen) oder ein anderes Element im Menü <b>Weitere Elemente…</b> (Dreiertisch, Vierertisch, Gruppentisch (6), Lehrerpult, Experimentiertisch, Schrank, Tür, Fenster, Linkshänderplatz) und klicken Sie dann in den Raum. Der Experimentiertisch ist 4 Felder lang; drehen Sie ihn, um ihn an eine Wand zu stellen.</li>
-          <li><b>Linkshänderplatz</b> (Menü Weitere Elemente): Wählen Sie dieses Werkzeug und klicken Sie dann auf die für Linkshänder ausgestatteten Plätze (Stuhl oder Schreibplatte links); erneut klicken, um die Markierung zu entfernen. Eine kleine violette Schreibplatte kennzeichnet sie, auch in der großen Anzeige und beim Drucken. Wie die Tische gelten diese Plätze für alle Klassen im Raum.</li>
-          <li><b>Türen und Fenster</b>: Wählen Sie im Menü Weitere Elemente Tür oder Fenster und klicken Sie dann direkt auf den Rand des Raums, an der gewünschten Stelle: Das Element wird an die nächstgelegene Wand gesetzt (brauner Strich für eine Tür, hellblau für ein Fenster). Ziehen Sie es an einer Wand entlang oder an eine andere Wand; „Länger / Kürzer“ ändert seine Größe.</li>
-          <li><b>Verschieben</b>: Ziehen Sie einen Tisch. Während des Ziehens bleibt der Tisch stehen, und ein gestrichelter Rahmen zeigt genau, wo er abgelegt wird; ist er rot, ist der Platz belegt und der Tisch bewegt sich nicht. Sie können ihn auch auswählen und die Pfeiltasten verwenden.</li>
-          <li><b>Ausgewähltes Element</b>: drehen, in 15°-Schritten neigen (bis 45°), gerade stellen, duplizieren, entfernen.</li>
-          <li><b>Vorlage</b> (Auswahlmenü): Zweiertische, Dreiertische, Einzeltische, Gruppentische (4), Fischgrät, U-Form, Busreihen oder Raum leeren. Die Vorlage ersetzt die Tische des Raums; bereits platzierte Schüler bekommen der Reihe nach die neuen Plätze. Bei einem Fehler: <b>Rückgängig</b>.</li>
-          <li><b>Tischname</b> (Gruppenarbeit): Klicken Sie auf einen Tisch mit Schülerplätzen (Einzel-, Zweier-, Dreier-, Vierertisch, Gruppentisch (4) oder (6)) und geben Sie seinen Namen im Feld <b>Tischname</b> ein (rechts neben dem Menü Vorlage); bestätigen Sie mit der Eingabetaste (höchstens 24 Zeichen, zum Beispiel „Team 1“ oder „Die Luchse“). Der Name erscheint an der Ecke des Tisches. Lassen Sie das Feld leer, um den Namen zu entfernen; <b>Namen löschen</b> entfernt alle. Anders als die Tische selbst <b>gehören die Namen zu jeder Klasse</b>: Zwei Klassen im selben Raum haben jeweils eigene Teamnamen. Sie haben keinen Einfluss auf das Mischen.</li>
-          <li><b>Größe</b>: Anzahl der Spalten und Reihen.</li>
-          <li>Die kleinen <b>Stühle</b> zeigen, wo die Schüler sitzen; ihr dunkler Strich ist die Lehne.</li>
+          <li><b>Größe</b> (oben): Anzahl der Spalten und Reihen.</li>
+          <li><b>Setzen</b>: Wählen Sie einen Tisch (oder ein Element unter <b>Weitere Elemente</b>: Lehrerpult, Labortisch, Tür, Fenster, Linkshänderplatz…) und klicken Sie dann in den Raum. Ziehen Sie einen Tisch, um ihn zu verschieben.</li>
+          <li>Menü <b>Ausgewähltes Element</b>: drehen, neigen, gerade stellen, duplizieren, entfernen, mit ihren Tastenkürzeln.</li>
+          <li><b>Vorlage</b>: Zweiertische, Gruppentische, U-Form, Busreihen… (ersetzt die Tische).</li>
+          <li><b>Tischname</b>: Klicken Sie auf einen Tisch und geben Sie einen Teamnamen ein.</li>
+          <li>Ein Raum gilt für alle Klassen, die dort Unterricht haben.</li>
         </ul>
       </section>
       <section id="h-show">
-        <h3>Groß anzeigen und drucken</h3>
+        <h3>Anzeigen, drucken, sichern</h3>
         <ul>
-          <li><b>Groß anzeigen</b>: nur der Plan, im Vollbild, mit möglichst großen Vornamen, zum Projizieren. Wunschplätze, Schlösser, Kriterium und Regeln erscheinen dort nicht; Geister, Türen, Fenster und Tischnamen schon.</li>
-          <li>In dieser Ansicht erstellt <b>Mischen</b> (oder die Taste M) vor den Schülern eine neue Sitzordnung und beachtet dabei unauffällig alle Regeln, ohne jede Meldung.</li>
-          <li><b>Liste ausblenden</b> (oder die Taste L): blendet die linke Leiste (Schüler, Regeln, Geister, Kriterium), die Markierungen auf den Plätzen (Schloss, Buchstabe des Kriteriums, Hand der Linkshänder, Vorne / Hinten / Fenster / Pult) und die Statusleiste aus. Der Plan nimmt die ganze Breite ein: Sie können der Klasse Ihren Bildschirm zeigen, ohne Ihre Vorgaben zu verraten, auch schon vor der großen Anzeige. Die Einstellung bleibt beim Neuladen der Seite erhalten; <b>Liste einblenden</b> zeigt alles wieder an.</li>
-          <li>Menü <b>Sicherung, PDF, Drucken</b> (oben rechts über dem Plan):
-            <ul>
-              <li><b>Als PDF exportieren</b>: eine PDF-Datei zum Versenden, Drucken oder Hochladen auf die Schulplattform, eine A4-Seite im Querformat mit Klasse, Raum, Datum und Plan (in Schüler- oder Lehrersicht, wie am Bildschirm). Wie die große Anzeige zeigt sie weder Schlösser noch Kriterium noch Wunschplätze; die Tischnamen sind enthalten. Die Datei wird meist im Ordner Downloads gespeichert; falls sie nicht erscheint, erlauben Sie den Download im Browser oder verwenden Sie <b>Drucken</b> und dann „Als PDF speichern“.</li>
-              <li><b>Drucken</b>: eine Seite im Querformat mit Klasse, Raum und Plan. Die Tische füllen das ganze Blatt, damit Platz zum Schreiben bleibt: Jeder Platz bekommt das gleiche Feld, zwischen den Tischen bleibt wenig Abstand, Stühle werden nicht gedruckt und jeder Name steht klein oben links auf seinem Platz. Schräg gestellte oder gedrehte Tische werden gerade ausgerichtet.</li>
-              <li><b>Sicherung</b>: öffnet den Sicherungsbereich (siehe unten).</li>
-            </ul>
-          </li>
-          <li>Ein exportierter, gedruckter oder groß angezeigter Plan wird in den Verlauf der Klasse aufgenommen.</li>
-        </ul>
-      </section>
-      <section id="h-save">
-        <h3>Sichern und Computer wechseln</h3>
-        <ul>
-          <li>Alles wird automatisch <b>im Browser dieses Computers</b> gespeichert. Ein anderer Computer oder ein anderer Browser sieht Ihre Klassen nicht.</li>
-          <li>Menü <b>Sicherung, PDF, Drucken → Sicherung</b>, dann <b>Sicherung speichern</b>: erstellt eine Datei mit allen Ihren Klassen, Räumen, Regeln und Verläufen. Tun Sie das nach jeder wichtigen Änderung und bevor Sie eine neue Version der App installieren.</li>
-          <li>Wenn Sie Änderungen vorgenommen haben und Ihre letzte Sicherung in einer Datei älter als eine Woche ist, erinnert Sie ein Hinweisbalken daran, mit einer Schaltfläche <b>Jetzt sichern</b>. <b>Später</b> blendet ihn bis zur nächsten Änderung aus.</li>
-          <li>Öffnen Sie auf dem anderen Computer die App und dann <b>Sicherung → Sicherung öffnen</b> (gleiches Menü). Eine schon vorhandene Klasse wird aktualisiert, ohne Duplikate.</li>
-          <li><b>Plan als Text kopieren</b> ermöglicht das Einfügen in eine Tabelle oder ein Dokument. Haben Tische einen Namen, folgt auf den Plan die Liste der Schüler an jedem benannten Tisch.</li>
+          <li><b>Groß anzeigen</b>: nur der Plan, im Vollbild, zum Projizieren (Taste <kbd>M</kbd> zum Mischen). <b>Liste ausblenden</b> verbirgt Ihre Einstellungen.</li>
+          <li>Menü <b>Sicherung, PDF, Drucken</b>: <b>Als PDF exportieren</b>, <b>Drucken</b> (mit Platz zum Schreiben) oder <b>Sicherung</b>.</li>
+          <li>Alles bleibt <b>in diesem Browser</b>. Für einen anderen Computer: hier <b>Sicherung speichern</b>, dort <b>Sicherung öffnen</b>.</li>
         </ul>
       </section>
       <section id="h-keys">
         <h3>Tastenkürzel</h3>
         <table class="help-keys">
-          <tr><td><kbd>Strg</kbd> + <kbd>Eingabe</kbd></td><td>Die im Feld eingegebenen Schüler hinzufügen</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Auswahl aufheben, Setzen von Tischen beenden, ein Fenster oder die große Anzeige schließen</td></tr>
-          <tr><td><kbd>Strg</kbd> + <kbd>Z</kbd></td><td>Letzte Aktion rückgängig machen (⌘ + Z auf dem Mac)</td></tr>
-          <tr><td><kbd>L</kbd></td><td>Schülerliste und Regeln aus-/einblenden</td></tr>
-          <tr><td><kbd>M</kbd></td><td>Mischen, in der großen Anzeige</td></tr>
-          <tr><td>Pfeiltasten</td><td>Ausgewählten Tisch, Tür oder Fenster verschieben (Reiter Raum)</td></tr>
+          <tr><td><kbd>Strg</kbd> + <kbd>Z</kbd></td><td>Letzte Aktion rückgängig machen</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Auswahl aufheben, schließen</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Liste aus- / einblenden</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Mischen, in der Großansicht</td></tr>
+          <tr><td>Pfeiltasten</td><td>Ausgewähltes Element verschieben (Reiter Raum)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Umschalt</kbd> + <kbd>R</kbd></td><td>Nach rechts / links drehen</td></tr>
-          <tr><td><kbd>T</kbd> / <kbd>Umschalt</kbd> + <kbd>T</kbd></td><td>Um 15° nach rechts / links neigen</td></tr>
+          <tr><td><kbd>T</kbd> / <kbd>Umschalt</kbd> + <kbd>T</kbd></td><td>Nach rechts / links neigen</td></tr>
+          <tr><td><kbd>0</kbd></td><td>Gerade stellen</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Duplizieren</td></tr>
+          <tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Tür oder Fenster länger / kürzer</td></tr>
           <tr><td><kbd>Entf</kbd></td><td>Ausgewähltes Element entfernen</td></tr>
         </table>
       </section>
       <section id="h-faq">
-        <h3>Häufige Fragen</h3>
+        <h3>Fragen</h3>
         <dl>
-          <dt>Meine Klassen sind verschwunden.</dt><dd>Sie sind wahrscheinlich an einem anderen Computer oder in einem anderen Browser, oder der Browserverlauf wurde gelöscht. Öffnen Sie Ihre letzte Sicherung.</dd>
-          <dt>„Es fehlen Plätze“.</dt><dd>Es gibt mehr Schüler als Plätze: Fügen Sie im Reiter Raum Tische hinzu.</dd>
-          <dt>Eine Regel bleibt „nicht eingehalten“.</dt><dd>Der Raum lässt es nicht zu, alles einzuhalten. Stellen Sie die Tische weiter auseinander, fügen Sie welche hinzu oder entfernen Sie eine Regel.</dd>
-          <dt>Wo ist die Tür geblieben?</dt><dd>Sie wird jetzt wie die Fenster an eine Wand gesetzt: Reiter Raum, Menü Weitere Elemente → Tür, dann nahe an der Wand klicken. Die alten quadratischen Türen bestehender Räume werden weiter angezeigt; Sie können sie entfernen.</dd>
-          <dt>Ein Schüler mit „Pult“ sitzt nicht beim Pult.</dt><dd>Die Wahl zählt nur, wenn der Raum ein Lehrerpult oder einen Experimentiertisch hat. Sie gilt beim nächsten Mischen; die Regeln „wer neben wem“ haben Vorrang.</dd>
-          <dt>Wie sehe ich die Beispielklasse wieder?</dt><dd>Schaltfläche <b>Beispiel ansehen</b>, oben. Das Beispiel erscheint anstelle Ihrer Klassen, und Sie können es frei ausprobieren: Nichts wird gespeichert. <b>Zurück zu meinen Klassen</b> (oder die Seite neu laden) bringt Sie zu Ihren unveränderten Klassen zurück.</dd>
-          <dt>Die Schüler haben oft dieselben Nachbarn.</dt><dd>Aktivieren Sie <b>Sitznachbarn wechseln</b> in der linken Leiste. Es muss mindestens ein Plan im Verlauf sein: Einer wird hinzugefügt, sobald Sie einen Plan drucken, als PDF exportieren oder groß anzeigen.</dd>
-          <dt>Das PDF wird nicht heruntergeladen.</dt><dd>Schauen Sie zuerst im Ordner Downloads nach: Die Datei wird dort oft ohne Bestätigungsfenster gespeichert. Blockiert der Browser den Download, erlauben Sie ihn (Symbol in der Adressleiste) oder verwenden Sie <b>Drucken</b> mit „Als PDF speichern“ als Drucker.</dd>
-          <dt>Die Schüler merken, dass ein Mitschüler sich nie bewegt.</dt><dd>Das liegt am Schloss: Entfernen Sie es, bevor Sie vor der Klasse mischen.</dd>
-          <dt>Wie teile ich die App mit einer Kollegin oder einem Kollegen?</dt><dd>Schicken Sie die HTML-Datei: Sie öffnet sich per Doppelklick, ohne Installation und ohne Konto. In der Online-Version speichert die Schaltfläche <b>App herunterladen</b> oben diese Datei.</dd>
+          <dt>Meine Klassen sind verschwunden.</dt><dd>Anderer Computer oder anderer Browser? Öffnen Sie Ihre letzte Sicherung.</dd>
+          <dt>Eine Regel bleibt orange.</dt><dd>Der Raum lässt nicht alles zu: Stellen Sie Tische dazu oder weiter auseinander, oder entfernen Sie eine Regel.</dd>
+          <dt>Das PDF wird nicht heruntergeladen.</dt><dd>Sehen Sie im Ordner Downloads nach, oder nutzen Sie Drucken und dann „Als PDF speichern“.</dd>
+          <dt>Mit Kollegen teilen?</dt><dd><b>App herunterladen</b> (oben) liefert eine Datei, die sich per Doppelklick öffnet, ohne Konto.</dd>
         </dl>
       </section>
     </div>
@@ -937,7 +878,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
       <h2 id="histTitle">Verlauf der Pläne</h2>
       <button class="btn" id="histClose" type="button">Schließen (Esc)</button>
     </div>
-    <p class="hint">PLASS speichert automatisch die mit dieser Klasse verwendeten Pläne: gedruckt, als PDF exportiert, groß angezeigt oder mindestens eine Stunde vor einem neuen Mischen beibehalten (höchstens 20 Pläne pro Klasse). „Diesen Plan übernehmen“ setzt die Schüler wieder auf diese Plätze; Rückgängig macht es rückgängig.</p>
+    <p class="hint">PLASS speichert automatisch die mit dieser Klasse verwendeten Pläne: gedruckt, als PDF exportiert, groß angezeigt oder mindestens eine Stunde vor einem neuen Mischen beibehalten (höchstens 20 Pläne pro Klasse). „Diesen Plan übernehmen“ setzt die Schüler wieder auf diese Plätze; der Zurück-Pfeil macht es rückgängig.</p>
     <div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="histAdd" type="button">Aktuellen Plan im Verlauf behalten</button></div>
     <ul class="hist-list" id="histList"></ul>
   </div>
@@ -2456,6 +2397,7 @@ function renderRoom(){
   $('modeLayout').setAttribute('aria-pressed',layout);
   $('seatTools').hidden=layout;
   $('layoutTools').hidden=!layout;
+  $('sizeTools').hidden=!layout;
   renderLayoutControls();
   if(ui.refocus){var el=g.querySelector('.tbl.tsel,.wall.wsel');if(el)el.focus({preventScroll:true});ui.refocus=false}
 }
@@ -2469,6 +2411,7 @@ function renderLayoutControls(){
   $('btnTDel').disabled=!(hasSel||hasW);
   $('btnWLong').hidden=$('btnWShort').hidden=!hasW;
   var st=tableById(p,ui.selT);$('btnTiltZ').disabled=!(st&&st.tilt);
+  var smOn=hasSel||hasW||!!KINDS[ui.tool];$('selMenu').classList.toggle('off',!smOn);$('selMenu').classList.toggle('on',hasSel||hasW);
   var ne=$('tnameEdit');
   ne.disabled=!(st&&hasSeats(st));
   if(document.activeElement!==ne)ne.value=ne.disabled?'':tname(p,st);
@@ -2728,6 +2671,8 @@ $('lvlMode').addEventListener('change',function(e){
   if(v)flash('Niveaus aktiv: Klicken Sie auf Mischen, um es anzuwenden.');
 });
 document.addEventListener('click',function(e){var d=$('rubs');if(d.open&&!d.contains(e.target))d.open=false});
+/* Menu « Élément choisi » : il reste ouvert pour enchaîner les actions ; un clic ailleurs le ferme. */
+document.addEventListener('click',function(e){var d=$('selMenu');if(d.open&&!d.contains(e.target)&&!e.target.closest('.tbl,.wall'))d.open=false});
 $('side').addEventListener('click',function(e){
   if(e.target.closest('#btnResetRules')){resetRoomRules();return}
   var al=e.target.closest('[data-alone]');
@@ -2822,7 +2767,7 @@ $('presetSelect').addEventListener('change',function(e){
   var lab=e.target.selectedOptions[0].textContent;
   applyPreset(v);
   $('presetSelect').value='';
-  flash('Vorlage „'+lab+'“ angewendet. Rückgängig (oder Strg + Z), um zurückzugehen.');
+  flash('Vorlage „'+lab+'“ angewendet. Zurück-Pfeil (oder Strg + Z), um zurückzugehen.');
 });
 /* Nom de la table choisie (propre à la classe ouverte). La table visée est retenue à l'entrée dans la case. */
 function commitTname(){
@@ -2842,6 +2787,9 @@ $('tnameEdit').addEventListener('keydown',function(e){
 $('btnTnClear').addEventListener('click',function(){
   mutate(function(p){p.tnames={}});
   flash('Tischnamen für diese Klasse entfernt.');
+});
+$('sizeTools').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(b&&b.dataset.dim)resize(b.dataset.dim,+b.dataset.d);
 });
 $('layoutTools').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -3166,6 +3114,7 @@ document.addEventListener('keydown',function(e){
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;
     render();return;
@@ -3174,6 +3123,8 @@ document.addEventListener('keydown',function(e){
     var wm={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(wm){e.preventDefault();moveWall(V()?-wm[0]:wm[0],V()?-wm[1]:wm[1]);return}
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();resizeWall(1)}
+    else if(e.key==='-'||e.key==='_'){e.preventDefault();resizeWall(-1)}
     return;
   }
   if(ui.mode!=='layout'||!ui.selT)return;
@@ -3181,6 +3132,8 @@ document.addEventListener('keydown',function(e){
   if(mv){e.preventDefault();moveSelected(V()?-mv[0]:mv[0],V()?-mv[1]:mv[1]);return}
   if(e.key==='r'||e.key==='R'){e.preventDefault();ui.refocus=true;rotateSelected(e.shiftKey?-1:1);return}
   if(e.key==='t'||e.key==='T'){e.preventDefault();tiltSelected(e.shiftKey?-1:1);return}
+  if(e.key==='0'){e.preventDefault();tiltSelected(0);return}
+  if(e.key==='d'||e.key==='D'){e.preventDefault();dupSelected();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}
 });
 
@@ -3824,7 +3777,7 @@ $('histDlg').addEventListener('click',function(e){
     var r=histSeats(p,h),when=fmtDate(h.date);
     mutate(function(q){q.seats=r.seats});
     closeHist();
-    flash('Plan vom '+when+' übernommen'+(r.miss?': '+r.miss+' Schüler ohne Platz (der Raum hat sich geändert)':'')+'. Rückgängig, um zurückzugehen.');
+    flash('Plan vom '+when+' übernommen'+(r.miss?': '+r.miss+' Schüler ohne Platz (der Raum hat sich geändert)':'')+'. Zurück-Pfeil (oder Strg + Z), um zurückzugehen.');
   }else if(act==='del'){
     mutate(function(q){q.history=q.history.filter(function(x){return x.id!==hid})});
   }
