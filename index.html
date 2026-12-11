@@ -141,6 +141,9 @@ textarea{width:100%;resize:vertical}
 .app.no-crit #secCrit,.app.no-lvl #secLvl,.app.no-rules #secRules,.app.no-rot #secRot{display:none}
 /* Niveau : menu à côté du nom, et petit repère « N2 » sur la place (vue de travail seulement). */
 .chip select.lvl{flex:none;-webkit-appearance:none;appearance:none;background-image:none;width:27px;min-width:27px;height:24px;font:700 .7rem var(--font-body);padding:0;text-align:center;text-align-last:center;border-radius:6px;color:var(--muted);cursor:pointer}
+.lvl-pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem}
+.lvl-pair[hidden]{display:none}
+.lvl-pair .hint{flex-basis:100%;margin:0}
 .chip select.lvl.on{color:var(--accent);border-color:var(--accent)}
 .seat .mark.lv{top:3px;right:auto;left:50%;transform:translateX(-50%);line-height:1;font:700 .62rem var(--font-body);color:var(--desk-accent)}
 /* Portes et fenêtres : des traits le long des murs, juste à l'extérieur de la grille, au-delà des chaises. */
@@ -555,14 +558,17 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         </div>
       </div>
       <div id="secLvl">
-        <div class="list-title"><span class="lt">Niveaux<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipLvl" aria-label="Aide : niveaux">i</button><span class="tip" id="tipLvl" role="tooltip">Choisissez un niveau de 1 à 4 dans le petit menu à côté du nom des élèves concernés (vous décidez ce que veut dire 1 ou 4 ; « – » : pas de niveau, l’élève n’est pas pris en compte). Au mélange, « niveau proche » assoit côte à côte des élèves de même niveau (ou à un niveau d’écart) ; « niveaux différents » assoit côte à côte des élèves de niveaux différents (tutorat). Les règles « qui à côté de qui » restent prioritaires. Le niveau apparaît en petit sur la place dans votre vue de travail, jamais en affichage en grand, à l’impression ni en PDF.</span></span></span><span id="countLvl"></span></div>
+        <div class="list-title"><span class="lt">Niveaux<span class="info-wrap"><button class="info" type="button" aria-expanded="false" aria-controls="tipLvl" aria-label="Aide : niveaux">i</button><span class="tip" id="tipLvl" role="tooltip">Choisissez un niveau de 1 à 4 dans le petit menu à côté du nom des élèves concernés (vous décidez ce que veut dire 1 ou 4 ; « – » : pas de niveau, l’élève n’est pas pris en compte). Au mélange, « niveau proche » assoit côte à côte des élèves de même niveau (ou à un niveau d’écart) ; « niveaux différents » assoit côte à côte des élèves de niveaux différents (tutorat) ; « soutien (2 niveaux) » met par exemple chaque N1 à côté d’un N4, les autres niveaux restant entre eux. Les règles « qui à côté de qui » restent prioritaires. Le niveau apparaît en petit sur la place dans votre vue de travail, jamais en affichage en grand, à l’impression ni en PDF.</span></span></span><span id="countLvl"></span></div>
         <div class="crit">
           <label class="sr" for="lvlMode">Niveaux au mélange</label>
           <select id="lvlMode">
-            <option value="">Au mélange : ne pas en tenir compte</option>
-            <option value="near">Au mélange : voisins de niveau proche</option>
-            <option value="diff">Au mélange : voisins de niveaux différents</option>
+            <option value="">Au mélange : ignorer les niveaux</option>
+            <option value="near">Au mélange : niveaux proches</option>
+            <option value="diff">Au mélange : niveaux différents</option>
+            <option value="pair">Au mélange : soutien (2 niveaux)</option>
           </select>
+          <div class="lvl-pair" id="lvlPairRow"><label for="lvlA">Associer</label> <select id="lvlA"><option value="1">N1</option><option value="2">N2</option><option value="3">N3</option><option value="4">N4</option></select> <label for="lvlB">avec</label> <select id="lvlB"><option value="1">N1</option><option value="2">N2</option><option value="3">N3</option><option value="4">N4</option></select>
+            <p class="hint">Chaque élève de l’un de ces deux niveaux est assis à côté d’un élève de l’autre. Les autres niveaux restent entre eux (niveaux proches).</p></div>
         </div>
       </div>
       <div id="secRot">
@@ -818,7 +824,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li>Exemple : « Léo à côté de Fantôme » garde toujours une place vide à côté de Léo, sur sa table, et aucun élève juste à côté de lui : Léo se retrouve seul (de l’autre côté, s’il y en a un, il n’y a qu’une place libre). Un fantôme imposé ne compte pas dans le nombre d’élèves, mais il occupe une place.</li>
           <li><b>Critère oui / non</b> : donnez-lui un nom (Bavard, Fille…), puis cliquez sur la lettre à côté du nom de chaque élève concerné. La lettre apparaît aussi sur sa place.</li>
           <li>Cochez <b>alterner</b> pour que le mélange asseye côte à côte un « oui » et un « non » (un bavard avec un calme, une fille avec un garçon), autant que la salle le permet. Les règles « qui à côté de qui » passent avant.</li>
-          <li><b>Niveaux</b> (à activer dans <b>Rubriques</b>) : le petit menu à côté du nom donne à l’élève un niveau de 1 à 4 (vous décidez ce que veut dire 1 ou 4 ; « – » : pas de niveau). Dans l’encadré <b>Niveaux</b>, choisissez « voisins de niveau proche » (côte à côte, des élèves de même niveau ou à un niveau d’écart) ou « voisins de niveaux différents » (tutorat), puis cliquez sur Mélanger. Les règles « qui à côté de qui » passent avant. Le niveau apparaît en petit (N1 à N4) sur la place dans votre vue de travail, jamais en affichage en grand, à l’impression ni en PDF.</li>
+          <li><b>Niveaux</b> (à activer dans <b>Rubriques</b>) : le petit menu à côté du nom donne à l’élève un niveau de 1 à 4 (vous décidez ce que veut dire 1 ou 4 ; « – » : pas de niveau). Dans l’encadré <b>Niveaux</b>, choisissez « niveaux proches » (côte à côte, des élèves de même niveau ou à un niveau d’écart) ou « niveaux différents » (tutorat), ou « soutien (2 niveaux) » : par exemple N1 avec N4, chaque élève N1 est assis à côté d’un N4 (et inversement), tandis que les N2 et N3 restent entre eux. Cliquez ensuite sur Mélanger ; la barre d’état indique combien d’élèves restent sans partenaire (s’il n’y a pas autant de N1 que de N4, certains en auront deux ou aucun). Les règles « qui à côté de qui » passent avant. Le niveau apparaît en petit (N1 à N4) sur la place dans votre vue de travail, jamais en affichage en grand, à l’impression ni en PDF.</li>
           <li><b>Rubriques</b> : le bouton en haut de la liste des élèves permet de cocher seulement les rubriques qui vous servent (place souhaitée, gauchers, table seule, qui à côté de qui, critère, niveaux, changer de voisins). Une rubrique décochée disparaît de l’écran et ne compte plus au mélange, mais rien n’est effacé : recochez-la et tout revient. Ce choix est gardé par l’ordinateur, pour toutes les classes.</li>
         </ul>
       </section>
@@ -1131,6 +1137,18 @@ function setRub(k,on){rubState[k]=!!on;try{localStorage.setItem(RUBKEY,JSON.stri
 function lvlMode(p){return rubOn('lvl')?(p.lvlMode||''):''}
 /* Défaut léger entre deux voisins selon leurs niveaux (0 = parfait). */
 var LVLW={near:[0,0.3,3,5],diff:[3,0.5,0,0]};
+function lvlPair(p){var a=p.lvlPair;return Array.isArray(a)&&a.length===2&&a[0]!==a[1]?a:[1,4]}
+/* Coût de deux voisins de niveaux a et b. « Soutien » : les deux niveaux choisis côte à côte, les autres entre eux. */
+function lvlCost(p,a,b){
+  var m=lvlMode(p);
+  if(m==='pair'){
+    var P=lvlPair(p),ia=a===P[0]||a===P[1],ib=b===P[0]||b===P[1];
+    if(ia&&ib)return a!==b?0:3;
+    if(ia||ib)return 1;
+    return LVLW.near[Math.abs(a-b)];
+  }
+  var w=LVLW[m];return w?w[Math.abs(a-b)]:0;
+}
 function makePlan(name,cols,rows,type,names,roomId){
   return {id:uid(),name:name,roomId:roomId||'',cols:cols,rows:rows,tables:makeTables(type,cols,rows),
     students:names.map(function(n){return newStudent(n)}),seats:{},apart:[],together:[],apartTable:[],
@@ -1247,7 +1265,8 @@ function normalize(p,keepId){
   return {id:keepId&&typeof p.id==='string'?p.id:uid(),name:String(p.name).slice(0,60),
     roomId:typeof p.roomId==='string'?p.roomId:'',roomName:typeof p.roomName==='string'?p.roomName.slice(0,60):'',demo:p.demo===true?true:undefined,
     cols:cols,rows:rows,tables:tables,students:students,seats:seats,apart:apart,together:together,apartTable:apartTable,
-    crit:crit,walls:normWalls(p.walls,cols,rows),rot:rot,history:history,tnames:tnames,byRoom:byRoom,lvlMode:p.lvlMode==='near'||p.lvlMode==='diff'?p.lvlMode:'',seatedAt:typeof p.seatedAt==='number'?p.seatedAt:undefined};
+    crit:crit,walls:normWalls(p.walls,cols,rows),rot:rot,history:history,tnames:tnames,byRoom:byRoom,lvlMode:['near','diff','pair'].indexOf(p.lvlMode)>=0?p.lvlMode:'',
+    lvlPair:Array.isArray(p.lvlPair)&&p.lvlPair.length===2&&p.lvlPair.every(function(x){return x>=1&&x<=4&&x===(x|0)})&&p.lvlPair[0]!==p.lvlPair[1]?[p.lvlPair[0],p.lvlPair[1]]:[1,4],seatedAt:typeof p.seatedAt==='number'?p.seatedAt:undefined};
 }
 /* Salle enregistrée : un nom et une disposition de tables, utilisable par plusieurs classes. */
 function normalizeRoom(r){
@@ -1414,14 +1433,16 @@ function mixStats(p){
 
 /* Niveaux : paires de voisins côte à côte « éloignés » (2 niveaux d'écart ou plus) et « de même niveau ». */
 function lvlStats(p){
-  var sl=seatSlots(p).filter(function(s){return p.seats[s.key]}),far=0,same=0;
+  var sl=seatSlots(p).filter(function(s){return p.seats[s.key]}),far=0,same=0,pairs=0,P=lvlPair(p),mate={},inP={};
   for(var i=0;i<sl.length;i++)for(var j=i+1;j<sl.length;j++){
     if(!side(sl[i],sl[j]))continue;
     var a=byId(p,p.seats[sl[i].key]),b=byId(p,p.seats[sl[j].key]);
     if(!a||!b||a.ghost||b.ghost||a.absent||b.absent||!a.lvl||!b.lvl)continue;
     var d=Math.abs(a.lvl-b.lvl);if(d>=2)far++;else if(!d)same++;
+    if(a.lvl!==b.lvl&&P.indexOf(a.lvl)>=0&&P.indexOf(b.lvl)>=0){pairs++;mate[a.id]=1;mate[b.id]=1}
   }
-  return {far:far,same:same};
+  var alone=0;sl.forEach(function(x){var s=byId(p,p.seats[x.key]);if(s&&!s.ghost&&!s.absent&&P.indexOf(s.lvl)>=0&&!mate[s.id])alone++});
+  return {far:far,same:same,pairs:pairs,alone:alone,P:P};
 }
 /* Chaque groupe d'élèves à séparer donne toutes ses paires. */
 function apartPairs(p){
@@ -1537,7 +1558,7 @@ function autoSeat(p,mode){
   }
   var here=function(x){return !isAbsent(p,x[0])&&!isAbsent(p,x[1])};
   var ru=rubOn('rules'),pairs=ru?apartPairs(p).filter(here):[],tog=ru?(p.together||[]).filter(here):[],tabs=ru?(p.apartTable||[]).filter(here):[];
-  var lm=lvlMode(p),lvlW=LVLW[lm],lvlOf={};
+  var lm=lvlMode(p),lvlW=!!lm,lvlOf={};
   if(lvlW)p.students.forEach(function(s){if(!s.ghost&&s.lvl)lvlOf[s.id]=s.lvl});
   var mix=rubOn('crit')&&!!(p.crit&&p.crit.mix),W=1000,G=100,tagOf={},isGhost={},adj=[];
   /* Rang le plus au fond : les places libres y sont légèrement préférées (dernière priorité). */
@@ -1623,10 +1644,19 @@ function autoSeat(p,mode){
         /* Alternance : deux voisins de même critère. */
         if(mix&&tagOf[x]!=null&&tagOf[x]===tagOf[y])out.push({a:a,w:1});
         /* Niveaux : voisins de niveau proche, ou de niveaux différents. */
-        if(lvlW&&lvlOf[x]&&lvlOf[y]){var lw=lvlW[Math.abs(lvlOf[x]-lvlOf[y])];if(lw)out.push({a:a,w:lw})}
+        if(lvlW&&lvlOf[x]&&lvlOf[y]){var lw=lvlCost(p,lvlOf[x],lvlOf[y]);if(lw)out.push({a:a,w:lw})}
         /* Rotation : deux élèves déjà voisins dans un plan récent. */
         if(hasRot){var pw=prevW[x<y?x+'|'+y:y+'|'+x];if(pw)out.push({a:a,w:pw})}
       });
+      /* Soutien : un élève de l'un des deux niveaux associés sans voisin de l'autre niveau. */
+      if(lm==='pair'){
+        var LP=lvlPair(p);
+        for(var kk in seats){
+          var lx=lvlOf[seats[kk]];if(!lx||LP.indexOf(lx)<0)continue;
+          var want=lx===LP[0]?LP[1]:LP[0];
+          if(!(nbAll[kk]||[]).some(function(o){return lvlOf[seats[o]]===want}))out.push({a:[kk],w:4,to:useKeysAll});
+        }
+      }
       /* Places pour gauchers : d'abord aux gauchers ; un droitier seulement s'il n'a plus d'autre place. */
       if(nLH){
         var gOff=[],gOn=0,dOn=[];
@@ -2214,6 +2244,7 @@ function renderSide(){
   $('critMixText').textContent='Au mélange, alterner : asseoir côte à côte un élève « '+L+' : oui » et un élève « '+L+' : non »';
   $('countTag').textContent=rs.length?ny+' oui / '+(rs.length-ny)+' non':'';
   $('lvlMode').value=p.lvlMode||'';
+  var LP=lvlPair(p);$('lvlA').value=String(LP[0]);$('lvlB').value=String(LP[1]);$('lvlPairRow').hidden=p.lvlMode!=='pair';
   var nl=rs.filter(function(s){return s.lvl}).length;
   $('countLvl').textContent=rs.length?nl+' / '+rs.length+' avec un niveau':'';
   renderRubs();
@@ -2461,7 +2492,8 @@ function renderStatus(){
     if(n+ng>seats)parts.push('<span class="warn">Il manque '+(n+ng-seats)+' place'+(n+ng-seats>1?'s':'')+'. Ajoutez des tables dans l’onglet Salle'+(ng?' ou retirez des fantômes':'')+'.</span>');
     if(lvlMode(p)&&Object.keys(p.seats).length){
       var ls=lvlStats(p);
-      parts.push(lvlMode(p)==='near'?'Niveaux proches : '+ls.far+' paire'+(ls.far>1?'s':'')+' de voisins à 2 niveaux d’écart ou plus':'Niveaux différents : '+ls.same+' paire'+(ls.same>1?'s':'')+' de voisins de même niveau');
+      if(lvlMode(p)==='pair')parts.push('Soutien N'+ls.P[0]+'–N'+ls.P[1]+' : '+ls.pairs+' paire'+(ls.pairs>1?'s':'')+' côte à côte'+(ls.alone?', '+ls.alone+' élève'+(ls.alone>1?'s':'')+' N'+ls.P[0]+' ou N'+ls.P[1]+' sans partenaire':''));
+      else parts.push(lvlMode(p)==='near'?'Niveaux proches : '+ls.far+' paire'+(ls.far>1?'s':'')+' de voisins à 2 niveaux d’écart ou plus':'Niveaux différents : '+ls.same+' paire'+(ls.same>1?'s':'')+' de voisins de même niveau');
     }
     if(rubOn('crit')&&p.crit.mix&&Object.keys(p.seats).length){
       var ms=mixStats(p),CL=esc(critLabel(p));
@@ -2666,6 +2698,11 @@ $('side').addEventListener('change',function(e){
     setRub(e.target.dataset.rub,e.target.checked);render();
   }
 });
+['lvlA','lvlB'].forEach(function(id,ix){$(id).addEventListener('change',function(e){
+  var v=+e.target.value,P=lvlPair(plan()).slice();P[ix]=v;
+  if(P[0]===P[1]){flash('Choisissez deux niveaux différents.');renderSide();return}
+  mutate(function(p){p.lvlPair=P});flash('Cliquez sur Mélanger pour appliquer.');
+})});
 $('lvlMode').addEventListener('change',function(e){
   var v=e.target.value;mutate(function(p){p.lvlMode=v});
   if(v)flash('Niveaux pris en compte : cliquez sur Mélanger pour l’appliquer.');
