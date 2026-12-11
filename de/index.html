@@ -642,7 +642,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <option value="data">Sicherung</option>
             <option value="pdf">Als PDF exportieren</option>
             <option value="print">Drucken</option>
-            <option value="printNotes">Drucken mit Platz für Notizen</option>
           </select>
         </div>
         <div class="tools" id="layoutTools" hidden>
@@ -882,8 +881,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li>Menü <b>Sicherung, PDF, Drucken</b> (oben rechts über dem Plan):
             <ul>
               <li><b>Als PDF exportieren</b>: eine PDF-Datei zum Versenden, Drucken oder Hochladen auf die Schulplattform, eine A4-Seite im Querformat mit Klasse, Raum, Datum und Plan (in Schüler- oder Lehrersicht, wie am Bildschirm). Wie die große Anzeige zeigt sie weder Schlösser noch Kriterium noch Wunschplätze; die Tischnamen sind enthalten. Die Datei wird meist im Ordner Downloads gespeichert; falls sie nicht erscheint, erlauben Sie den Download im Browser oder verwenden Sie <b>Drucken</b> und dann „Als PDF speichern“.</li>
-              <li><b>Drucken</b>: eine Seite im Querformat mit Klasse, Raum und Plan.</li>
-              <li><b>Drucken mit Platz für Notizen</b>: dieselbe Seite, aber die Tische füllen das ganze Blatt (weniger Abstand dazwischen, ohne Stühle), und jeder Name steht klein oben links auf seinem Platz. Praktisch, um auf dem Papierplan von Hand Notizen zu machen.</li>
+              <li><b>Drucken</b>: eine Seite im Querformat mit Klasse, Raum und Plan. Die Tische füllen das ganze Blatt, damit Platz zum Schreiben bleibt: Jeder Platz bekommt das gleiche Feld, zwischen den Tischen bleibt wenig Abstand, Stühle werden nicht gedruckt und jeder Name steht klein oben links auf seinem Platz. Schräg gestellte oder gedrehte Tische werden gerade ausgerichtet.</li>
               <li><b>Sicherung</b>: öffnet den Sicherungsbereich (siehe unten).</li>
             </ul>
           </li>
@@ -3104,10 +3102,10 @@ window.addEventListener('afterprint',function(){sizeVert($('grid'))});
 function doPrint(){
   try{window.print()}catch(err){flash('Drucken ist hier nicht verfügbar: Verwenden Sie Strg+P (oder ⌘P).')}
 }
-/* Impression avec place pour écrire : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
+/* Impression (avec place pour écrire) : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
    Toutes les places ont la même case : les tables en épi ou tournées sont redressées (chaque place reprend sa case de la grille),
    les rangées et colonnes sans table (allées) sont réduites à rien, les rangées sans place d'élève (bureau du prof…) restent basses. */
-function doPrintNotes(){
+function prepNotes(){
   var g=$('grid'),p=plan(),R=p.rows,C=p.cols,keepR=[],keepC=[],seatR=[],k,any=false;
   for(k=0;k<R;k++){keepR[k]=false;seatR[k]=false}
   for(k=0;k<C;k++)keepC[k]=false;
@@ -3137,8 +3135,10 @@ function doPrintNotes(){
     g.style.setProperty('--ncols',used(C,function(x){return keepC[x]}));
   }
   document.documentElement.classList.add('print-notes');
-  doPrint();
 }
+function doPrintNotes(){prepNotes();doPrint()}
+/* Ctrl + P (ou ⌘P) imprime aussi avec place pour écrire. */
+window.addEventListener('beforeprint',function(){if(!document.documentElement.classList.contains('print-notes'))prepNotes()});
 window.addEventListener('afterprint',function(){
   if(!document.documentElement.classList.contains('print-notes'))return;
   document.documentElement.classList.remove('print-notes');
@@ -3856,8 +3856,7 @@ $('fileMenu').addEventListener('change',function(e){
   var v=e.target.value;e.target.value='';
   if(v==='data'){var h=$('dataPanel');h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});$('btnSaveFile').focus({preventScroll:true})}
   else if(v==='pdf')exportPdf();
-  else if(v==='print')doPrint();
-  else if(v==='printNotes')doPrintNotes();
+  else if(v==='print')doPrintNotes();
 });
 $('dataClose').addEventListener('click',function(){$('dataPanel').hidden=true;$('fileMenu').focus({preventScroll:true})});
 $('btnText').addEventListener('click',function(){

@@ -642,7 +642,6 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
             <option value="data">Backup</option>
             <option value="pdf">Export as PDF</option>
             <option value="print">Print</option>
-            <option value="printNotes">Print with room for notes</option>
           </select>
         </div>
         <div class="tools" id="layoutTools" hidden>
@@ -882,8 +881,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li><b>Backup, PDF, print</b> menu (top right of the plan):
             <ul>
               <li><b>Export as PDF</b>: a PDF file ready to send, print or upload to your school platform, one landscape A4 page with the class, room, date and plan (in student view or teacher view, as on screen). Like the full-screen view, it shows no locks, criterion or preferred seats; desk names are included. The file is usually saved in the Downloads folder; if it does not appear, allow the download in the browser or use <b>Print</b>, then “Save as PDF”.</li>
-              <li><b>Print</b>: one landscape page with the class, room and plan.</li>
-              <li><b>Print with room for notes</b>: the same page, but the desks fill the whole sheet (less space between them, no chairs) and each name is written small in the top-left corner of its seat. Handy for taking handwritten notes on the paper plan.</li>
+              <li><b>Print</b>: one landscape page with the class, room and plan. The desks fill the whole sheet to leave room for writing: every seat gets the same box, there is little space between desks, chairs are not printed and each name is written small in the top-left corner of its seat. Angled or turned desks are straightened.</li>
               <li><b>Backup</b>: opens the backup panel (see below).</li>
             </ul>
           </li>
@@ -3104,10 +3102,10 @@ window.addEventListener('afterprint',function(){sizeVert($('grid'))});
 function doPrint(){
   try{window.print()}catch(err){flash('Printing is not available here: use Ctrl+P (or ⌘P).')}
 }
-/* Impression avec place pour écrire : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
+/* Impression (avec place pour écrire) : la classe print-notes ne change que la page imprimée, puis tout est remis en place.
    Toutes les places ont la même case : les tables en épi ou tournées sont redressées (chaque place reprend sa case de la grille),
    les rangées et colonnes sans table (allées) sont réduites à rien, les rangées sans place d'élève (bureau du prof…) restent basses. */
-function doPrintNotes(){
+function prepNotes(){
   var g=$('grid'),p=plan(),R=p.rows,C=p.cols,keepR=[],keepC=[],seatR=[],k,any=false;
   for(k=0;k<R;k++){keepR[k]=false;seatR[k]=false}
   for(k=0;k<C;k++)keepC[k]=false;
@@ -3137,8 +3135,10 @@ function doPrintNotes(){
     g.style.setProperty('--ncols',used(C,function(x){return keepC[x]}));
   }
   document.documentElement.classList.add('print-notes');
-  doPrint();
 }
+function doPrintNotes(){prepNotes();doPrint()}
+/* Ctrl + P (ou ⌘P) imprime aussi avec place pour écrire. */
+window.addEventListener('beforeprint',function(){if(!document.documentElement.classList.contains('print-notes'))prepNotes()});
 window.addEventListener('afterprint',function(){
   if(!document.documentElement.classList.contains('print-notes'))return;
   document.documentElement.classList.remove('print-notes');
@@ -3856,8 +3856,7 @@ $('fileMenu').addEventListener('change',function(e){
   var v=e.target.value;e.target.value='';
   if(v==='data'){var h=$('dataPanel');h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});$('btnSaveFile').focus({preventScroll:true})}
   else if(v==='pdf')exportPdf();
-  else if(v==='print')doPrint();
-  else if(v==='printNotes')doPrintNotes();
+  else if(v==='print')doPrintNotes();
 });
 $('dataClose').addEventListener('click',function(){$('dataPanel').hidden=true;$('fileMenu').focus({preventScroll:true})});
 $('btnText').addEventListener('click',function(){
