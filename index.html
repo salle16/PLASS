@@ -466,6 +466,13 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 #impSummary{font-weight:600}
 .imp-prev{max-height:190px}
 .imp-prev .chip{cursor:default;padding:5px 9px}
+/* Tirage au sort d'un élève : prénom en très grand (--len = nombre de caractères). */
+.draw-box{width:min(900px,100%);text-align:center}
+.draw-name{display:grid;place-items:center;min-height:min(30vh,240px);padding:8px;border-radius:10px;background:var(--desk);color:var(--desk-ink);
+  font-weight:800;line-height:1.1;overflow-wrap:anywhere;font-size:clamp(1.6rem,min(calc(125vw / var(--len,8)),calc(1200px / var(--len,8))),7.5rem)}
+.draw-name.spin{opacity:.55}
+.draw-team{font-weight:700;font-size:1.15rem;min-height:1.5em}
+.draw-opt{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.95rem}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
@@ -663,6 +670,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn primary" id="btnShuffle" type="button">Mélanger</button>
           <button class="btn" id="btnAlpha" type="button">Ordre alphabétique</button>
           <button class="btn" id="btnClear" type="button" title="Les élèves avec un cadenas gardent leur place">Vider les places</button>
+          <button class="btn" id="btnDraw" type="button" title="Tirer un élève au sort, par exemple pour l’interroger (touche S)">Tirer au sort</button>
           <button class="btn" id="btnHist" type="button" title="Les plans déjà utilisés avec cette classe">Historique</button>
         </div>
         <div class="group" id="sizeTools" hidden><span class="tools-label">Taille</span>
@@ -775,6 +783,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
   </div>
   <div class="pbar">
     <button class="btn" id="pShuffle" type="button" title="Nouveau placement (touche M)">Mélanger</button>
+    <button class="btn" id="pDraw" type="button" title="Tirer un élève au sort, par exemple pour l’interroger (touche S)">Tirer au sort</button>
     <button class="btn" id="pView" type="button"></button>
     <button class="btn" id="pClose" type="button">Quitter (Échap)</button>
   </div>
@@ -865,6 +874,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <h3>Afficher, imprimer, sauvegarder</h3>
         <ul>
           <li><b>Afficher en grand</b> : le plan seul, en plein écran, pour le projeter (touche <kbd>M</kbd> pour mélanger). <b>Masquer la liste</b> cache vos réglages.</li>
+          <li><b>Tirer au sort</b> : affiche un élève au hasard, par exemple pour l’interroger (touche <kbd>S</kbd>, aussi en affichage en grand). Les absents ne sont pas tirés, et un élève déjà passé ne revient pas avant la fin du tour. La liste des élèves passés s’efface quand vous fermez la page.</li>
           <li>Menu <b>Sauvegarde, PDF, impression</b> : <b>Export en PDF</b>, <b>Impression</b> (avec de la place pour écrire) ou <b>Sauvegarde</b>.</li>
           <li>Tout reste <b>dans ce navigateur</b>. Pour changer d’ordinateur : <b>Enregistrer la sauvegarde</b> ici, puis <b>Ouvrir une sauvegarde</b> sur l’autre.</li>
         </ul>
@@ -876,6 +886,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <tr><td><kbd>Échap</kbd></td><td>Désélectionner, fermer</td></tr>
           <tr><td><kbd>L</kbd></td><td>Masquer / afficher la liste</td></tr>
           <tr><td><kbd>M</kbd></td><td>Mélanger, en affichage en grand</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Tirer un élève au sort</td></tr>
           <tr><td>Flèches</td><td>Déplacer l’élément choisi (onglet Salle)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Maj</kbd> + <kbd>R</kbd></td><td>Pivoter à droite / à gauche</td></tr>
           <tr><td><kbd>T</kbd> / <kbd>Maj</kbd> + <kbd>T</kbd></td><td>Incliner à droite / à gauche</td></tr>
@@ -894,6 +905,22 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <dt>Partager avec un collègue ?</dt><dd><b>Télécharger l’application</b> (en haut) donne un fichier qui s’ouvre d’un double-clic, sans compte.</dd>
         </dl>
       </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="drawDlg" hidden role="dialog" aria-modal="true" aria-labelledby="drawTitle">
+  <div class="card modal-box draw-box">
+    <h2 id="drawTitle">Tirage au sort</h2>
+    <div class="draw-name" id="drawName" aria-hidden="true"></div>
+    <p class="draw-team" id="drawTeam"></p>
+    <p class="sr" id="drawLive" aria-live="assertive"></p>
+    <p class="hint" id="drawInfo"></p>
+    <label class="draw-opt"><input type="checkbox" id="drawOnce" checked> Ne pas reprendre un élève déjà passé</label>
+    <div class="modal-actions">
+      <button class="btn" id="drawReset" type="button">Remettre tout le monde</button>
+      <button class="btn" id="drawClose" type="button">Fermer (Échap)</button>
+      <button class="btn primary" id="drawAgain" type="button">Tirer un autre élève</button>
     </div>
   </div>
 </div>
@@ -3141,6 +3168,65 @@ function presentShuffle(){
     els.forEach(function(e){e.textContent=finals[Math.floor(Math.random()*finals.length)]});
   },80);
 }
+/* ---------- Tirage au sort d'un élève ---------- */
+/* Élèves déjà passés, par classe. Gardés en mémoire seulement : rien n'est enregistré, la liste repart à zéro quand la page est fermée. */
+var drawn={},draw={timer:0,last:null,back:null};
+function drawPool(p){return realStudents(p).filter(function(s){return !s.absent})}
+function drawInfo(){
+  var p=plan(),pool=drawPool(p),t=pool.length,d=drawn[p.id]||{},n=pool.filter(function(s){return d[s.id]}).length,once=$('drawOnce').checked;
+  $('drawInfo').textContent=!t?'Ajoutez d’abord des élèves (les absents ne sont pas tirés).':!once?'':n>=t?'Tout le monde est passé : le prochain tirage repart avec toute la classe.':n+' élève'+(n>1?'s':'')+' sur '+t+' déjà passé'+(n>1?'s':'');
+  $('drawReset').hidden=!once||!n;$('drawAgain').disabled=!t;
+}
+function drawShow(s){
+  $('drawName').textContent=s?s.name:'…';
+  $('drawName').style.setProperty('--len',Math.max(6,s?Array.from(s.name).length:6));
+}
+function drawOne(){
+  if(draw.timer)return;
+  var p=plan(),pool=drawPool(p),d=drawn[p.id]||(drawn[p.id]={}),left=pool;
+  if(!pool.length){drawShow(null);$('drawTeam').textContent='';drawInfo();return}
+  if($('drawOnce').checked){
+    left=pool.filter(function(s){return !d[s.id]});
+    if(!left.length){d=drawn[p.id]={};left=pool}
+  }
+  /* Jamais deux fois de suite le même élève, sauf s'il est seul. */
+  if(left.length>1)left=left.filter(function(s){return s.id!==draw.last});
+  var s=left[Math.floor(Math.random()*left.length)],n=0;
+  $('drawTeam').textContent='';
+  var end=function(){
+    clearInterval(draw.timer);draw.timer=0;draw.last=s.id;d[s.id]=1;
+    $('drawName').classList.remove('spin');drawShow(s);
+    var k=seatOf(p,s.id),team=k?tname(p,tableById(p,k.split(':')[0])):'';
+    $('drawTeam').textContent=team;$('drawLive').textContent=s.name+(team?', '+team:'');
+    drawInfo();
+  };
+  if(pool.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches){end();return}
+  $('drawName').classList.add('spin');
+  draw.timer=setInterval(function(){
+    if(++n>12){end();return}
+    drawShow(pool[Math.floor(Math.random()*pool.length)]);
+  },75);
+}
+function openDraw(){
+  /* En plein écran, seul le contenu de l'affichage en grand est visible : la fenêtre y est placée. */
+  draw.back=document.activeElement;
+  (pres.hidden?document.body:pres).appendChild($('drawDlg'));
+  $('drawDlg').hidden=false;$('drawLive').textContent='';
+  drawOne();$(drawPool(plan()).length?'drawAgain':'drawClose').focus();
+}
+function closeDraw(){
+  if($('drawDlg').hidden)return;
+  clearInterval(draw.timer);draw.timer=0;$('drawName').classList.remove('spin');
+  $('drawDlg').hidden=true;document.body.appendChild($('drawDlg'));
+  if(draw.back&&draw.back.isConnected)draw.back.focus({preventScroll:true});
+}
+$('btnDraw').addEventListener('click',openDraw);
+$('pDraw').addEventListener('click',openDraw);
+$('drawAgain').addEventListener('click',drawOne);
+$('drawClose').addEventListener('click',closeDraw);
+$('drawOnce').addEventListener('change',drawInfo);
+$('drawReset').addEventListener('click',function(){if(draw.timer)return;drawn[plan().id]={};drawInfo();$('drawAgain').focus()});
+$('drawDlg').addEventListener('click',function(e){if(e.target===$('drawDlg'))closeDraw()});
 $('pShuffle').addEventListener('click',presentShuffle);
 $('btnPresent').addEventListener('click',openPresent);
 function toggleSide(){state.hideSide=!state.hideSide;ui.sel=null;save();render()}
@@ -3150,7 +3236,7 @@ $('pView').addEventListener('click',function(){setView(V()?'student':'teacher')}
 var presTimer=0;
 document.addEventListener('fullscreenchange',function(){
   /* Échap fait d'abord quitter le plein écran du navigateur : on ferme alors l'affichage en même temps. */
-  if(!document.fullscreenElement&&!pres.hidden){recordUsed('present');pres.hidden=true;document.body.style.overflow=''}
+  if(!document.fullscreenElement&&!pres.hidden){closeDraw();recordUsed('present');pres.hidden=true;document.body.style.overflow=''}
 });
 window.addEventListener('resize',function(){
   clearTimeout(presTimer);
@@ -3216,6 +3302,11 @@ document.addEventListener('keydown',function(e){
   }
   if(!$('dlDlg').hidden){if(e.key==='Escape'){e.preventDefault();$('dlDlg').hidden=true}return}
   if(!$('helpDlg').hidden){if(e.key==='Escape'){e.preventDefault();closeHelp()}return}
+  var plainS=(e.key==='s'||e.key==='S')&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  if(!$('drawDlg').hidden){
+    if(e.key==='Escape'){e.preventDefault();closeDraw()}else if(plainS&&!e.repeat){e.preventDefault();drawOne()}
+    return;
+  }
   if(!$('histDlg').hidden){if(e.key==='Escape'){e.preventDefault();closeHist()}return}
   if(!$('importDlg').hidden){if(e.key==='Escape'){e.preventDefault();closeImport()}return}
   /* Ctrl + Z (⌘ + Z sur Mac) : annuler la dernière action, sauf pendant la saisie d'un texte. */
@@ -3223,10 +3314,12 @@ document.addEventListener('keydown',function(e){
   if(!pres.hidden){
     if(e.key==='Escape'){e.preventDefault();closePresent()}
     else if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();presentShuffle()}
+    else if(plainS){e.preventDefault();openDraw()}
     return;
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(plainS&&ui.mode==='seat'){e.preventDefault();openDraw();return}
   if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;

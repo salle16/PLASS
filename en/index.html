@@ -466,6 +466,13 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
 #impSummary{font-weight:600}
 .imp-prev{max-height:190px}
 .imp-prev .chip{cursor:default;padding:5px 9px}
+/* Tirage au sort d'un élève : prénom en très grand (--len = nombre de caractères). */
+.draw-box{width:min(900px,100%);text-align:center}
+.draw-name{display:grid;place-items:center;min-height:min(30vh,240px);padding:8px;border-radius:10px;background:var(--desk);color:var(--desk-ink);
+  font-weight:800;line-height:1.1;overflow-wrap:anywhere;font-size:clamp(1.6rem,min(calc(125vw / var(--len,8)),calc(1200px / var(--len,8))),7.5rem)}
+.draw-name.spin{opacity:.55}
+.draw-team{font-weight:700;font-size:1.15rem;min-height:1.5em}
+.draw-opt{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.95rem}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.imp-grid{grid-template-columns:minmax(0,1fr)}}
 .present .grid.mixing .seat .nm{opacity:.6}
@@ -663,6 +670,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn primary" id="btnShuffle" type="button">Shuffle</button>
           <button class="btn" id="btnAlpha" type="button">Alphabetical order</button>
           <button class="btn" id="btnClear" type="button" title="Students with a lock keep their seat">Clear seats</button>
+          <button class="btn" id="btnDraw" type="button" title="Pick a student at random, for example to answer a question (S key)">Pick a student</button>
           <button class="btn" id="btnHist" type="button" title="Plans already used with this class">History</button>
         </div>
         <div class="group" id="sizeTools" hidden><span class="tools-label">Size</span>
@@ -775,6 +783,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
   </div>
   <div class="pbar">
     <button class="btn" id="pShuffle" type="button" title="New seating (M key)">Shuffle</button>
+    <button class="btn" id="pDraw" type="button" title="Pick a student at random, for example to answer a question (S key)">Pick a student</button>
     <button class="btn" id="pView" type="button"></button>
     <button class="btn" id="pClose" type="button">Exit (Esc)</button>
   </div>
@@ -865,6 +874,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <h3>Display, print, back up</h3>
         <ul>
           <li><b>Show full screen</b>: the plan alone, full screen, to project it (<kbd>M</kbd> key to shuffle). <b>Hide list</b> hides your settings.</li>
+          <li><b>Pick a student</b>: shows a student at random, for example to answer a question (<kbd>S</kbd> key, also in full screen). Absent students are not picked, and a student already picked does not come back until the next round. The round starts again when you close the page.</li>
           <li><b>Backup, PDF, print</b> menu: <b>Export as PDF</b>, <b>Print</b> (with room to write) or <b>Backup</b>.</li>
           <li>Everything stays <b>in this browser</b>. To change computer: <b>Save backup</b> here, then <b>Open a backup</b> on the other one.</li>
         </ul>
@@ -876,6 +886,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <tr><td><kbd>Esc</kbd></td><td>Deselect, close</td></tr>
           <tr><td><kbd>L</kbd></td><td>Hide / show the list</td></tr>
           <tr><td><kbd>M</kbd></td><td>Shuffle, in full screen</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Pick a student at random</td></tr>
           <tr><td>Arrows</td><td>Move the selected item (Room tab)</td></tr>
           <tr><td><kbd>R</kbd> / <kbd>Shift</kbd> + <kbd>R</kbd></td><td>Rotate right / left</td></tr>
           <tr><td><kbd>T</kbd> / <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Tilt right / left</td></tr>
@@ -894,6 +905,22 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <dt>Share with a colleague?</dt><dd><b>Download the app</b> (at the top) gives a file that opens with a double-click, no account needed.</dd>
         </dl>
       </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="drawDlg" hidden role="dialog" aria-modal="true" aria-labelledby="drawTitle">
+  <div class="card modal-box draw-box">
+    <h2 id="drawTitle">Random pick</h2>
+    <div class="draw-name" id="drawName" aria-hidden="true"></div>
+    <p class="draw-team" id="drawTeam"></p>
+    <p class="sr" id="drawLive" aria-live="assertive"></p>
+    <p class="hint" id="drawInfo"></p>
+    <label class="draw-opt"><input type="checkbox" id="drawOnce" checked> Skip students already picked</label>
+    <div class="modal-actions">
+      <button class="btn" id="drawReset" type="button">Put everyone back</button>
+      <button class="btn" id="drawClose" type="button">Close (Esc)</button>
+      <button class="btn primary" id="drawAgain" type="button">Pick another student</button>
     </div>
   </div>
 </div>
@@ -3141,6 +3168,65 @@ function presentShuffle(){
     els.forEach(function(e){e.textContent=finals[Math.floor(Math.random()*finals.length)]});
   },80);
 }
+/* ---------- Tirage au sort d'un élève ---------- */
+/* Élèves déjà passés, par classe. Gardés en mémoire seulement : rien n'est enregistré, la liste repart à zéro quand la page est fermée. */
+var drawn={},draw={timer:0,last:null,back:null};
+function drawPool(p){return realStudents(p).filter(function(s){return !s.absent})}
+function drawInfo(){
+  var p=plan(),pool=drawPool(p),t=pool.length,d=drawn[p.id]||{},n=pool.filter(function(s){return d[s.id]}).length,once=$('drawOnce').checked;
+  $('drawInfo').textContent=!t?'Add students first (absent students are not picked).':!once?'':n>=t?'Everyone has been picked: the next pick starts again with the whole class.':n+' of '+t+' student'+(t>1?'s':'')+' already picked';
+  $('drawReset').hidden=!once||!n;$('drawAgain').disabled=!t;
+}
+function drawShow(s){
+  $('drawName').textContent=s?s.name:'…';
+  $('drawName').style.setProperty('--len',Math.max(6,s?Array.from(s.name).length:6));
+}
+function drawOne(){
+  if(draw.timer)return;
+  var p=plan(),pool=drawPool(p),d=drawn[p.id]||(drawn[p.id]={}),left=pool;
+  if(!pool.length){drawShow(null);$('drawTeam').textContent='';drawInfo();return}
+  if($('drawOnce').checked){
+    left=pool.filter(function(s){return !d[s.id]});
+    if(!left.length){d=drawn[p.id]={};left=pool}
+  }
+  /* Jamais deux fois de suite le même élève, sauf s'il est seul. */
+  if(left.length>1)left=left.filter(function(s){return s.id!==draw.last});
+  var s=left[Math.floor(Math.random()*left.length)],n=0;
+  $('drawTeam').textContent='';
+  var end=function(){
+    clearInterval(draw.timer);draw.timer=0;draw.last=s.id;d[s.id]=1;
+    $('drawName').classList.remove('spin');drawShow(s);
+    var k=seatOf(p,s.id),team=k?tname(p,tableById(p,k.split(':')[0])):'';
+    $('drawTeam').textContent=team;$('drawLive').textContent=s.name+(team?', '+team:'');
+    drawInfo();
+  };
+  if(pool.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches){end();return}
+  $('drawName').classList.add('spin');
+  draw.timer=setInterval(function(){
+    if(++n>12){end();return}
+    drawShow(pool[Math.floor(Math.random()*pool.length)]);
+  },75);
+}
+function openDraw(){
+  /* En plein écran, seul le contenu de l'affichage en grand est visible : la fenêtre y est placée. */
+  draw.back=document.activeElement;
+  (pres.hidden?document.body:pres).appendChild($('drawDlg'));
+  $('drawDlg').hidden=false;$('drawLive').textContent='';
+  drawOne();$(drawPool(plan()).length?'drawAgain':'drawClose').focus();
+}
+function closeDraw(){
+  if($('drawDlg').hidden)return;
+  clearInterval(draw.timer);draw.timer=0;$('drawName').classList.remove('spin');
+  $('drawDlg').hidden=true;document.body.appendChild($('drawDlg'));
+  if(draw.back&&draw.back.isConnected)draw.back.focus({preventScroll:true});
+}
+$('btnDraw').addEventListener('click',openDraw);
+$('pDraw').addEventListener('click',openDraw);
+$('drawAgain').addEventListener('click',drawOne);
+$('drawClose').addEventListener('click',closeDraw);
+$('drawOnce').addEventListener('change',drawInfo);
+$('drawReset').addEventListener('click',function(){if(draw.timer)return;drawn[plan().id]={};drawInfo();$('drawAgain').focus()});
+$('drawDlg').addEventListener('click',function(e){if(e.target===$('drawDlg'))closeDraw()});
 $('pShuffle').addEventListener('click',presentShuffle);
 $('btnPresent').addEventListener('click',openPresent);
 function toggleSide(){state.hideSide=!state.hideSide;ui.sel=null;save();render()}
@@ -3150,7 +3236,7 @@ $('pView').addEventListener('click',function(){setView(V()?'student':'teacher')}
 var presTimer=0;
 document.addEventListener('fullscreenchange',function(){
   /* Échap fait d'abord quitter le plein écran du navigateur : on ferme alors l'affichage en même temps. */
-  if(!document.fullscreenElement&&!pres.hidden){recordUsed('present');pres.hidden=true;document.body.style.overflow=''}
+  if(!document.fullscreenElement&&!pres.hidden){closeDraw();recordUsed('present');pres.hidden=true;document.body.style.overflow=''}
 });
 window.addEventListener('resize',function(){
   clearTimeout(presTimer);
@@ -3216,6 +3302,11 @@ document.addEventListener('keydown',function(e){
   }
   if(!$('dlDlg').hidden){if(e.key==='Escape'){e.preventDefault();$('dlDlg').hidden=true}return}
   if(!$('helpDlg').hidden){if(e.key==='Escape'){e.preventDefault();closeHelp()}return}
+  var plainS=(e.key==='s'||e.key==='S')&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  if(!$('drawDlg').hidden){
+    if(e.key==='Escape'){e.preventDefault();closeDraw()}else if(plainS&&!e.repeat){e.preventDefault();drawOne()}
+    return;
+  }
   if(!$('histDlg').hidden){if(e.key==='Escape'){e.preventDefault();closeHist()}return}
   if(!$('importDlg').hidden){if(e.key==='Escape'){e.preventDefault();closeImport()}return}
   /* Ctrl + Z (⌘ + Z sur Mac) : annuler la dernière action, sauf pendant la saisie d'un texte. */
@@ -3223,10 +3314,12 @@ document.addEventListener('keydown',function(e){
   if(!pres.hidden){
     if(e.key==='Escape'){e.preventDefault();closePresent()}
     else if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();presentShuffle()}
+    else if(plainS){e.preventDefault();openDraw()}
     return;
   }
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();toggleSide();return}
+  if(plainS&&ui.mode==='seat'){e.preventDefault();openDraw();return}
   if(e.key==='Escape'&&$('selMenu').open){e.preventDefault();$('selMenu').open=false;return}
   if(e.key==='Escape'){
     if(ui.tool)ui.tool=null;else if(ui.selT)ui.selT=null;else if(ui.selW)ui.selW=null;else if(ui.sel)ui.sel=null;else return;
