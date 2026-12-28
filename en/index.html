@@ -264,7 +264,9 @@ textarea{width:100%;resize:vertical}
 /* Table en L : pas de fond commun, chaque place dessine son contour (les cases vides du L restent transparentes). */
 .tbl.ell,.tbl.ell .vbox{box-shadow:none!important}
 .tin.ell{background:none;border-color:transparent;overflow:visible;filter:drop-shadow(0 2px 0 var(--desk-edge))}
-.tin.ell .seat{outline:1px solid var(--desk-line)}
+.tin.ell .seat{outline:1px solid var(--desk-line);pointer-events:auto}
+/* Le creux du L laisse passer les clics vers la salle ou la table posée dedans. */
+.tbl.ell{pointer-events:none}
 .tin.ell .seat:focus-visible{outline:3px solid var(--accent);z-index:1}
 .seat .nm{
   font-weight:600;font-size:.8rem;line-height:1.15;overflow-wrap:anywhere;
@@ -720,6 +722,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
               <option value="trios">Desks for three</option>
               <option value="singles">Single desks</option>
               <option value="islands">Groups of 4</option>
+              <option value="islandsL">L-shaped groups of 5</option>
               <option value="epi">Herringbone</option>
               <option value="u">U-shape</option>
               <option value="bus">Bus rows</option>
@@ -851,9 +854,9 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
         <h3>Room</h3>
         <ul>
           <li><b>Size</b> (at the top): number of columns and rows.</li>
-          <li><b>Place</b>: choose a desk (or an item in <b>Other items</b>: teacher’s desk, lab bench, door, window, left-handed seat…), then click in the room. Drag a desk to move it.</li>
+          <li><b>Place</b>: choose a desk (or an item in <b>Other items</b>: teacher’s desk, lab bench, door, window, left-handed seat…), then click in the room. Drag a desk to move it. Another desk can fit in the hollow of an L-shaped group.</li>
           <li><b>Selected item</b> menu: rotate, tilt, straighten, duplicate, remove, with their keyboard shortcuts.</li>
-          <li><b>Layout</b>: pairs, islands, U shape, bus rows… (replaces the desks).</li>
+          <li><b>Layout</b>: pairs, islands, L-shaped groups of 5, U shape, bus rows… (replaces the desks).</li>
           <li><b>Desk name</b>: click a desk, then type a team name.</li>
           <li>A room is shared by every class taught in it.</li>
         </ul>
@@ -985,6 +988,8 @@ var KINDS={
   /* Tables en L : deux tables de deux à angle droit. cells = [colonne, rangée, côté de la chaise (1 droite, 2 bas, 3 gauche)]. */
   ellg:{w:3,h:2,label:'L-shaped desk (left arm)',face:false,seats:4,open:0,cells:[[0,0,3],[0,1,3],[1,1,2],[2,1,2]]},
   elld:{w:3,h:2,label:'L-shaped desk (right arm)',face:false,seats:4,open:3,cells:[[2,0,1],[0,1,2],[1,1,2],[2,1,1]]},
+  /* Îlot en L de 5 : trois places sur chaque branche, celle de l'angle est commune. */
+  ell5:{w:3,h:3,label:'L-shaped group of 5',face:false,seats:5,open:0,cells:[[0,0,3],[0,1,3],[0,2,2],[1,2,2],[2,2,2]]},
   island4:{w:2,h:2,label:'Group of 4',face:false},
   island6:{w:3,h:2,label:'Group of 6',face:false},
   teacher:{w:2,h:1,label:'Teacher’s desk',face:false,seats:0},
@@ -1076,13 +1081,28 @@ function seatSlots(p){
   });
   return out;
 }
+/* Cases occupées par une table, sous la forme « colonne,rangée ». */
+function cellsOf(kind,rot,x,y){
+  var out=[],i,j,d=dimsFor(kind,rot);
+  if(KINDS[kind].cells){
+    for(i=0;i<seatCount(kind);i++){var s=seatPos({kind:kind,rot:rot},i);out.push((x+s.lx)+','+(y+s.ly))}
+    return out;
+  }
+  for(j=0;j<d.h;j++)for(i=0;i<d.w;i++)out.push((x+i)+','+(y+j));
+  return out;
+}
 function fits(p,kind,rot,x,y,ignoreId){
   var d=dimsFor(kind,rot);
   if(x<0||y<0||x+d.w>p.cols||y+d.h>p.rows)return false;
   for(var i=0;i<p.tables.length;i++){
     var t=p.tables[i];if(t.id===ignoreId)continue;
     var o=dims(t);
-    if(x<t.x+o.w&&t.x<x+d.w&&y<t.y+o.h&&t.y<y+d.h)return false;
+    if(x<t.x+o.w&&t.x<x+d.w&&y<t.y+o.h&&t.y<y+d.h){
+      /* Le creux d'une table en L reste libre pour une autre table : on compare alors case par case. */
+      if(!KINDS[kind].cells&&!KINDS[t.kind].cells)return false;
+      var a=cellsOf(kind,rot,x,y),b=cellsOf(t.kind,t.rot,t.x,t.y);
+      if(a.some(function(c){return b.indexOf(c)>=0}))return false;
+    }
   }
   return true;
 }
@@ -1126,6 +1146,8 @@ function makeTables(type,cols,rows){
     for(x=0;x<cols;x++){if(x%3===2)continue;for(y=0;y<rows;y++)add('single',x,y,0)}
   }else if(type==='islands'){
     for(x=0;x+2<=cols;x+=3){for(y=0;y+2<=rows;y+=3)add('island4',x,y,0)}
+  }else if(type==='islandsL'){
+    for(x=0;x+3<=cols;x+=4){for(y=0;y+3<=rows;y+=4)add('ell5',x,y,0)}
   }else if(type==='epi'){
     /* En épi : binômes inclinés vers le centre du tableau, une rangée sur deux pour laisser la place. */
     for(x=0;x+2<=cols;x+=3){
@@ -1356,16 +1378,17 @@ function ensureRooms(st){
   st.plans.forEach(function(p){applyLayout(p,map[p.roomId],false)});
 }
 function seed(){
-  /* Exemple : 27 élèves, 1 fantôme (lié à Zoé) et 2 places libres, soit 30 places. Disposition faite par la propriétaire de l'application :
-     sur chaque côté 4 tables à deux posées en long et inclinées en épi, au fond 2 tables à deux et 1 table seule,
+  /* Exemple : 27 élèves, 1 fantôme (lié à Zoé) et 3 places libres, soit 31 places. La salle montre les différents modèles de tables :
+     à gauche un îlot en L de 5 et un îlot de 4, à droite un îlot de 6 et une table à deux en épi, au fond 2 tables à deux et 1 table seule,
      au centre 3 tables à trois, en haut la paillasse et le bureau du prof, deux portes et des fenêtres sur le mur de droite. */
   var names=['Adam','Agathe','Amine','Anaïs','Arthur','Bilal','Camille','Clara','Elsa','Enzo','Fatou','Gabriel','Hanna','Ibrahim',
     'Jade','Jules','Lina','Louis','Lucie','Maël','Naël','Nina','Noah','Romane','Sami','Thaïs','Zoé'];
   var r={id:uid(),name:'Haunted Room',cols:9,rows:10,tables:[]};
   var T=function(kind,x,y,rot,tilt){r.tables.push({id:uid(),kind:kind,x:x,y:y,rot:rot,tilt:tilt||0})};
-  for(var y=1;y<9;y+=2){T('pair',1,y,1,-45);T('pair',7,y,3,45)}  /* côtés, en épi */
+  T('ell5',0,2,0);T('island4',0,6,0);                             /* côté gauche */
+  T('island6',6,3,0);T('pair',7,6,3,45);                          /* côté droit */
   T('pair',2,9,0);T('single',4,9,0);T('pair',5,9,0);              /* fond */
-  T('trio',3,2,0);T('trio',3,4,0);T('trio',3,6,0);                /* centre */
+  T('trio',3,2,0);T('trio',3,5,0);T('trio',3,7,0);                /* centre, sur des rangées décalées des îlots */
   var seatT=r.tables.slice();
   T('bench',2,0,0);T('teacher',6,0,0);
   /* Portes : en haut du mur de gauche et au fond à droite ; fenêtres sur tout le mur de droite. */
@@ -1374,8 +1397,7 @@ function seed(){
   var p=planInRoom(r,'Year 9 Spells',names);
   p.demo=true;
   /* Noms d'équipes d'exemple, dans l'esprit de la Salle Hantée, mais gentils : un par table, dans l'ordre de lecture. */
-  var TEAM=['The Pixies','The Imps','The Ghosts','The Goblins','The Elves','The Spirits','The Fairies','The Genies',
-    'The Sylphs','The Mermaids','The Nymphs','The Wizards','The Gnome','The Mages'];
+  var TEAM=['The Pixies','The Imps','The Ghosts','The Goblins','The Elves','The Spirits','The Fairies','The Wizards','The Gnome','The Mages'];
   seatT.filter(hasSeats).sort(function(a,b){return a.y-b.y||a.x-b.x}).forEach(function(t,i){if(TEAM[i])p.tnames[t.id]=TEAM[i]});
   p.students.push(newGhost());
   /* Consignes d'exemple, pour montrer chaque fonction dès l'ouverture. */
@@ -2365,12 +2387,12 @@ function glyph(kind){
   return h+'</svg>';
 }
 /* Palette : les trois tables les plus courantes en boutons, tout le reste dans un menu déroulant (gain de place). */
-var MORE_TOOLS=[['Desks',['trio','quad','ellg','elld','island6']],['Teacher and furniture',['teacher','bench','cupboard']],['Walls',['wdoor','wwindow']],['Seats',['lhseat']]];
+var MORE_TOOLS=[['Desks',['trio','quad','ellg','elld','ell5','island6']],['Teacher and furniture',['teacher','bench','cupboard']],['Walls',['wdoor','wwindow']],['Seats',['lhseat']]];
 function toolLabel(k){return k==='lhseat'?'Left-handed seat':WALLK[k]?WALLK[k].label:KINDS[k].label}
 function buildPalette(){
   $('palette').innerHTML=KIND_ORDER.map(function(k){
     return '<button class="btn" type="button" data-kind="'+k+'" aria-pressed="false">'+glyph(k)+KINDS[k].label+'</button>';
-  }).join('')+'<label class="sr" for="palMore">Other items to place</label><select id="palMore" class="pal-more" title="Desk for three, desk for four, L-shaped desk, group of 6, teacher’s desk or lab bench, cupboard, door, window, left-handed seat">'+
+  }).join('')+'<label class="sr" for="palMore">Other items to place</label><select id="palMore" class="pal-more" title="Desk for three, desk for four, L-shaped desk, L-shaped group of 5, group of 6, teacher’s desk or lab bench, cupboard, door, window, left-handed seat">'+
     '<option value="">Other items…</option>'+MORE_TOOLS.map(function(g){
       return '<optgroup label="'+g[0]+'">'+g[1].map(function(k){return '<option value="'+k+'">'+toolLabel(k)+'</option>'}).join('')+'</optgroup>';
     }).join('')+'</select>';
@@ -2518,13 +2540,13 @@ function renderStatus(){
     if(sw){
       parts.push('Selected: '+(sw.kind==='door'?'door':'window')+' on the '+wallName(sw.side)+' wall (length '+sw.len+'). Drag it along a wall or to another wall, or use the arrow keys. Delete to remove it.');
     }else if(t){
-      parts.push('Selected: '+(tname(p,t)?'desk “'+esc(tname(p,t))+'” ('+describe(t.kind,t.rot,t.tilt).toLowerCase()+')':describe(t.kind,t.rot,t.tilt))+(hasSeats(t)?'. Type its name in “Desk name” (specific to this class)':'')+'. Drag it, or use the arrow keys (R to rotate, T to tilt, Delete to remove).');
+      parts.push('Selected: '+(tname(p,t)?'desk “'+esc(tname(p,t))+'” ('+describe(t.kind,t.rot,t.tilt).toLowerCase().replace('l-shaped','L-shaped')+')':describe(t.kind,t.rot,t.tilt))+(hasSeats(t)?'. Type its name in “Desk name” (specific to this class)':'')+'. Drag it, or use the arrow keys (R to rotate, T to tilt, Delete to remove).');
     }else if(ui.tool==='lhseat'){
       parts.push('Click the seats equipped for left-handers (chair or writing tablet on the left); click again to remove the mark. Esc to stop.');
     }else if(WALLK[ui.tool]){
       parts.push('Click a wall (the edge of the room) where you want the '+WALLK[ui.tool].label.toLowerCase()+'. Esc to stop.');
     }else if(ui.tool){
-      parts.push('Click in the room to place: '+describe(ui.tool,ui.toolRot).toLowerCase()+'. The Rotate buttons change the orientation. Esc to stop.');
+      parts.push('Click in the room to place: '+describe(ui.tool,ui.toolRot).toLowerCase().replace('l-shaped','L-shaped')+'. The Rotate buttons change the orientation. Esc to stop.');
     }else{
       parts.push('Choose a type of desk, then click in the room. Click a desk to move or rotate it. The small chairs show where the students sit.');
     }
