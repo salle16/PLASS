@@ -698,6 +698,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <select id="fileMenu" class="file-menu" title="Guardar una copia de las clases, exportar el plano en PDF o imprimirlo">
             <option value="">Copia, PDF, imprimir…</option>
             <option value="data">Copia de seguridad</option>
+            <option value="folder">Carpeta de guardado…</option>
             <option value="pdf">Exportar en PDF</option>
             <option value="print">Imprimir</option>
           </select>
@@ -762,6 +763,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <button class="btn" id="btnOpenFile" type="button">Abrir una copia de seguridad…</button>
           <input type="file" id="fileInput" accept=".json,application/json" hidden>
         </div>
+        <div id="folderBox" data-dossier data-row="tools" data-btn="btn"></div>
         <p>Otras opciones: copiar el plano como texto para una hoja de cálculo o un documento, o copiar la copia de seguridad como texto.</p>
         <div class="tools">
           <button class="btn" id="btnText" type="button">Copiar el plano como texto</button>
@@ -877,6 +879,7 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
           <li><b>Sortear alumno</b>: muestra un alumno al azar, por ejemplo para preguntarle (tecla <kbd>S</kbd>, también en pantalla grande). Los ausentes no entran en el sorteo y un alumno ya elegido no vuelve a salir hasta la siguiente ronda. La ronda empieza de nuevo al cerrar la página.</li>
           <li>Menú <b>Copia, PDF, imprimir</b>: <b>Exportar en PDF</b>, <b>Imprimir</b> (con sitio para escribir) o <b>Copia de seguridad</b>.</li>
           <li>Todo se queda <b>en este navegador</b>. Para cambiar de ordenador: <b>Guardar la copia de seguridad</b> aquí y <b>Abrir una copia de seguridad</b> en el otro.</li>
+          <li><b>Elegir la carpeta</b>: en <b>Carpeta de guardado</b>, «Elegir una carpeta…» guarda después todos los archivos directamente en esa carpeta (Chrome o Edge, en un ordenador). Conviene una carpeta propia, por ejemplo una subcarpeta de Documentos: el navegador rechaza Documentos o Descargas enteras.</li>
         </ul>
       </section>
       <section id="h-keys">
@@ -964,6 +967,97 @@ kbd{font:600 .8rem ui-monospace,Menlo,monospace;border:1px solid var(--line);bor
   </div>
 </div>
 
+<script>
+/* ---------- Dossier d'enregistrement ----------
+   Le dossier choisi est retenu dans ce navigateur (IndexedDB). Sans dossier, ou s'il est
+   inaccessible, le fichier est téléchargé comme d'habitude. Un fichier existant n'est jamais
+   remplacé : le nouveau reçoit un numéro, « nom (2) ». */
+var DOSSIER=(function(){
+  var T={"title": "Carpeta de guardado:", "no": "este navegador guarda los archivos en Descargas. Para elegir una carpeta aquí, hay que usar Chrome o Edge en un ordenador. En otro caso, se puede activar en los ajustes del navegador la opción de preguntar dónde guardar cada archivo.", "def": "Descargas (ajuste del navegador).", "cur": "«{d}». Todos los archivos van directamente ahí.", "pick": "Elegir una carpeta…", "change": "Cambiar de carpeta…", "clear": "Volver a Descargas", "set": "Carpeta «{d}» elegida. El navegador puede volver a pedir permiso la próxima vez: al permitirlo «en cada visita», ya no preguntará.", "once": "Carpeta elegida solo por esta vez: el navegador no ha podido recordarla.", "err": "Esta carpeta no se puede usar. Hay que elegir otra.", "saved": "Archivo «{f}» guardado en la carpeta «{d}».", "lost": "Carpeta «{d}» no accesible: archivo enviado a Descargas."};
+  var DB='plass-dossier',dir=null,note='';
+  var framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  var ok=!framed&&typeof window.showDirectoryPicker==='function'&&!!window.indexedDB;
+  function tr(k,o){return T[k].replace(/\{(\w)\}/g,function(m,x){return o[x]})}
+  function store(mode,fn){
+    return new Promise(function(res,rej){
+      var q=indexedDB.open(DB,1);
+      q.onupgradeneeded=function(){q.result.createObjectStore('d')};
+      q.onerror=function(){rej(q.error)};
+      q.onsuccess=function(){
+        var db=q.result,t=db.transaction('d',mode),r=fn(t.objectStore('d'));
+        t.oncomplete=function(){db.close();res(r.result)};
+        t.onerror=t.onabort=function(){db.close();rej(t.error)};
+      };
+    });
+  }
+  var ready=ok?store('readonly',function(s){return s.get('dir')}).then(function(h){if(!dir)dir=h||null;paint()},function(){}):Promise.resolve();
+  function paint(){
+    [].forEach.call(document.querySelectorAll('[data-dossier]'),function(box){
+      box.textContent='';
+      var p=document.createElement('p'),b=document.createElement('b');
+      b.textContent=T.title+' ';p.appendChild(b);
+      p.appendChild(document.createTextNode(!ok?T.no:dir?tr('cur',{d:dir.name}):T.def));
+      box.appendChild(p);
+      if(!ok)return;
+      var row=document.createElement('div');row.className=box.getAttribute('data-row');
+      var add=function(act,txt){var x=document.createElement('button');x.type='button';x.className=box.getAttribute('data-btn')||'';x.setAttribute('data-dossier-act',act);x.textContent=txt;row.appendChild(x)};
+      add('pick',dir?T.change:T.pick);
+      if(dir)add('clear',T.clear);
+      box.appendChild(row);
+      var m=document.createElement('p');m.setAttribute('role','status');m.textContent=note;box.appendChild(m);
+    });
+  }
+  function pick(){
+    var o={id:'plass',mode:'readwrite'};
+    if(dir)o.startIn=dir;
+    return window.showDirectoryPicker(o).then(function(h){
+      dir=h;note=tr('set',{d:h.name});paint();
+      return store('readwrite',function(s){return s.put(h,'dir')}).catch(function(){note=T.once;paint()});
+    },function(e){
+      if(e&&e.name==='AbortError')return;
+      note=T.err;paint();
+    });
+  }
+  function clear(){dir=null;note='';paint();return store('readwrite',function(s){return s.delete('dir')}).catch(function(){})}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-dossier-act]');if(!b)return;
+    var a=b.getAttribute('data-dossier-act');
+    (a==='pick'?pick():clear()).then(function(){var n=document.querySelector('[data-dossier-act="pick"]');if(n)n.focus({preventScroll:true})});
+  });
+  function allowed(h){
+    var o={mode:'readwrite'};
+    return h.queryPermission(o).then(function(s){return s==='granted'?s:h.requestPermission(o)}).then(function(s){if(s!=='granted')throw new Error('refus')});
+  }
+  /* Premier nom libre : « nom.pdf », puis « nom (2).pdf »… */
+  function freeName(h,name,i){
+    var k=name.lastIndexOf('.'),n=i<2?name:name.slice(0,k)+' ('+i+')'+name.slice(k);
+    return h.getFileHandle(n).then(function(){return freeName(h,name,i+1)},function(e){
+      if(e.name==='NotFoundError')return n;
+      if(e.name==='TypeMismatchError')return freeName(h,name,i+1);
+      throw e;
+    });
+  }
+  function write(h,name,blob){
+    return allowed(h).then(function(){return freeName(h,name,1)}).then(function(n){
+      return h.getFileHandle(n,{create:true}).then(function(f){
+        return f.createWritable().then(function(w){
+          return w.write(blob).then(function(){return w.close()},function(e){return w.abort().then(function(){throw e})});
+        }).catch(function(e){return h.removeEntry(n).catch(function(){}).then(function(){throw e})});
+      }).then(function(){return n});
+    });
+  }
+  /* Promesse : message à afficher si le fichier est dans le dossier ; sinon {lost:message ou ''} et c'est à l'appelant de télécharger. */
+  function save(name,blob){
+    return ready.then(function(){
+      if(!dir)return {lost:''};
+      var h=dir;
+      return write(h,name,blob).then(function(n){return {msg:tr('saved',{f:n,d:h.name})}},function(){return {lost:tr('lost',{d:h.name})}});
+    });
+  }
+  return {save:save,paint:paint};
+})();
+DOSSIER.paint();
+</script>
 <script>
 (function(){
 'use strict';
@@ -3685,7 +3779,7 @@ function renderDemo(){
   $('btnDemo').setAttribute('aria-pressed',on);
   $('btnDemo').textContent=on?'Volver a mis clases':'Ver el ejemplo';
   /* Pas de sauvegarde ni d'import pendant l'aperçu : ils porteraient sur l'exemple. */
-  $('fileMenu').querySelector('option[value="data"]').hidden=on;if(on)$('dataPanel').hidden=true;
+  $('fileMenu').querySelector('option[value="data"]').hidden=$('fileMenu').querySelector('option[value="folder"]').hidden=on;if(on)$('dataPanel').hidden=true;
 }
 function enterDemo(){
   if(realState)return;
@@ -3898,17 +3992,23 @@ function buildPdf(p){
   pdf+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R /Info 7 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
   return pdf;
 }
+function downloadBlob(name,blob){
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
 function exportPdf(){
   var p=plan();
   try{
     var pdf=buildPdf(p);
     var d=new Date(),pad=function(x){return (x<10?'0':'')+x};
     var nm=('Plano '+(p.name||'clase')+' '+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
-    var url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'})),a=document.createElement('a');
-    a.href=url;a.download=nm;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    var blob=new Blob([pdf],{type:'application/pdf'});
     recordUsed('pdf');
-    flash('PDF «'+nm+'» guardado (normalmente en Descargas). Si no aparece, use Imprimir y después «Guardar como PDF».');
+    DOSSIER.save(nm,blob).then(function(r){
+      if(!r.msg)downloadBlob(nm,blob);
+      flash(r.msg||r.lost||'PDF «'+nm+'» guardado (normalmente en Descargas). Si no aparece, use Imprimir y después «Guardar como PDF».');
+    });
   }catch(err){flash('La exportación en PDF no ha funcionado aquí: use Imprimir y después «Guardar como PDF».')}
 }
 
@@ -4016,6 +4116,7 @@ function fillAndCopy(text,okMsg){
 $('fileMenu').addEventListener('change',function(e){
   var v=e.target.value;e.target.value='';
   if(v==='data'){var h=$('dataPanel');h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});$('btnSaveFile').focus({preventScroll:true})}
+  else if(v==='folder'){var k=$('dataPanel');k.hidden=false;$('folderBox').scrollIntoView({behavior:'smooth',block:'center'});var fb=$('folderBox').querySelector('button');if(fb)fb.focus({preventScroll:true})}
   else if(v==='pdf')exportPdf();
   else if(v==='print')doPrintNotes();
 });
@@ -4033,11 +4134,12 @@ $('btnSaveFile').addEventListener('click',function(){
     var d=new Date(),pad=function(n){return (n<10?'0':'')+n};
     var name='plass-copia-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';
     var blob=new Blob([JSON.stringify({version:3,view:state.view,plans:state.plans,rooms:state.rooms},null,1)],{type:'application/json'});
-    var url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url)},2000);
-    setMsg('Archivo «'+name+'» guardado (normalmente en Descargas). Cópielo en el otro ordenador junto con este archivo HTML.');
-    backupDone();
+    DOSSIER.save(name,blob).then(function(r){
+      if(!r.msg)downloadBlob(name,blob);
+      var t=r.msg||r.lost||'Archivo «'+name+'» guardado (normalmente en Descargas). Cópielo en el otro ordenador junto con este archivo HTML.';
+      setMsg(t);if($('dataPanel').hidden)flash(t);
+      backupDone();
+    });
   }catch(err){setMsg('La descarga no ha funcionado: use «Copiar la copia de seguridad».')}
 });
 $('btnOpenFile').addEventListener('click',function(){$('fileInput').click()});
